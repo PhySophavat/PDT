@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-white rounded-2xl p-1 sm:p-1.5 border border-slate-100 shadow-xs flex overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1">
+  <div class="mt-5 mb-6 inline-flex items-center gap-1 rounded-2xl bg-zinc-200/80 dark:bg-white/[0.06] border border-zinc-300/50 dark:border-white/[0.08] p-1 overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     <button 
       v-for="tab in tabs" 
       :key="tab.id"
       @click="$emit('update:modelValue', tab.id)"
       :class="[
-        'px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 cursor-pointer',
+        'px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer',
         modelValue === tab.id 
-          ? 'bg-[#254beb] text-white shadow-md shadow-blue-500/20' 
-          : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+          ? 'bg-white text-zinc-900 font-semibold shadow-sm dark:bg-zinc-800 dark:text-white dark:ring-1 dark:ring-white/15' 
+          : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium transition-colors'
       ]"
     >
       <span>{{ tab.label }}</span>
@@ -17,8 +17,8 @@
         :class="[
           'px-2 py-0.5 rounded-full text-[10px] font-bold',
           modelValue === tab.id 
-            ? 'bg-white/25 text-white' 
-            : (tab.badgeColor || 'bg-amber-100 text-amber-800')
+            ? 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200' 
+            : (tab.badgeColor || 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300')
         ]"
       >
         {{ tab.badge }}

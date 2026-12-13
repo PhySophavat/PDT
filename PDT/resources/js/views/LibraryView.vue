@@ -1,10 +1,10 @@
 <template>
-  <div class="space-y-6 pb-28 md:pb-8">
+  <div class="space-y-6 pb-24 md:pb-8">
     <!-- Header -->
     <PageHeader 
-      title="បណ្ណាល័យឌីជីថល និងសៀវភៅពុម្ព (Digital Library)" 
+      title="បណ្ណាល័យឌីជីថល" 
       :breadcrumb="$t('nav.library')" 
-      :actionLabel="canManageLibrary ? '+ បន្ថែមសៀវភៅថ្មី' : ''"
+      :actionLabel="canManageLibrary ? '+ បន្ថែម' : ''"
       @action="canManageLibrary ? openAddBookModal() : null"
     >
       <template #extraActions>
@@ -31,212 +31,208 @@
     <!-- TAB 1: Digital E-Library (Grades 7–12) -->
     <div v-if="activeTab === 'elibrary'" class="space-y-3.5 sm:space-y-4">
       
-      <!-- STICKY COMPACT HEADER & MOBILE-FIRST FILTER SUITE WITH AUTO-HIDE ON SCROLL -->
+      <!-- FILTER CARD: 4-Row Quick-Tap Layout -->
       <div 
         ref="headerRef"
-        class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md -mx-3 sm:mx-0 px-3 sm:px-4 py-2.5 sm:py-3.5 rounded-b-2xl sm:rounded-2xl border-b sm:border border-slate-200/70 dark:border-slate-800 shadow-xs sm:shadow-sm space-y-2.5 transition-transform duration-300 ease-in-out"
+        class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md -mx-3 sm:mx-0 rounded-b-2xl sm:rounded-2xl border-b sm:border border-slate-200/70 dark:border-slate-800 shadow-xs sm:shadow-sm transition-transform duration-300 ease-in-out"
         :class="{ '-translate-y-full': isHeaderHidden }"
       >
-        <!-- Row 1: Search & Level / Quick Counts -->
-        <div class="flex items-center gap-2">
-          <!-- Search input with clear button -->
-          <div class="relative flex-1 min-w-0">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-            <input 
-              v-model="searchQuery" 
-              type="text" 
-              placeholder="ស្វែងរកចំណងជើង, អ្នកនិពន្ធ, មុខវិជ្ជា..." 
-              class="w-full pl-8 pr-8 py-2 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-slate-200/80 dark:border-slate-700 focus:border-indigo-500 rounded-xl text-xs text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
-            />
-            <button 
-              v-if="searchQuery" 
-              @click="searchQuery = ''"
-              type="button"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
-            >
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 p-3.5 sm:p-4 shadow-2xs space-y-3">
+          
+          <!-- Row 1: Search Input + Level Dropdown -->
+          <div class="flex items-center gap-2.5">
+            <!-- Search Input (Left) -->
+            <div class="relative flex-1 min-w-0">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+              <input 
+                v-model="searchQuery" 
+                type="text" 
+                placeholder="ស្វែងរកចំណងជើង, អ្នកនិពន្ធ, មុខវិជ្ជា..." 
+                class="w-full pl-9 pr-4 py-2 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-transparent focus:border-blue-500/40 rounded-full text-xs text-slate-700 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+              />
+              <button 
+                v-if="searchQuery" 
+                @click="searchQuery = ''"
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
 
-          <!-- Level Filter Dropdown -->
-          <div class="relative shrink-0">
+            <!-- Level Dropdown (Right) -->
             <select 
               v-model="selectedLevel" 
-              class="px-2.5 sm:px-3 py-2 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200/80 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 cursor-pointer transition"
+              class="shrink-0 px-3.5 py-2 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-750 border border-transparent text-slate-700 dark:text-slate-200 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
             >
-              <option value="">📚 គ្រប់កម្រិត</option>
+              <option value="">គ្រប់កម្រិត</option>
               <option value="basic">មូលដ្ឋាន</option>
               <option value="advanced">កម្រិតខ្ពស់</option>
               <option value="អក្សរសិល្ប៍">អក្សរសិល្ប៍</option>
             </select>
           </div>
 
-          <!-- Total Count Badge (Desktop) -->
-          <div class="hidden md:flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold border border-indigo-100 dark:border-indigo-800/50 shrink-0">
-            <i class="fa-solid fa-book-open text-xs"></i>
-            <span>{{ filteredELibraryBooks.length }} ក្បាល</span>
+          <!-- Row 2: Quick Status Pills + Total Count -->
+          <div class="flex items-center justify-between gap-2">
+            <!-- Quick Status Pills (Left) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+              <button 
+                type="button"
+                @click="subFilter = 'all'"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all',
+                  subFilter === 'all' 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <span>ទាំងអស់</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="subFilter === 'all' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ eLibraryBooks.length }}
+                </span>
+              </button>
+
+              <button 
+                type="button"
+                @click="subFilter = 'bookmarks'"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all',
+                  subFilter === 'bookmarks' 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <i class="fa-solid fa-star text-[10px]" :class="subFilter === 'bookmarks' ? 'text-amber-100' : 'text-amber-500'"></i>
+                <span>ពេញចិត្ត</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="subFilter === 'bookmarks' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ bookmarkedIds.length }}
+                </span>
+              </button>
+
+              <button 
+                type="button"
+                @click="subFilter = 'recent'"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all',
+                  subFilter === 'recent' 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
+                <span>ទើបអាន</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="subFilter === 'recent' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ recentlyViewedIds.length }}
+                </span>
+              </button>
+            </div>
+
+            <!-- Total Count (Right) -->
+            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap shrink-0">
+              {{ filteredELibraryBooks.length }} ក្បាល
+            </span>
           </div>
-        </div>
 
-        <!-- Row 2: Horizontal Quick Tag Chips (All, Favorites, History) -->
-        <div class="flex items-center justify-between gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] py-0.5">
-          <div class="flex items-center gap-1.5">
-            <button 
-              type="button"
-              @click="subFilter = 'all'"
-              :class="[
-                'px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs',
-                subFilter === 'all' 
-                  ? 'bg-indigo-600 text-white shadow-indigo-600/20' 
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-              ]"
-            >
-              <i class="fa-solid fa-layer-group text-[10px]"></i>
-              <span>ទាំងអស់</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px]" :class="subFilter === 'all' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'">
-                {{ eLibraryBooks.length }}
-              </span>
-            </button>
+          <!-- Row 3: Grade Level Strip -->
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-blue-600 dark:text-blue-400 shrink-0 text-sm"></i>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5">
+              <button 
+                type="button"
+                @click="selectGrade('')"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                  selectedGrade === '' 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <span>គ្រប់ថ្នាក់</span>
+              </button>
 
-            <button 
-              type="button"
-              @click="subFilter = 'bookmarks'"
-              :class="[
-                'px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs',
-                subFilter === 'bookmarks' 
-                  ? 'bg-amber-500 text-white shadow-amber-500/20' 
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-              ]"
-            >
-              <i class="fa-solid fa-star text-[10px]" :class="subFilter === 'bookmarks' ? 'text-amber-100' : 'text-amber-500'"></i>
-              <span>ពេញចិត្ត</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px]" :class="subFilter === 'bookmarks' ? 'bg-white/25 text-white' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'">
-                {{ bookmarkedIds.length }}
-              </span>
-            </button>
+              <button 
+                v-for="g in ['7', '8', '9', '10', '11', '12']" 
+                :key="g"
+                type="button"
+                @click="selectGrade(g)"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                  selectedGrade === g 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <span>ថ្នាក់ទី {{ g }}</span>
+                <span v-if="countForGrade(g) > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="selectedGrade === g ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ countForGrade(g) }}
+                </span>
+              </button>
 
-            <button 
-              type="button"
-              @click="subFilter = 'recent'"
-              :class="[
-                'px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs',
-                subFilter === 'recent' 
-                  ? 'bg-blue-600 text-white shadow-blue-600/20' 
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-              ]"
-            >
-              <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
-              <span>ទើបអាន</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px]" :class="subFilter === 'recent' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'">
-                {{ recentlyViewedIds.length }}
-              </span>
-            </button>
+              <!-- BacII Exam Papers Pill -->
+              <button 
+                type="button"
+                @click="selectGrade('បាក់ឌុប')"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                  selectedGrade === 'បាក់ឌុប' 
+                    ? 'bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow-amber-500/25 ring-2 ring-amber-400/50' 
+                    : 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+                ]"
+                title="កម្រងវិញ្ញាសា និងឯកសារត្រៀមប្រឡងបាក់ឌុប"
+              >
+                <i class="fa-solid fa-award text-amber-500 text-[11px]" :class="selectedGrade === 'បាក់ឌុប' ? 'text-white' : 'text-amber-600'"></i>
+                <span class="ml-1">វិញ្ញាសាបាក់ឌុប</span>
+                <span v-if="countForGrade('បាក់ឌុប') > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="selectedGrade === 'បាក់ឌុប' ? 'bg-white/20 text-white' : 'bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-200'">{{ countForGrade('បាក់ឌុប') }}</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Total Count Indicator (Mobile) -->
-          <span class="md:hidden text-[11px] text-slate-400 dark:text-slate-400 font-medium whitespace-nowrap shrink-0 pl-1">
-            <strong>{{ filteredELibraryBooks.length }}</strong> ក្បាល
-          </span>
-        </div>
+          <!-- Row 4: Subject Strip -->
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-slate-400 dark:text-slate-500 shrink-0 text-sm"></i>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5">
+              <button 
+                type="button"
+                @click="selectSubject('')"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                  selectedSubjectId === '' 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                ទាំងអស់
+              </button>
 
-        <!-- Row 3: Smooth Horizontal Scrollable Grade Chips (ថ្នាក់ទី ៧ - ១២) -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] py-0.5">
-          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap flex items-center gap-1 mr-0.5 shrink-0">
-            <i class="fa-solid fa-graduation-cap text-indigo-500"></i>
-            <span class="hidden sm:inline">ថ្នាក់៖</span>
-          </span>
+              <button 
+                v-for="sub in sortedSubjectsList" 
+                :key="sub.id"
+                type="button"
+                @click="selectSubject(sub.id)"
+                :class="[
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                  selectedSubjectId === sub.id 
+                    ? 'bg-[#0071E3] text-white shadow-[#0071E3]/20' 
+                    : 'bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-300'
+                ]"
+              >
+                <span>{{ sub.name }}</span>
+                <span v-if="countForSubject(sub.id) > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="selectedSubjectId === sub.id ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ countForSubject(sub.id) }}
+                </span>
+              </button>
+            </div>
+          </div>
 
-          <button 
-            type="button"
-            @click="selectGrade('')"
-            :class="[
-              'px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0',
-              selectedGrade === '' 
-                ? 'bg-indigo-600 text-white shadow-xs' 
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-            ]"
-          >
-            <span>គ្រប់ថ្នាក់</span>
-          </button>
-
-          <button 
-            v-for="g in ['7', '8', '9', '10', '11', '12']" 
-            :key="g"
-            type="button"
-            @click="selectGrade(g)"
-            :class="[
-              'px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0',
-              selectedGrade === g 
-                ? 'bg-indigo-600 text-white shadow-xs' 
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-            ]"
-          >
-            <span>ថ្នាក់ទី {{ g }}</span>
-            <span v-if="countForGrade(g) > 0" class="text-[10px] opacity-75">({{ countForGrade(g) }})</span>
-          </button>
-
-          <!-- Dedicated BacII Exam Papers Chip (វិញ្ញាសាបាក់ឌុប) -->
-          <button 
-            type="button"
-            @click="selectGrade('បាក់ឌុប')"
-            :class="[
-              'px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs',
-              selectedGrade === 'បាក់ឌុប' 
-                ? 'bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow-amber-500/25 ring-2 ring-amber-400/50' 
-                : 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
-            ]"
-            title="កម្រងវិញ្ញាសា និងឯកសារត្រៀមប្រឡងបាក់ឌុប"
-          >
-            <i class="fa-solid fa-award text-amber-500 text-[11px]" :class="selectedGrade === 'បាក់ឌុប' ? 'text-white' : 'text-amber-600'"></i>
-            <span>វិញ្ញាសាបាក់ឌុប</span>
-            <span v-if="countForGrade('បាក់ឌុប') > 0" class="text-[10px] px-1.5 py-0.2 rounded-full font-bold" :class="selectedGrade === 'បាក់ឌុប' ? 'bg-white/25 text-white' : 'bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-200'">{{ countForGrade('បាក់ឌុប') }}</span>
-          </button>
-        </div>
-
-        <!-- Row 4: Smooth Horizontal Scrollable Subject Chips (មុខវិជ្ជា) -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] py-0.5">
-          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap flex items-center gap-1 mr-0.5 shrink-0">
-            <i class="fa-solid fa-book-bookmark text-slate-400"></i>
-            <span class="hidden sm:inline">មុខវិជ្ជា៖</span>
-          </span>
-
-          <button 
-            type="button"
-            @click="selectSubject('')"
-            :class="[
-              'px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0',
-              selectedSubjectId === '' 
-                ? 'bg-indigo-600 text-white shadow-xs font-bold' 
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-            ]"
-          >
-            ទាំងអស់
-          </button>
-
-          <button 
-            v-for="sub in sortedSubjectsList" 
-            :key="sub.id"
-            type="button"
-            @click="selectSubject(sub.id)"
-            :class="[
-              'px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0',
-              selectedSubjectId === sub.id 
-                ? 'bg-indigo-600 text-white shadow-xs font-bold' 
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-            ]"
-          >
-            <span>{{ sub.name }}</span>
-            <span v-if="countForSubject(sub.id) > 0" class="text-[10px] opacity-75">({{ countForSubject(sub.id) }})</span>
-          </button>
         </div>
       </div>
 
       <!-- Empty State -->
-      <div v-if="filteredELibraryBooks.length === 0" class="py-12 px-4 text-center bg-white rounded-3xl border border-slate-200/80 shadow-xs">
-        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
+      <div v-if="filteredELibraryBooks.length === 0" class="py-12 px-4 text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
+        <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400 border border-amber-100 dark:border-amber-800/50 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
           <i class="fa-solid fa-book-open-reader"></i>
         </div>
-        <h4 class="font-bold text-slate-800 text-sm sm:text-base">
+        <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">
           <template v-if="selectedGrade && selectedSubjectId">
             មិនទាន់មានសៀវភៅមុខវិជ្ជា {{ currentSubjectName }} សម្រាប់{{ selectedGrade === 'បាក់ឌុប' ? 'វិញ្ញាសាបាក់ឌុប' : 'ថ្នាក់ទី ' + selectedGrade }} នៅឡើយទេ
           </template>
@@ -250,7 +246,7 @@
             រកមិនឃើញសៀវភៅដែលត្រូវនឹងការស្វែងរកទេ
           </template>
         </h4>
-        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
           <template v-if="selectedGrade && selectedSubjectId">
             បច្ចុប្បន្នមុខវិជ្ជានេះមិនទាន់មានឯកសារក្នុងថ្នាក់ទី {{ selectedGrade }} ទេ។ លោកអ្នកអាចចុចមើលមុខវិជ្ជានេះគ្រប់ថ្នាក់ ឬមើលមុខវិជ្ជាផ្សេងៗក្នុងថ្នាក់ទី {{ selectedGrade }}។
           </template>
@@ -281,19 +277,19 @@
         </div>
       </div>
 
-      <!-- MODERN CLEAN 2-COLUMN MOBILE / 3-5 COLUMN DESKTOP BOOK GRID -->
-      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5 pb-28 md:pb-8">
+      <!-- APPLE BOOKS GRID: Edge-to-Edge Cover Cards -->
+      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5 pb-24 md:pb-8">
         <div 
           v-for="b in filteredELibraryBooks" 
           :key="b.id"
-          class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/70 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-500 shadow-2xs hover:shadow-md transition-all duration-200 p-2 sm:p-2.5 flex flex-col justify-between group relative"
+          class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 hover:border-[#0071E3]/40 dark:hover:border-[#0071E3]/40 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group relative overflow-hidden"
         >
-          <!-- 1. Book Cover with Aspect Ratio & Overlays -->
+          <!-- 1. Book Cover - Edge-to-Edge, Aspect 3:4, Rounded Top -->
           <div 
             @click="openPdfReader(b)"
-            class="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-xl overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-900 shadow-inner cursor-pointer group/cover"
+            class="relative aspect-[3/4] w-full rounded-t-2xl overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-900 shadow-inner cursor-pointer group/cover"
           >
-            <!-- Cover Image if present and not failed -->
+            <!-- Cover Image -->
             <img 
               v-if="b.cover_image && !failedCovers.has(b.id)" 
               :src="b.cover_image" 
@@ -303,19 +299,17 @@
               loading="lazy"
             />
 
-            <!-- Stylized Fallback Cover when no image or image failed -->
+            <!-- Stylized Fallback Cover -->
             <div 
               v-else 
-              class="w-full h-full p-2.5 sm:p-3 flex flex-col items-center justify-center bg-gradient-to-br border-l-[4px] border-white/20 shadow-inner relative overflow-hidden group-hover/cover:brightness-105 transition-all duration-300 text-center"
+              class="w-full h-full p-3 flex flex-col items-center justify-center border-l-[4px] border-white/20 shadow-inner relative overflow-hidden group-hover/cover:brightness-105 transition-all duration-300 text-center"
               :class="getFallbackCoverMeta(b).gradient"
             >
-              <!-- Background Decorative Watermark Icon -->
               <i 
                 :class="'fa-solid ' + getFallbackCoverMeta(b).icon" 
                 class="absolute -right-2 -bottom-2 text-white/[0.08] text-6xl sm:text-7xl pointer-events-none transform -rotate-12"
               ></i>
 
-              <!-- Centered Subject Icon & Subject Tag -->
               <div class="relative z-10 flex flex-col items-center justify-center my-auto transition-transform duration-300 group-hover/cover:scale-105">
                 <div 
                   class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-lg sm:text-xl shadow-inner mb-1.5"
@@ -328,116 +322,111 @@
                 </span>
               </div>
 
-              <!-- Subtle spine highlight -->
               <div class="absolute top-0 bottom-0 left-0 w-1 bg-white/15 pointer-events-none"></div>
             </div>
 
-            <!-- Gradient overlay for text contrast if cover image present -->
+            <!-- Gradient overlay for text contrast -->
             <div v-if="b.cover_image && !failedCovers.has(b.id)" class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/30 pointer-events-none"></div>
 
-            <!-- Grade Badge (Top-Left) -->
+            <!-- Top-Left: Grade/Category Glass Pill -->
             <span 
-              class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-md border shadow-xs"
-              :class="b.grade === 'បាក់ឌុប' ? 'bg-amber-600/90 text-amber-50 border-amber-300/40 shadow-amber-900/30' : 'bg-slate-900/75 text-white border-white/15'"
+              class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-xs"
+              :class="b.grade === 'បាក់ឌុប' ? 'bg-amber-600/90 text-amber-50 border-amber-300/40 shadow-amber-900/30' : 'bg-black/30 text-white border-white/15'"
             >
               {{ isLitBook(b) || b.grade === 'ទូទៅ' ? 'ទូទៅ' : (b.grade === 'បាក់ឌុប' ? '★ បាក់ឌុប' : 'ថ្នាក់ ' + (b.grade || '11')) }}
             </span>
 
-            <!-- Bookmark Star Toggle (Top-Right) -->
+            <!-- Top-Right: Favorite Star -->
             <button 
               type="button"
               @click.stop="toggleBookmark(b.id)"
-              class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-slate-900/60 hover:bg-slate-900/85 backdrop-blur-sm text-white flex items-center justify-center text-xs transition active:scale-90 cursor-pointer shadow-sm border border-white/10"
+              class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center text-xs transition active:scale-90 cursor-pointer shadow-sm border border-white/10"
               :title="isBookmarked(b.id) ? 'ដកចេញពីសៀវភៅចំណាំ' : 'រក្សាទុកក្នុងសៀវភៅចំណាំ'"
             >
               <i :class="isBookmarked(b.id) ? 'fa-solid fa-star text-amber-400' : 'fa-regular fa-star text-white/80'"></i>
             </button>
 
-            <!-- Reading Progress indicator (Bottom-Left) -->
+            <!-- Bottom-Left: Reading Progress -->
             <span 
               v-if="getLastPage(b.id)" 
-              class="absolute bottom-2 left-2 z-10 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-xs flex items-center gap-1"
+              class="absolute bottom-2 left-2 z-10 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-xs flex items-center gap-1"
             >
               <i class="fa-solid fa-bookmark text-[8px]"></i>
               <span>ទំព័រទី {{ getLastPage(b.id) }}</span>
             </span>
           </div>
 
-          <!-- 2. Book Info (Clean, No Noise) -->
-          <div class="mt-2 flex-1 flex flex-col justify-between">
+          <!-- 2. Book Info -->
+          <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
             <div>
-              <!-- Subject Pill & MoEYS Badge -->
-              <div class="flex items-center justify-between gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 truncate">
-                  {{ b.subject_name || 'សៀវភៅពុម្ពជាតិ' }}
-                </span>
-                <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300 uppercase tracking-wider shrink-0">
-                  MoEYS
-                </span>
-              </div>
+              <!-- Subject Tag -->
+              <span class="text-[11px] font-medium text-[#0071E3] dark:text-[#4DA3FF] truncate block">
+                {{ b.subject_name || 'សៀវភៅពុម្ពជាតិ' }}
+              </span>
 
-              <!-- Book Title (Clamped 2 Lines, Proper Line-Height) -->
+              <!-- Book Title -->
               <h4 
                 @click="openPdfReader(b)"
-                class="font-bold text-xs sm:text-sm text-slate-800 dark:text-white line-clamp-2 leading-snug sm:leading-normal hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer mt-1" 
+                class="font-semibold text-sm text-slate-900 dark:text-white line-clamp-1 leading-tight hover:text-[#0071E3] dark:hover:text-[#4DA3FF] transition-colors cursor-pointer mt-0.5" 
                 :title="b.title"
               >
                 {{ b.title }}
               </h4>
+
+              <!-- Author -->
+              <p class="text-xs text-slate-400 dark:text-slate-400 truncate flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-feather text-[9px] text-slate-400 shrink-0"></i>
+                <span class="truncate">{{ b.author || 'ក្រសួងអប់រំ យុវជន និងកីឡា' }}</span>
+              </p>
             </div>
 
-            <!-- Author (Single concise line) -->
-            <p class="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-400 truncate flex items-center gap-1 mt-1">
-              <i class="fa-solid fa-feather text-[9px] text-slate-400 shrink-0"></i>
-              <span class="truncate">{{ b.author || 'ក្រសួងអប់រំ យុវជន និងកីឡា' }}</span>
-            </p>
-          </div>
+            <!-- 3. Primary Actions - Single Line, Never Wraps -->
+            <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-1.5 w-full">
+              <!-- Read Button -->
+              <button 
+                type="button" 
+                @click="openPdfReader(b)"
+                class="flex-1 py-1.5 px-2 bg-[#0071E3] hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-medium whitespace-nowrap shadow-xs transition flex items-center justify-center gap-1 cursor-pointer"
+                :title="getLastPage(b.id) ? 'បន្តអានពីទំព័រទី ' + getLastPage(b.id) : 'ចុចដើម្បីអានសៀវភៅ'"
+              >
+                <i class="fa-solid fa-book-open-reader text-[10px]"></i>
+                <span class="hidden sm:inline">{{ getLastPage(b.id) ? 'បន្តអាន' : 'អានសៀវភៅ' }}</span>
+                <span class="sm:hidden">{{ getLastPage(b.id) ? 'បន្ត' : 'អាន' }}</span>
+              </button>
 
-          <!-- 3. Primary Action Buttons -->
-          <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-1 w-full">
-            <!-- Read Button («អានសៀវភៅ» or «បន្តអាន») -->
-            <button 
-              type="button" 
-              @click="openPdfReader(b)"
-              class="flex-1 py-1.5 px-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-95 text-white rounded-xl text-[11px] sm:text-xs font-bold shadow-xs transition flex items-center justify-center gap-1 cursor-pointer"
-              :title="getLastPage(b.id) ? 'បន្តអានពីទំព័រទី ' + getLastPage(b.id) : 'ចុចដើម្បីអានសៀវភៅ'"
-            >
-              <i class="fa-solid fa-book-open-reader text-[10px]"></i>
-              <span>{{ getLastPage(b.id) ? 'បន្តអាន' : 'អានសៀវភៅ' }}</span>
-            </button>
+              <!-- Open in New Tab -->
+              <a 
+                :href="getPdfViewUrl(b.external_pdf_url)" 
+                target="_blank"
+                class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-[10px] transition shrink-0"
+                title="បើកមើលក្នុង Tab ថ្មី (ពេញអេក្រង់)"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
 
-            <!-- Open in New Tab -->
-            <a 
-              :href="getPdfViewUrl(b.external_pdf_url)" 
-              target="_blank"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-[10px] sm:text-xs transition shrink-0 cursor-pointer"
-              title="បើកមើលក្នុង Tab ថ្មី (ពេញអេក្រង់)"
-            >
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
+              <!-- Download Button -->
+              <a 
+                v-if="b.allow_download !== false || canManageLibrary"
+                :href="getPdfDownloadUrl(b.external_pdf_url)" 
+                target="_blank"
+                download
+                class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 border border-emerald-100 dark:border-emerald-800/60 flex items-center justify-center text-[10px] transition shrink-0"
+                title="ទាញយក PDF ទុកក្នុងទូរស័ព្ទ"
+              >
+                <i class="fa-solid fa-download"></i>
+              </a>
 
-            <!-- Download Button (If permitted) -->
-            <a 
-              v-if="b.allow_download !== false || canManageLibrary"
-              :href="getPdfDownloadUrl(b.external_pdf_url)" 
-              target="_blank"
-              download
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 border border-emerald-100 dark:border-emerald-800/60 flex items-center justify-center text-[10px] sm:text-xs transition shrink-0"
-              title="ទាញយក PDF ទុកក្នុងទូរស័ព្ទ"
-            >
-              <i class="fa-solid fa-download"></i>
-            </a>
-
-            <!-- Admin Edit Button -->
-            <button 
-              v-if="canManageLibrary"
-              type="button" 
-              @click="openEditBookModal(b)" 
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 dark:text-slate-300 hover:text-slate-700 dark:hover:text-white border border-slate-200 dark:border-slate-600 flex items-center justify-center text-[10px] sm:text-xs transition shrink-0 cursor-pointer"
-              title="កែប្រែព័ត៌មាន"
-            >
-              <i class="fa-solid fa-pen"></i>
-            </button>
+              <!-- Admin Edit Button -->
+              <button 
+                v-if="canManageLibrary"
+                type="button" 
+                @click="openEditBookModal(b)" 
+                class="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 dark:text-slate-300 hover:text-slate-700 dark:hover:text-white border border-slate-200 dark:border-slate-600 flex items-center justify-center text-[10px] transition shrink-0 cursor-pointer"
+                title="កែប្រែព័ត៌មាន"
+              >
+                <i class="fa-solid fa-pen"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -448,16 +437,16 @@
       <!-- 4 Stats Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="សៀវភៅ PDF ឌីជីថល" :value="eLibraryBooks.length" />
-        <StatCard title="មុខវិជ្ជាជាតិសរុប" :value="subjectsList.length" />
-        <StatCard title="សៀវភៅក្នុងស្តុកសរុប" :value="stats.total || booksList.length" />
+        <StatCard title="មុខវិជ្ជាជាតិសរុគ" :value="subjectsList.length" />
+        <StatCard title="សៀវភៅក្នុងស្តុកសរុគ" :value="stats.total || booksList.length" />
         <StatCard title="តំណភ្ជាប់មានបញ្ហា (Broken)" :value="stats.broken_links || brokenBooks.length" />
       </div>
 
       <!-- Textbooks Count by Grade (Grades 7–12 Distribution) -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+      <div class="bg-white dark:bg-slate-800/90 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-xs space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h4 class="font-bold text-slate-800 text-sm">ការបែងចែកសៀវភៅតាមកម្រិតថ្នាក់ (Grades 7–12 Distribution)</h4>
+            <h4 class="font-bold text-slate-800 dark:text-white text-sm">ការបែងចែកសៀវភៅតាមកម្រិតថ្នាក់ (Grades 7–12 Distribution)</h4>
             <p class="text-xs text-slate-400">ចំនួនសៀវភៅពុម្ព និងឯកសារមេរៀននីមួយៗតាមថ្នាក់</p>
           </div>
         </div>
@@ -466,17 +455,17 @@
           <div 
             v-for="g in ['7', '8', '9', '10', '11', '12']" 
             :key="g"
-            class="p-4 bg-gradient-to-b from-slate-50 to-blue-50/40 rounded-2xl border border-slate-200 text-center space-y-1 hover:border-blue-300 transition"
+            class="p-4 bg-gradient-to-b from-slate-50 to-blue-50/40 dark:from-slate-800/50 dark:to-blue-900/20 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 text-center space-y-1 hover:border-blue-300 dark:hover:border-blue-600 transition"
           >
             <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-sm flex items-center justify-center mx-auto shadow-xs">
               {{ g }}
             </div>
-            <div class="text-xs font-bold text-slate-700 mt-2">ថ្នាក់ទី {{ g }}</div>
-            <div class="text-lg font-extrabold text-blue-700">{{ countForGrade(g) }} <span class="text-xs font-normal text-slate-400">ក្បាល</span></div>
+            <div class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-2">ថ្នាក់ទី {{ g }}</div>
+            <div class="text-lg font-extrabold text-blue-700 dark:text-blue-400">{{ countForGrade(g) }} <span class="text-xs font-normal text-slate-400">ក្បាល</span></div>
             <button 
               type="button" 
               @click="filterByGradeFromDashboard(g)"
-              class="text-[11px] text-blue-600 hover:underline font-semibold block mx-auto cursor-pointer"
+              class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-semibold block mx-auto cursor-pointer"
             >
               មើលសៀវភៅ &rarr;
             </button>
@@ -487,37 +476,37 @@
       <!-- Two Column: Most Viewed & Broken Links -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Most Viewed Textbooks -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <div class="bg-white dark:bg-slate-800/90 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+            <h4 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
               <i class="fa-solid fa-fire text-amber-500"></i>
               <span>សៀវភៅដែលមានអ្នកអានច្រើនជាងគេ (Most Viewed)</span>
             </h4>
           </div>
 
-          <div class="divide-y divide-slate-100">
+          <div class="divide-y divide-slate-100 dark:divide-slate-700">
             <div 
               v-for="(b, idx) in mostViewedBooks" 
               :key="b.id"
-              class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition"
+              class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl px-2 transition"
             >
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center" :class="idx < 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'">
+                <span class="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center" :class="idx < 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">
                   {{ idx + 1 }}
                 </span>
                 <div class="min-w-0">
-                  <h5 class="text-xs font-bold text-slate-800 truncate">{{ b.title }}</h5>
+                  <h5 class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ b.title }}</h5>
                   <p class="text-[11px] text-slate-400">ថ្នាក់ទី {{ b.grade }} • {{ b.subject_name }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-shrink-0">
-                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                <span class="text-xs font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-md">
                   {{ b.views_count || 0 }} អាន
                 </span>
                 <button 
                   type="button" 
                   @click="openPdfReader(b)"
-                  class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer"
+                  class="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   អាន
                 </button>
@@ -527,9 +516,9 @@
         </div>
 
         <!-- Broken Links Monitor -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <div class="bg-white dark:bg-slate-800/90 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+            <h4 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
               <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
               <span>ត្រួតពិនិត្យតំណភ្ជាប់ខូច (Broken Links Monitor)</span>
             </h4>
@@ -543,14 +532,14 @@
             <span>គ្រប់តំណភ្ជាប់សៀវភៅទាំងអស់ដំណើរការល្អឥតខ្ចោះ គ្មានតំណខូចឡើយ!</span>
           </div>
 
-          <div v-else class="divide-y divide-slate-100">
+          <div v-else class="divide-y divide-slate-100 dark:divide-slate-700">
             <div 
               v-for="b in brokenBooks" 
               :key="b.id"
               class="py-2.5 flex items-center justify-between gap-3"
             >
               <div class="min-w-0">
-                <h5 class="text-xs font-bold text-slate-800 truncate">{{ b.title }}</h5>
+                <h5 class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ b.title }}</h5>
                 <p class="text-[10px] text-rose-500 font-mono truncate">{{ b.external_pdf_url || 'គ្មានតំណភ្ជាប់ URL' }}</p>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -564,7 +553,7 @@
                 <button 
                   type="button" 
                   @click="toggleBrokenLinkStatus(b)"
-                  class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs cursor-pointer"
+                  class="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-lg text-xs cursor-pointer"
                   title="សម្គាល់ថាបានជួសជុល"
                 >
                   ✓ ជួសជុលរួច
@@ -1394,6 +1383,24 @@ const selectedGrade = ref(route?.query?.grade ? String(route.query.grade) : '');
 const selectedSubjectId = ref('');
 const selectedLevel = ref('');
 const subFilter = ref('all'); // all, bookmarks, recent
+const showFilterDrawer = ref(false);
+
+// Filter drawer state helpers
+const hasActiveFilters = computed(() => {
+  return selectedGrade.value !== '' || 
+         selectedSubjectId.value !== '' || 
+         selectedLevel.value !== '' ||
+         subFilter.value !== 'all';
+});
+
+const activeFilterCount = computed(() => {
+  let count = 0;
+  if (selectedGrade.value !== '') count++;
+  if (selectedSubjectId.value !== '') count++;
+  if (selectedLevel.value !== '') count++;
+  if (subFilter.value !== 'all') count++;
+  return count;
+});
 
 // Instant SWR Cache Hydration: Render books and subjects immediately on page visit with 0.00s delay!
 let initialCachedLib = null;
@@ -1824,6 +1831,7 @@ const selectGrade = (grade) => {
 const filterByGradeFromDashboard = (grade) => {
   selectedGrade.value = normalizeGrade(grade);
   activeTab.value = 'elibrary';
+  showFilterDrawer.value = false;
 };
 
 const resetFilters = () => {
@@ -1832,6 +1840,7 @@ const resetFilters = () => {
   selectedLevel.value = '';
   searchQuery.value = '';
   subFilter.value = 'all';
+  showFilterDrawer.value = false;
 };
 
 const filteredELibraryBooks = computed(() => {

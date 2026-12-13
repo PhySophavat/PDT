@@ -1959,6 +1959,17 @@ class DigitalLibrarySeeder extends Seeder
         // Clean up all old books so only verified, accurate MoEYS books and literature are present
         Book::query()->delete();
 
+        $gradeOrder = [
+            '7' => 1, '8' => 2, '9' => 3, '10' => 4, '11' => 5, '12' => 6,
+            'ទូទៅ' => 7, 'បាក់ឌុប' => 8,
+        ];
+
+        usort($booksData, function ($a, $b) use ($gradeOrder) {
+            $gradeA = $gradeOrder[$a['grade']] ?? 99;
+            $gradeB = $gradeOrder[$b['grade']] ?? 99;
+            return $gradeA <=> $gradeB;
+        });
+
         foreach ($booksData as $b) {
             $subjId = $subjectMap[$b['subject_code']] ?? null;
             Book::updateOrCreate(

@@ -14,7 +14,7 @@
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto relative overflow-hidden rounded-2xl shadow-xl border p-4 backdrop-blur-md transition-all duration-300 flex items-start gap-3 bg-white/95"
+        class="pointer-events-auto relative overflow-hidden rounded-2xl shadow-xl border p-4 backdrop-blur-md transition-all duration-300 flex items-start gap-3 bg-white/95 dark:bg-[#1C1C1E]/95"
         :class="getToastClasses(toast.type)"
       >
         <!-- Icon -->
@@ -35,7 +35,7 @@
         <!-- Dismiss button -->
         <button
           @click="removeToast(toast.id)"
-          class="shrink-0 text-slate-400 hover:text-slate-600 p-1 -mr-1 -mt-1 rounded-lg transition-colors cursor-pointer"
+          class="shrink-0 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 p-1 -mr-1 -mt-1 rounded-lg transition-colors cursor-pointer"
           title="បិទ"
         >
           <i class="fa-solid fa-xmark text-xs"></i>
@@ -43,7 +43,7 @@
 
         <!-- Shimmer Progress Bar -->
         <div 
-          class="absolute bottom-0 left-0 h-0.5 w-full bg-slate-200/50 overflow-hidden"
+          class="absolute bottom-0 left-0 h-0.5 w-full bg-slate-200/50 dark:bg-white/[0.06] overflow-hidden"
           v-if="toast.duration > 0"
         >
           <div 

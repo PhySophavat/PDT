@@ -13,6 +13,7 @@ class PasswordResetMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $recipientName;
+    public string $recipientEmail;
     public string $resetUrl;
     public string $otpCode;
     public int $expireMinutes;
@@ -21,9 +22,10 @@ class PasswordResetMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(string $recipientName, string $resetUrl, string $otpCode, int $expireMinutes = 3, string $schoolName = 'សាលារៀន ជំនាន់ថ្មី')
+    public function __construct(string $recipientName, string $recipientEmail, string $resetUrl, string $otpCode, int $expireMinutes = 5, string $schoolName = 'សាលារៀន ជំនាន់ថ្មី')
     {
         $this->recipientName = $recipientName;
+        $this->recipientEmail = $recipientEmail;
         $this->resetUrl = $resetUrl;
         $this->otpCode = $otpCode;
         $this->expireMinutes = $expireMinutes;

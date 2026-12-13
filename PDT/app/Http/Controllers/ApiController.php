@@ -2253,6 +2253,60 @@ class ApiController extends Controller
         ]);
     }
 
+    /**
+     * Proxy and cache external cover images (e.g. saladigital.org) for fast loading
+     */
+    public function proxyImage(Request $request)
+    {
+        $url = $request->query('url');
+        if (!$url || !filter_var($url, FILTER_VALIDATE_URL)) {
+            abort(400, 'Invalid image URL');
+        }
+
+        // Cache directory in storage
+        $cacheDir = storage_path('app/image_cache');
+        if (!is_dir($cacheDir)) {
+            @mkdir($cacheDir, 0755, true);
+        }
+
+        $cacheKey = md5($url);
+        $extension = pathinfo(parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION);
+        $extension = $extension ?: 'jpg';
+        $cachedFile = $cacheDir . DIRECTORY_SEPARATOR . $cacheKey . '.' . $extension;
+
+        if (!file_exists($cachedFile) || filesize($cachedFile) === 0) {
+            try {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Referer' => 'https://sala.moeys.gov.kh/',
+                    'Accept' => 'image/*,*/*',
+                ])->withoutVerifying()->timeout(15)->get($url);
+
+                if ($response->successful() && strlen($response->body()) > 100) {
+                    file_put_contents($cachedFile, $response->body());
+                } else {
+                    return redirect()->away($url);
+                }
+            } catch (\Throwable $e) {
+                return redirect()->away($url);
+            }
+        }
+
+        // For serverless (Vercel) or large files (>2MB), redirect to original
+        if (filesize($cachedFile) > 2 * 1024 * 1024 || env('VERCEL') || isset($_SERVER['VERCEL'])) {
+            return redirect()->away($url);
+        }
+
+        $mimeType = mime_content_type($cachedFile) ?: 'image/jpeg';
+        $filename = basename(parse_url($url, PHP_URL_PATH) ?? "cover.{$extension}");
+
+        return response()->file($cachedFile, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => "inline; filename=\"{$filename}\"",
+            'Cache-Control' => 'public, max-age=2592000',
+        ]);
+    }
+
     protected function clearLibraryCache(): void
     {
         Cache::forget('digital_library_catalog_v4');
@@ -2318,7 +2372,8 @@ class ApiController extends Controller
                     'level' => $b->level ?: 'basic',
                     'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
                     'publication_year' => $b->publication_year ?: 2024,
-                    'cover_image' => $b->cover_image,
+                    'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
+                    'cover_image_original' => $b->cover_image,
                     'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
                     'category_id' => $b->book_category_id,
                     'publisher' => $b->publisher,

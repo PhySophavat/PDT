@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen w-screen bg-[#f8fafc] dark:bg-neutral-950 flex font-khmer antialiased text-slate-800 dark:text-neutral-100 overflow-hidden relative">
+  <div class="h-screen w-screen bg-[#F5F5F7] dark:bg-[#0B0D12] flex font-khmer antialiased text-slate-900 dark:text-slate-100 overflow-hidden relative">
     <!-- Mobile Backdrop Overlay when sidebar is expanded -->
     <div 
       v-if="sidebarOpen" 
@@ -8,29 +8,29 @@
     ></div>
 
     <!-- Master App Canvas Container (100% Full Screen Edge-to-Edge) -->
-    <div class="w-full h-full bg-white dark:bg-neutral-950 flex overflow-hidden">
+    <div class="w-full h-full bg-white dark:bg-[#1C1C1E] flex overflow-hidden">
       
-      <!-- 1. LEFT SIDEBAR (Shows Icon Rail when collapsed, Full Sidebar when open) -->
+      <!-- 1. LEFT SIDEBAR - macOS Frosted Glass Design -->
       <aside 
         :class="[
-          'bg-white dark:bg-[#121214] border-r border-slate-100 dark:border-neutral-800 flex flex-col justify-between transition-all duration-300 flex-shrink-0',
+          'bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl border-r border-slate-200/70 dark:border-white/[0.08] flex flex-col justify-between transition-all duration-300 flex-shrink-0',
           sidebarOpen 
-            ? 'fixed md:static inset-y-0 left-0 w-72 shadow-2xl md:shadow-none z-50 md:z-30 translate-x-0' 
+            ? 'fixed md:static inset-y-0 left-0 w-64 shadow-[0_4px_20px_rgba(0,0,0,0.08)] md:shadow-none z-50 md:z-30 translate-x-0' 
             : 'fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 w-16 lg:w-20 z-50 md:z-30'
         ]"
       >
-        <!-- Logo Header -->
-        <div class="h-16 sm:h-20 px-2 sm:px-4 md:px-5 flex items-center justify-between border-b border-slate-50 dark:border-neutral-800/80">
-          <router-link to="/attendance" @click="handleNavClick" class="flex items-center gap-3 group min-w-0" :class="{ 'mx-auto': !sidebarOpen }">
+        <!-- School Brand Header (Clean, no close/collapse buttons) -->
+        <div class="h-16 sm:h-20 px-4 flex items-center border-b border-slate-200/60 dark:border-neutral-800/60">
+          <router-link to="/dashboard" @click="handleNavClick" class="flex items-center gap-3 group min-w-0" :class="{ 'mx-auto': !sidebarOpen }">
             <!-- School Brand Logo -->
             <div 
-              class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-center p-1 shadow-xs group-hover:scale-105 transition-transform flex-shrink-0"
+              class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-slate-200/60 dark:border-neutral-800/60 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm flex items-center justify-center p-1 shadow-[0_2px_10px_rgba(0,0,0,0.02)] group-hover:scale-105 transition-transform flex-shrink-0"
             >
               <img :src="schoolLogo || '/images/logo.png'" alt="School Logo" class="w-full h-full object-contain" @error="schoolLogo = '/images/logo.png'" />
             </div>
 
             <div v-if="sidebarOpen" class="flex flex-col truncate">
-              <span class="text-base font-extrabold tracking-tight text-[#1e293b] dark:text-white leading-tight truncate">
+              <span class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
                 {{ currentLocale === 'en' ? (schoolNameEn || 'New Generation School PDT') : (schoolName || 'សាលារៀន ជំនាន់ថ្មី') }}
               </span>
               <span class="text-[10px] text-slate-400 dark:text-neutral-400 font-medium truncate leading-none mt-0.5">
@@ -38,204 +38,198 @@
               </span>
             </div>
           </router-link>
-
-          <!-- Close button on Mobile when Sidebar is open -->
-          <button 
-            v-if="sidebarOpen"
-            @click="sidebarOpen = false"
-            class="md:hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-500 hover:text-slate-800 dark:text-neutral-300 dark:hover:text-white flex items-center justify-center transition flex-shrink-0 ml-2 cursor-pointer"
-            title="បិទម៉ឺនុយ"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-
-          <!-- Collapse button on Desktop when Sidebar is open -->
-          <button 
-            v-if="sidebarOpen"
-            @click="sidebarOpen = false"
-            class="hidden md:flex w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-700 text-slate-400 hover:text-slate-700 dark:text-neutral-400 dark:hover:text-white items-center justify-center transition flex-shrink-0 ml-1 cursor-pointer"
-            title="បង្រួមម៉ឺនុយ"
-          >
-            <i class="fa-solid fa-chevron-left text-xs"></i>
-          </button>
         </div>
 
-        <!-- Navigation Menu (Always shows icons) -->
-        <div class="flex-1 overflow-y-auto px-1.5 sm:px-3 py-4 space-y-1 custom-scrollbar">
-          <template v-for="item in visibleMenuItems" :key="item.path || item.id">
-            <!-- Dropdown Menu Item (e.g. វត្តមាន: សិស្ស & គ្រូ) -->
-            <div v-if="item.children" class="space-y-1">
-              <button 
-                type="button"
-                @click="toggleDropdown(item.id)"
-                :class="[
-                  'w-full flex items-center rounded-xl text-[13px] font-medium transition-all group cursor-pointer',
-                  sidebarOpen ? 'justify-between px-3.5 py-2.5' : 'justify-center p-2.5',
-                  isChildActive(item) 
-                    ? 'bg-[#e5ecfc] text-[#1e40af] dark:bg-blue-900/40 dark:text-blue-300 font-semibold shadow-xs' 
-                    : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800/60'
-                ]"
-                :title="!sidebarOpen ? getMenuLabel(item) : ''"
-              >
-                <div class="flex items-center gap-3 truncate">
+        <!-- Navigation Menu with Section Grouping -->
+        <div class="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
+          <template v-for="(section, sectionIndex) in sidebarSections" :key="sectionIndex">
+            <!-- Section Micro-Header -->
+            <div v-if="sidebarOpen && section.label" class="px-2 py-1.5">
+              <span class="text-[10px] font-semibold text-slate-400 dark:text-neutral-500 uppercase tracking-wider leading-none">
+                {{ currentLocale === 'km' ? section.labelKm : section.label }}
+              </span>
+            </div>
+
+            <!-- Section Items -->
+            <div class="space-y-1" :class="{ 'pl-2 pr-1': sidebarOpen && section.label }">
+              <template v-for="item in section.items" :key="item.path || item.id">
+                <!-- Dropdown Menu Item (e.g. Attendance: Student & Teacher) -->
+                <div v-if="item.children" class="space-y-1">
+                  <button 
+                    type="button"
+                    @click="toggleDropdown(item.id)"
+                    :class="[
+                      'w-full flex items-center justify-between rounded-xl text-[13px] font-medium transition-all cursor-pointer',
+                      sidebarOpen ? 'px-3 py-2.5' : 'justify-center p-2.5',
+                      isChildActive(item) 
+                        ? 'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0071E3]/20 dark:text-[#0071E3] font-semibold shadow-[0_2px_10px_rgba(0,0,0,0.02)]' 
+                        : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-neutral-800/60'
+                    ]"
+                    :title="!sidebarOpen ? getMenuLabel(item) : ''"
+                  >
+                    <div class="flex items-center gap-3 truncate min-w-0">
+                      <component 
+                        :is="item.icon" 
+                        :class="[
+                          'w-5 h-5 flex-shrink-0 transition-colors',
+                          isChildActive(item) ? 'text-[#0071E3] dark:text-[#0071E3]' : 'text-slate-400 dark:text-neutral-400 group-hover:text-slate-600 dark:group-hover:text-neutral-200'
+                        ]"
+                      />
+                      <span v-if="sidebarOpen" class="truncate">{{ getMenuLabel(item) }}</span>
+                    </div>
+                    <svg 
+                      v-if="sidebarOpen" 
+                      class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 flex-shrink-0"
+                      :class="{ 'rotate-180 text-[#0071E3] dark:text-[#0071E3]': openDropdowns.includes(item.id) }"
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                  </button>
+
+                  <!-- Dropdown Children Sub-items -->
+                  <div 
+                    v-if="sidebarOpen && openDropdowns.includes(item.id)" 
+                    class="pl-3 pr-1 py-1 space-y-0.5 border-l border-[#0071E3]/30 dark:border-slate-700/50 ml-5 transition-all"
+                  >
+                    <router-link
+                      v-for="sub in item.children"
+                      :key="sub.path"
+                      :to="sub.path"
+                      @click="handleNavClick"
+                      class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all group/sub"
+                      :class="isActive(sub.path)
+                        ? 'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0071E3]/20 dark:text-[#0071E3] font-semibold shadow-[0_2px_10px_rgba(0,0,0,0.02)]'
+                        : 'text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-neutral-800/60'"
+                    >
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <component 
+                          :is="sub.icon" 
+                          :class="[
+                            'w-4 h-4 flex-shrink-0 transition-colors',
+                            isActive(sub.path) ? 'text-[#0071E3] dark:text-[#0071E3]' : 'text-slate-400 dark:text-neutral-400 group-hover/sub:text-[#0071E3] dark:group-hover/sub:text-[#0071E3]'
+                          ]"
+                        />
+                        <span class="truncate">{{ currentLocale === 'km' ? sub.nameKm : sub.nameEn }}</span>
+                      </div>
+                      <svg 
+                        class="w-3.5 h-3.5 shrink-0 ml-1.5 transition-all duration-150 group-hover/sub:translate-x-0.5" 
+                        :class="[
+                          isActive(sub.path)
+                            ? 'text-[#0071E3] dark:text-[#0071E3]'
+                            : 'text-slate-400 dark:text-neutral-500 group-hover/sub:text-slate-600 dark:group-hover/sub:text-neutral-300'
+                        ]"
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </router-link>
+
+                    <!-- Language Toggle Switch (inside Account & Settings dropdown) -->
+                    <LanguageToggleSwitch 
+                      v-if="item.id === 'account_settings'" 
+                      :is-sub-item="true" 
+                    />
+                  </div>
+                </div>
+
+                <!-- Standard Direct Navigation Link (Apple Pill Style) -->
+                <router-link 
+                  v-else
+                  :to="item.path"
+                  @click="handleNavClick"
+                  class="flex items-center gap-3 rounded-xl text-[13px] font-medium transition-all group cursor-pointer"
+                  :class="[
+                    sidebarOpen ? 'px-3 py-2.5' : 'justify-center p-2.5 relative',
+                    isActive(item.path) 
+                      ? 'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0071E3]/20 dark:text-[#0071E3] font-semibold shadow-[0_2px_10px_rgba(0,0,0,0.02)]' 
+                      : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-neutral-800/60'
+                  ]"
+                  :title="!sidebarOpen ? getMenuLabel(item) : ''"
+                >
                   <component 
                     :is="item.icon" 
                     :class="[
                       'w-5 h-5 flex-shrink-0 transition-colors',
-                      isChildActive(item) ? 'text-[#1e40af] dark:text-blue-400' : 'text-slate-400 dark:text-neutral-400 group-hover:text-slate-600 dark:group-hover:text-neutral-200'
+                      isActive(item.path) ? 'text-[#0071E3] dark:text-[#0071E3]' : 'text-slate-400 dark:text-neutral-400 group-hover:text-slate-600 dark:group-hover:text-neutral-200'
                     ]"
                   />
                   <span v-if="sidebarOpen" class="truncate">{{ getMenuLabel(item) }}</span>
-                </div>
-                <svg 
-                  v-if="sidebarOpen" 
-                  class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 flex-shrink-0"
-                  :class="{ 'rotate-180 text-blue-600 dark:text-blue-400': openDropdowns.includes(item.id) }"
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
 
-              <!-- Dropdown Children Sub-items -->
-              <div 
-                v-if="sidebarOpen && openDropdowns.includes(item.id)" 
-                class="pl-4 pr-1 py-1 space-y-1 border-l-2 border-blue-100 dark:border-slate-800 ml-4.5 transition-all"
-              >
-                <router-link
-                  v-for="sub in item.children"
-                  :key="sub.path"
-                  :to="sub.path"
-                  @click="handleNavClick"
-                  :class="[
-                    'flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all group/sub',
-                    isActive(sub.path)
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 font-semibold shadow-xs'
-                      : 'text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-neutral-800/60'
-                  ]"
-                >
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <component 
-                      :is="sub.icon" 
+                  <!-- Right Actions: Badge + Chevron (sidebar open only) -->
+                  <template v-if="sidebarOpen">
+                    <!-- Announcement Badge -->
+                    <span 
+                      v-if="item.path === '/announcements' && unreadAnnouncementCount > 0" 
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF3B30] text-white shadow-[0_2px_10px_rgba(0,0,0,0.02)] shrink-0 ml-auto"
+                    >
+                      {{ unreadAnnouncementCount }}
+                    </span>
+                    <!-- Right Chevron arrow (>) -->
+                    <svg 
+                      class="w-3.5 h-3.5 shrink-0 ml-auto transition-all duration-150 group-hover:translate-x-0.5" 
                       :class="[
-                        'w-4 h-4 flex-shrink-0 transition-colors',
-                        isActive(sub.path) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-neutral-400 group-hover/sub:text-blue-600 dark:group-hover/sub:text-blue-400'
+                        isActive(item.path)
+                          ? 'text-[#0071E3] dark:text-[#0071E3]'
+                          : 'text-slate-400 dark:text-neutral-500 group-hover:text-slate-600 dark:group-hover:text-neutral-300'
                       ]"
-                    />
-                    <span class="truncate">{{ currentLocale === 'km' ? sub.nameKm : sub.nameEn }}</span>
-                  </div>
-                  <!-- Right Chevron arrow (>) for all sub-items -->
-                  <svg 
-                    class="w-3.5 h-3.5 shrink-0 ml-1.5 transition-all duration-150 group-hover/sub:translate-x-0.5" 
-                    :class="[
-                      isActive(sub.path)
-                        ? 'text-blue-600 dark:text-blue-400'
-                        : 'text-slate-400 dark:text-neutral-500 group-hover/sub:text-slate-600 dark:group-hover/sub:text-neutral-300'
-                    ]"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                  </svg>
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </template>
+
+                  <!-- Collapsed state Announcement Badge Dot -->
+                  <span 
+                    v-else-if="!sidebarOpen && item.path === '/announcements' && unreadAnnouncementCount > 0" 
+                    class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF3B30] ring-2 ring-white"
+                  ></span>
                 </router-link>
-
-                <!-- Language Toggle Switch (inside "គណនី និងការកំណត់" dropdown) -->
-                <LanguageToggleSwitch 
-                  v-if="item.id === 'account_settings'" 
-                  :is-sub-item="true" 
-                />
-              </div>
+              </template>
             </div>
-
-            <!-- Standard Direct Navigation Link -->
-            <router-link 
-              v-else
-              :to="item.path"
-              @click="handleNavClick"
-              :class="[
-                'flex items-center rounded-xl text-[13px] font-medium transition-all group',
-                sidebarOpen ? 'justify-between px-3.5 py-2.5' : 'justify-center p-2.5 relative',
-                isActive(item.path) 
-                  ? 'bg-[#e5ecfc] text-[#1e40af] dark:bg-blue-600/20 dark:text-blue-400 dark:border dark:border-blue-500/30 font-semibold shadow-xs' 
-                  : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800/60 border border-transparent'
-              ]"
-              :title="!sidebarOpen ? getMenuLabel(item) : ''"
-            >
-              <div class="flex items-center gap-3 truncate min-w-0">
-                <component 
-                  :is="item.icon" 
-                  :class="[
-                    'w-5 h-5 flex-shrink-0 transition-colors',
-                    isActive(item.path) ? 'text-[#1e40af] dark:text-blue-400' : 'text-slate-400 dark:text-neutral-400 group-hover:text-slate-600 dark:group-hover:text-neutral-200'
-                  ]"
-                />
-                <span v-if="sidebarOpen" class="truncate">{{ getMenuLabel(item) }}</span>
-              </div>
-
-              <!-- Right Actions: Badge (if any) + Right Chevron arrow (>) -->
-              <div v-if="sidebarOpen" class="flex items-center gap-2 shrink-0 ml-1.5">
-                <!-- Announcement Badge on 'ដំណឹង និងសេចក្តីជូនដំណឹង' -->
-                <span 
-                  v-if="item.path === '/announcements' && unreadAnnouncementCount > 0" 
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white shadow-2xs shrink-0"
-                >
-                  {{ unreadAnnouncementCount }}
-                </span>
-
-                <!-- Right Chevron arrow (>) -->
-                <svg 
-                  class="w-3.5 h-3.5 shrink-0 transition-all duration-150 group-hover:translate-x-0.5" 
-                  :class="[
-                    isActive(item.path)
-                      ? 'text-[#1e40af] dark:text-blue-400'
-                      : 'text-slate-400 dark:text-neutral-500 group-hover:text-slate-600 dark:group-hover:text-neutral-300'
-                  ]"
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
-              </div>
-
-              <!-- Collapsed state Announcement Badge Dot -->
-              <span 
-                v-else-if="!sidebarOpen && item.path === '/announcements' && unreadAnnouncementCount > 0" 
-                class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"
-              ></span>
-            </router-link>
-
-            <!-- Subtle horizontal divider below "សំណើ និងមតិយោបល់" -->
-            <div 
-              v-if="item.path === '/requests' || item.dividerAfter" 
-              class="my-2 border-t border-slate-200/80 dark:border-neutral-800/80 mx-1"
-            ></div>
           </template>
         </div>
 
-        <!-- Bottom Sidebar Section: Logout Button -->
-        <div class="p-2 sm:p-2.5 border-t border-slate-100 dark:border-neutral-800 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <!-- Logout Button -->
+        <!-- Pinned User Profile Footer -->
+        <div class="p-3 border-t border-slate-200/60 dark:border-neutral-800/60 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <!-- User Profile Card (Apple-style) -->
+          <div v-if="sidebarOpen && user.value" class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/50 dark:bg-neutral-800/50 border border-slate-200/50 dark:border-neutral-700/50">
+            <!-- Avatar -->
+            <div class="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 bg-slate-200/50 dark:bg-neutral-700/50 flex items-center justify-center">
+              <img 
+                v-if="user.value.avatar" 
+                :src="user.value.avatar" 
+                alt="Avatar" 
+                class="w-full h-full object-cover"
+              />
+              <svg v-else class="w-5 h-5 text-slate-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </div>
+            <!-- Name & Role -->
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ user.value.name }}</p>
+              <p class="text-[11px] font-medium text-slate-500 dark:text-neutral-400 truncate">{{ displayRoleName }}</p>
+            </div>
+          </div>
+
+          <!-- Logout Button (separate, full width) -->
           <button 
             type="button"
             @click="promptLogout"
-            :class="[
-              'w-full flex items-center rounded-xl text-[13px] font-medium text-slate-600 dark:text-neutral-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 active:bg-red-100 transition-colors group cursor-pointer',
-              sidebarOpen ? 'justify-start px-3.5 py-2.5 gap-2.5' : 'justify-center p-2.5'
-            ]"
+            class="mt-2.5 w-full flex items-center justify-center gap-2.5 rounded-xl text-[13px] font-medium text-slate-600 dark:text-neutral-400 hover:bg-[#FF3B30]/10 dark:hover:bg-[#FF3B30]/20 hover:text-[#FF3B30] dark:hover:text-[#FF3B30] active:bg-[#FF3B30]/20 transition-colors py-2.5 cursor-pointer"
             :title="!sidebarOpen ? t('common.logout') : ''"
           >
-            <div class="flex items-center gap-2.5">
-              <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-red-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-              </svg>
-              <span v-if="sidebarOpen">{{ t('common.logout') }}</span>
-            </div>
+            <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-[#FF3B30] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            <span v-if="sidebarOpen">{{ t('common.logout') }}</span>
           </button>
           <form id="spa-logout-form" action="/logout" method="POST" class="hidden">
             <input type="hidden" name="_token" :value="csrfToken">
@@ -244,16 +238,16 @@
       </aside>
 
       <!-- 2. MAIN CONTENT AREA -->
-      <main class="flex-1 flex flex-col min-w-0 bg-[#fbfcff] dark:bg-[#0d0d0e] overflow-hidden">
+      <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 backdrop-blur-xl flex-shrink-0 transition-all shadow-xs dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.08)]">
+        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.08] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->
             <button 
               type="button" 
               @click="sidebarOpen = !sidebarOpen" 
-              class="hidden md:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-transparent dark:border-white/10 text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white items-center justify-center active:scale-95 transition-all shadow-2xs cursor-pointer shrink-0"
+              class="hidden md:flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-transparent dark:border-white/[0.06] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white items-center justify-center active:scale-95 transition-all shadow-2xs cursor-pointer shrink-0"
               :title="sidebarOpen ? 'បង្រួមម៉ឺនុយ' : 'ពង្រីកម៉ឺនុយ (Menu)'"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -279,7 +273,7 @@
               <button 
                 type="button"
                 @click.stop="toggleNotificationDropdown"
-                class="group/bell relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white flex items-center justify-center active:scale-90 transition-all duration-200 shadow-2xs cursor-pointer backdrop-blur-md"
+                class="group/bell relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-slate-200/80 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center active:scale-90 transition-all duration-200 shadow-2xs cursor-pointer backdrop-blur-md"
                 title="ការជូនដំណឹង"
               >
                 <svg class="w-4 h-4 transition-transform duration-300 group-hover/bell:rotate-[15deg] group-hover/bell:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,18 +299,18 @@
               >
                 <div 
                   v-if="showNotificationDropdown" 
-                  class="absolute right-0 top-11 sm:top-12 z-[999] w-80 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-200/90 overflow-hidden font-khmer animate-in fade-in"
+                  class="absolute right-0 top-11 sm:top-12 z-[999] w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#1C1C1E] shadow-2xl border border-slate-200/70 dark:border-white/[0.08] overflow-hidden font-khmer animate-in fade-in"
                   @click.stop
                 >
                   <!-- Header -->
-                  <div class="px-4 py-3 bg-gradient-to-r from-slate-50 to-rose-50/40 border-b border-slate-100 flex items-center justify-between">
+                  <div class="px-4 py-3 bg-slate-50/70 dark:bg-[#2C2C2E]/70 border-b border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                      <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs">
+                      <div class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-bell"></i>
                       </div>
                       <div>
-                        <h4 class="text-xs font-bold text-slate-800 leading-tight">ការជូនដំណឹង</h4>
-                        <p class="text-[10px] text-slate-400">
+                        <h4 class="text-xs font-bold text-slate-900 dark:text-white leading-tight">ការជូនដំណឹង</h4>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">
                           {{ isStudentUser ? 'ដំណឹង និងស្ថានភាពសុំច្បាប់' : 'សំណើរង់ចាំការអនុម័ត និងដំណឹង' }}
                         </p>
                       </div>
@@ -326,18 +320,18 @@
                         v-if="unreadCount > 0"
                         type="button" 
                         @click.stop="markAllAsRead" 
-                        class="text-[10px] text-blue-600 hover:text-blue-800 font-medium hover:underline mr-1 cursor-pointer"
+                        class="text-[10px] text-[#0071E3] hover:text-blue-700 dark:hover:text-[#0A84FF] font-medium hover:underline mr-1 cursor-pointer"
                         title="កំណត់ថាមើលរួចទាំងអស់"
                       >
                         មើលរួចទាំងអស់
                       </button>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="unreadCount > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500'">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="unreadCount > 0 ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'">
                         {{ unreadCount > 0 ? unreadCount + ' ថ្មី' : pendingTotalCount + ' ដំណឹង' }}
                       </span>
                       <button 
                         type="button" 
                         @click="fetchPendingNotifications(true)" 
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition text-[11px] cursor-pointer" 
+                        class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition text-[11px] cursor-pointer" 
                         title="ផ្ទុកឡើងវិញ"
                       >
                         <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': isLoadingNotifications }"></i>
@@ -345,14 +339,14 @@
                     </div>
                   </div>
 
-                  <!-- Filter Pills: ទាំងអស់ | សេចក្ដីជូនដំណឹង | សិស្សថ្មី | គ្រូថ្មី | សុំច្បាប់ -->
-                  <div class="p-2 border-b border-slate-100 bg-slate-50/50 flex items-center gap-1 overflow-x-auto text-[11px]">
+                  <!-- Filter Pills -->
+                  <div class="p-2 border-b border-slate-200/60 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#2C2C2E]/50 flex items-center gap-1 overflow-x-auto text-[11px]">
                     <button
                       type="button"
                       @click="notificationFilter = 'all'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'all' ? 'bg-white text-blue-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'all' ? 'bg-white dark:bg-[#1C1C1E] text-[#0071E3] dark:text-[#0A84FF] shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       ទាំងអស់ ({{ pendingTotalCount }})
@@ -362,7 +356,7 @@
                       @click="notificationFilter = 'announcement'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'announcement' ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'announcement' ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       សេចក្ដីជូនដំណឹង ({{ pendingCounts.announcements || 0 }})
@@ -373,7 +367,7 @@
                       @click="notificationFilter = 'student'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'student' ? 'bg-white text-emerald-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'student' ? 'bg-white dark:bg-[#1C1C1E] text-emerald-700 dark:text-emerald-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       សិស្សថ្មី ({{ pendingCounts.students || 0 }})
@@ -384,7 +378,7 @@
                       @click="notificationFilter = 'teacher'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'teacher' ? 'bg-white text-blue-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'teacher' ? 'bg-white dark:bg-[#1C1C1E] text-blue-700 dark:text-blue-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       គ្រូថ្មី ({{ pendingCounts.teachers || 0 }})
@@ -394,7 +388,7 @@
                       @click="notificationFilter = 'leave'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'leave' ? 'bg-white text-amber-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'leave' ? 'bg-white dark:bg-[#1C1C1E] text-amber-700 dark:text-amber-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       សុំច្បាប់ ({{ pendingCounts.leaves || 0 }})
@@ -404,7 +398,7 @@
                       @click="notificationFilter = 'book_request'"
                       :class="[
                         'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'book_request' ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+                        notificationFilter === 'book_request' ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       ]"
                     >
                       សំណើ/មតិ ({{ pendingCounts.book_requests || 0 }})
@@ -412,20 +406,20 @@
                   </div>
 
                   <!-- Notifications Items List -->
-                  <div class="max-h-80 overflow-y-auto divide-y divide-slate-50">
-                    <div v-if="isLoadingNotifications && pendingNotificationItems.length === 0" class="py-8 text-center text-xs text-slate-400">
-                      <i class="fa-solid fa-circle-notch fa-spin text-base text-blue-500 mb-2"></i>
+                  <div class="max-h-80 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/[0.08]">
+                    <div v-if="isLoadingNotifications && pendingNotificationItems.length === 0" class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                      <i class="fa-solid fa-circle-notch fa-spin text-base text-[#0071E3] dark:text-[#0A84FF] mb-2"></i>
                       <p>កំពុងផ្ទុកការជូនដំណឹង...</p>
                     </div>
 
                     <div v-else-if="filteredNotificationItems.length === 0" class="py-8 px-4 text-center space-y-2">
-                      <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto text-base">
+                      <div class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 dark:text-emerald-400 flex items-center justify-center mx-auto text-base">
                         <i class="fa-solid fa-check"></i>
                       </div>
-                      <p class="text-xs font-bold text-slate-700">
+                      <p class="text-xs font-bold text-slate-900 dark:text-white">
                         {{ isStudentUser ? 'ពុំមានការជូនដំណឹងថ្មីឡើយ' : 'ពុំមានសំណើរង់ចាំការអនុម័តឡើយ' }}
                       </p>
-                      <p class="text-[10px] text-slate-400">
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400">
                         {{ isStudentUser ? 'រាល់ដំណឹង និងការអនុម័តច្បាប់នឹងបង្ហាញនៅទីនេះ' : 'រាល់ការចុះឈ្មោះ និងសំណើសុំច្បាប់ត្រូវបានអនុម័តរួចរាល់' }}
                       </p>
                     </div>
@@ -434,13 +428,13 @@
                       v-else
                       v-for="item in filteredNotificationItems" 
                       :key="item.id"
-                      class="border-b border-slate-50 last:border-0 transition"
-                      :class="{ 'bg-slate-50/60': expandedNotificationId === item.id }"
+                      class="border-b border-slate-200/60 dark:border-white/[0.08] last:border-0 transition"
+                      :class="{ 'bg-slate-50/60 dark:bg-white/[0.03]': expandedNotificationId === item.id }"
                     >
                       <!-- Main Clickable Header Row (Click to Expand / Read) -->
                       <div 
                         @click="toggleNotificationExpand(item)"
-                        class="p-3 hover:bg-slate-50/80 transition flex items-start gap-2.5 cursor-pointer group relative select-none"
+                        class="p-3 hover:bg-slate-50/80 dark:hover:bg-white/[0.05] transition flex items-start gap-2.5 cursor-pointer group relative select-none"
                       >
                         <!-- Type Icon Badge -->
                         <div 
@@ -612,12 +606,12 @@
                   </div>
 
                   <!-- Footer Shortcuts -->
-                  <div class="p-2.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+                  <div class="p-2.5 bg-slate-50/90 dark:bg-[#2C2C2E]/90 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                     <template v-if="isStudentUser">
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/announcements')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         សេចក្ដីជូនដំណឹង
                       </button>
@@ -625,7 +619,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/attendance')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         វត្តមានរបស់ខ្ញុំ
                       </button>
@@ -633,7 +627,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/attendance?tab=leaves')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         សំណើសុំច្បាប់
                       </button>
@@ -642,7 +636,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/announcements')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         សេចក្ដីជូនដំណឹង
                       </button>
@@ -650,7 +644,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/students?tab=pending')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         សិស្សរង់ចាំ
                       </button>
@@ -658,7 +652,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/teachers?tab=pending')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         គ្រូរង់ចាំ
                       </button>
@@ -666,7 +660,7 @@
                       <button 
                         type="button" 
                         @click="goToNotificationLink('/attendance?tab=leaves')"
-                        class="hover:text-blue-700 hover:underline cursor-pointer"
+                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
                       >
                         សុំច្បាប់រង់ចាំ
                       </button>
@@ -686,10 +680,10 @@
 
     </div>
 
-    <!-- 3. MOBILE BOTTOM NAVIGATION BAR (Sticky thumb-friendly navigation on phones) -->
+<!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
     <nav 
       v-show="!sidebarOpen"
-      class="md:hidden fixed bottom-0 inset-x-0 bg-white/80 dark:bg-slate-950/75 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 px-2 py-1.5 z-40 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+      class="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[#1C1C1E]/90 backdrop-blur-xl border-t border-slate-200/70 dark:border-white/[0.08] px-2 py-1.5 z-40 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.04)]"
       style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
       aria-label="Mobile Bottom Navigation"
     >
@@ -700,14 +694,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/dashboard') 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <!-- Top glowing indicator dot when active -->
         <span 
           v-if="isActive('/dashboard')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -729,14 +722,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           (isActive('/attendance') || isActive('/teacher-attendance')) 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <!-- Top glowing indicator dot when active -->
         <span 
           v-if="isActive('/attendance') || isActive('/teacher-attendance')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -751,7 +743,7 @@
         <span class="tracking-tight">{{ currentLocale === 'km' ? 'វត្តមាន' : 'Attendance' }}</span>
       </router-link>
 
-      <!-- 3. Timetables (for Students: Calendar-Clock Icon) OR Students (for Admin / Teacher) -->
+      <!-- 3. Timetables (for Students) OR Students (for Admin / Teacher) -->
       <router-link 
         v-if="isStudentUser"
         to="/timetables" 
@@ -759,13 +751,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/timetables') 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
         <span 
           v-if="isActive('/timetables')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -787,13 +779,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/students') 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
         <span 
           v-if="isActive('/students')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -816,13 +808,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/library') 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
         <span 
           v-if="isActive('/library')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -844,13 +836,13 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/teachers') 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            : 'text-slate-500 dark:text-slate-400'
         ]"
       >
         <span 
           v-if="isActive('/teachers')"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
         ></span>
 
         <svg 
@@ -865,25 +857,17 @@
         <span class="tracking-tight">{{ currentLocale === 'km' ? 'គ្រូ' : 'Teachers' }}</span>
       </router-link>
 
-      <!-- 5. All Menu (Opens full drawer) -->
+      <!-- 5. All Menu (Opens sidebar drawer) -->
       <button 
         type="button" 
-        @click="sidebarOpen = !sidebarOpen" 
+        @click="sidebarOpen = true" 
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
-          sidebarOpen 
-            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.25)]' 
-            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
+          'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="sidebarOpen"
-          class="absolute -top-1 w-5 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="sidebarOpen ? '-translate-y-0.5 scale-110' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
@@ -901,14 +885,14 @@
         class="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer"
         @click.self="showLogoutModal = false"
       >
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-6 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl shadow-sm border border-rose-100">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl shadow-2xl border border-slate-200/70 dark:border-white/[0.08] max-w-sm w-full p-6 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl shadow-sm border border-rose-200/60 dark:border-rose-900/30">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </div>
 
           <div class="space-y-1.5">
-            <h3 class="text-base font-bold text-slate-900">បញ្ជាក់ការចាកចេញ</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">បញ្ជាក់ការចាកចេញ</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               តើលោកអ្នកពិតជាចង់ចាកចេញពីប្រព័ន្ធគ្រប់គ្រងសាលារៀនមែនទេ?
             </p>
           </div>
@@ -918,7 +902,7 @@
               type="button"
               @click="showLogoutModal = false"
               :disabled="isLoggingOut"
-              class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              class="px-4 py-2.5 rounded-xl border border-slate-200/70 dark:border-white/[0.08] text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition cursor-pointer"
             >
               បោះបង់
             </button>
@@ -1705,8 +1689,56 @@ const isActive = (path) => {
     return route.path.startsWith('/teacher-attendance') || route.path.startsWith('/attendance/teachers');
   }
   if (path === '/dashboard' && (route.path === '/dashboard' || route.path === '/')) return true;
-  return route.path === path || (path !== '/dashboard' && route.path.startsWith(path));
-};
+return route.path === path || (path !== '/dashboard' && route.path.startsWith(path));
+  };
+
+  // Sidebar Sections - Logical grouping for macOS-style navigation
+  const sidebarSections = computed(() => {
+    const visible = visibleMenuItems.value;
+    
+    // Helper to filter items by path
+    const filterByPaths = (paths) => visible.filter(item => paths.includes(item.path) || (item.id && paths.includes(item.id)));
+    const filterByIds = (ids) => visible.filter(item => ids.includes(item.id));
+
+    return [
+      // Section 1: Dashboard & Core
+      {
+        label: 'Dashboard & Core',
+        labelKm: 'ផ្ទាំងដើម និងមូលដ្ឋាន',
+        items: filterByPaths(['/dashboard', '/attendance'])
+      },
+      // Section 2: People Management
+      {
+        label: 'People Management',
+        labelKm: 'គ្រប់គ្រងមនុស្ស',
+        items: filterByPaths(['/students', '/teachers', '/parents'])
+      },
+      // Section 3: Academic
+      {
+        label: 'Academic',
+        labelKm: 'វិទ្យាសាស្ត្រ',
+        items: filterByPaths(['/classes', '/academic-years', '/course-subjects', '/timetables', '/calendar', '/examinations'])
+      },
+      // Section 4: Resources
+      {
+        label: 'Resources',
+        labelKm: 'ធនធាន',
+        items: filterByPaths(['/library', '/requests'])
+      },
+      // Section 5: Administration
+      {
+        label: 'Administration',
+        labelKm: 'ការគ្រប់គ្រង',
+        items: filterByPaths(['/finance', '/announcements', '/reports', '/roles', '/system-logs', '/settings'])
+      },
+      // Section 6: Account & Settings (always last)
+      {
+        label: 'Account & Settings',
+        labelKm: 'គណនី និងការកំណត់',
+        items: filterByIds(['account_settings'])
+      }
+    ].filter(section => section.items.length > 0);
+  });
 </script>
 
 <style>

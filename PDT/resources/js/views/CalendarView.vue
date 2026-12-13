@@ -1,46 +1,49 @@
 <template>
-  <div class="space-y-4 sm:space-y-6 font-khmer pb-10 select-none">
-    <!-- Clean Minimal Header Card -->
-    <div class="bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Left: Month/Year & Lunar Subtitle -->
-        <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight truncate">
+  <div class="space-y-4 sm:space-y-6 font-khmer pb-20 select-none">
+    <!-- macOS-style Toolbar Header Card -->
+    <div class="bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left: Month/Year Title + Lunar Subtitle -->
+        <div class="min-w-0 flex-1">
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight whitespace-nowrap truncate">
             {{ currentSolarMonthKhmer }} {{ currentYear }}
           </h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+          <p class="text-[11px] sm:text-xs text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">
             {{ currentLunarSpan.headerText }} • ព.ស. {{ currentLunarSpan.beYear }}
           </p>
         </div>
 
-        <!-- Right: Action Group (ថ្ងៃនេះ, <, >) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Today Jump Button -->
-          <button
-            type="button"
-            @click="jumpToToday"
-            class="px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition cursor-pointer active:scale-95 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-rotate-right text-[10px]"></i>
-            <span>ថ្ងៃនេះ</span>
-          </button>
-
-          <!-- Prev Month Arrow (<) -->
+        <!-- Right: Navigation Controls (non-wrapping) -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Prev Month -->
           <button
             type="button"
             @click="prevMonth"
-            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition cursor-pointer active:scale-90"
+            class="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 flex items-center justify-center transition cursor-pointer active:scale-90"
             title="ខែមុន"
+            aria-label="ខែមុន"
           >
             <i class="fa-solid fa-chevron-left text-xs"></i>
           </button>
 
-          <!-- Next Month Arrow (>) -->
+          <!-- Today Button (Primary) -->
+          <button
+            type="button"
+            @click="jumpToToday"
+            class="px-2.5 py-1.5 rounded-lg bg-[#0071E3] hover:bg-[#0066CC] text-white text-xs font-medium whitespace-nowrap shadow-xs transition cursor-pointer active:scale-95 flex items-center gap-1"
+            aria-label="ទៅថ្ងៃនេះ"
+          >
+            <i class="fa-solid fa-rotate-right text-[9px]"></i>
+            <span>ថ្ងៃនេះ</span>
+          </button>
+
+          <!-- Next Month -->
           <button
             type="button"
             @click="nextMonth"
-            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition cursor-pointer active:scale-90"
+            class="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 flex items-center justify-center transition cursor-pointer active:scale-90"
             title="ខែបន្ទាប់"
+            aria-label="ខែបន្ទាប់"
           >
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
@@ -49,7 +52,7 @@
     </div>
 
     <!-- Main Split View: Minimal 7-Column Calendar Grid & Events Sidebar -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 sm:gap-8 items-start">
       <!-- LEFT: Clean, Classic Khmer Calendar Grid Cells -->
       <div class="lg:col-span-2 bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col">
         <!-- Weekday Headers (អាទិ to សៅរ៍) -->
@@ -68,133 +71,107 @@
         </div>
 
         <!-- 7-Column Calendar Grid Cells -->
-        <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5 select-none">
-          <div
-            v-for="(cell, index) in calendarCells"
-            :key="index"
-            @click="handleDateClick(cell)"
-            :class="[
-              'min-h-[64px] sm:min-h-[96px] p-1.5 sm:p-2.5 rounded-xl border transition-all duration-150 flex flex-col justify-between cursor-pointer relative group',
-              cell.isCurrentMonth 
-                ? 'bg-slate-50/60 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-800/80 hover:border-blue-500/50 hover:bg-blue-50/20 dark:hover:bg-blue-500/5' 
-                : 'bg-transparent border-transparent opacity-25 hover:opacity-50',
-              cell.isToday 
-                ? 'ring-2 ring-blue-500 dark:ring-blue-500 bg-blue-500/10 dark:bg-blue-600/15 !border-blue-500 shadow-2xs' 
-                : '',
-              selectedCellDate === cell.dateString 
-                ? 'ring-2 ring-amber-400 dark:ring-amber-400' 
-                : ''
-            ]"
-          >
-            <!-- Top: Gregorian Date Number & Holy Day Icon -->
-            <div class="flex items-center justify-between w-full leading-none">
-              <span
-                :class="[
-                  'text-xs sm:text-base font-extrabold font-mono',
-                  cell.isToday
-                    ? 'text-blue-600 dark:text-blue-400'
-                    : cell.dayOfWeek === 0
+        <div class="grid grid-cols-7 gap-0 divide-x divide-slate-100/60 dark:divide-slate-800/50 select-none">
+          <template v-for="(cell, index) in calendarCells" :key="index">
+            <div
+              @click="handleDateClick(cell)"
+              :class="[
+                'h-[62px] sm:h-[82px] flex flex-col items-center justify-center gap-0.5 px-0.5 text-center cursor-pointer transition relative group',
+                cell.isCurrentMonth 
+                  ? 'bg-white dark:bg-[#0f172a]' 
+                  : 'bg-transparent opacity-25 hover:opacity-50',
+                cell.isToday 
+                  ? 'bg-blue-50/30 dark:bg-blue-500/5' 
+                  : '',
+                selectedCellDate === cell.dateString 
+                  ? 'ring-2 ring-amber-400 dark:ring-amber-400 ring-inset' 
+                  : '',
+                index % 7 === 6 ? 'divide-x-0' : ''
+              ]"
+              :style="{ borderBottom: (index >= 35 || (index + 7) >= calendarCells.length) ? '1px solid transparent' : '1px solid rgb(226 232 240 / 0.6)' }"
+            >
+              <!-- Line 1: Date Number (with Today Badge) -->
+              <div class="w-7 h-7 flex items-center justify-center text-sm font-semibold tabular-nums mx-auto relative z-10">
+                <span
+                  v-if="cell.isToday"
+                  class="w-full h-full rounded-full bg-[#0071E3] text-white font-semibold flex items-center justify-center shadow-xs"
+                >
+                  {{ cell.solarDay }}
+                </span>
+                <span
+                  v-else
+                  :class="[
+                    'text-sm font-semibold tabular-nums',
+                    cell.dayOfWeek === 0
                       ? 'text-rose-600 dark:text-rose-400'
                       : cell.dayOfWeek === 6
                         ? 'text-blue-600 dark:text-blue-400'
                         : cell.isCurrentMonth
-                          ? 'text-slate-900 dark:text-slate-100 group-hover:text-blue-500'
+                          ? 'text-slate-900 dark:text-slate-100'
                           : 'text-slate-400 dark:text-slate-600'
-                ]"
-              >
-                {{ cell.solarDay }}
-              </span>
-
-              <!-- 🪷 Holy Day (ថ្ងៃសីល) Icon -->
-              <span v-if="cell.lunar.isHolyDay" class="text-[11px] sm:text-xs" title="ថ្ងៃសីល">
-                🪷
-              </span>
-              <span v-else-if="cell.lunar.isShavingDay" class="w-1.5 h-1.5 rounded-full bg-indigo-400" title="ថ្ងៃកោរ"></span>
-            </div>
-
-            <!-- Directly Underneath: Khmer Lunar Phase (10px–11px) -->
-            <div class="text-left mt-0.5">
-              <span 
-                :class="[
-                  'text-[10px] sm:text-[11px] font-medium block leading-tight truncate',
-                  cell.lunar.isHolyDay
-                    ? 'text-amber-600 dark:text-amber-400 font-bold'
-                    : cell.lunar.isShavingDay
-                      ? 'text-indigo-600 dark:text-indigo-400 font-semibold'
-                      : cell.dayOfWeek === 0
-                        ? 'text-rose-500/90 dark:text-rose-400/80'
-                        : cell.dayOfWeek === 6
-                          ? 'text-blue-500/90 dark:text-blue-400/80'
-                          : 'text-slate-500 dark:text-slate-400'
-                ]"
-              >
-                {{ cell.lunar.cellLunarText }}
-              </span>
-            </div>
-
-            <!-- Event Representation: -->
-            <!-- Mobile View (Dots only to stay neat, balanced and airy) -->
-            <div v-if="cell.events.length > 0" class="sm:hidden flex items-center justify-center gap-1 mt-0.5">
-              <span
-                v-for="evt in cell.events.slice(0, 3)"
-                :key="evt.id"
-                class="w-1.5 h-1.5 rounded-full shrink-0"
-                :class="getEventDotStyle(evt.category)"
-              ></span>
-            </div>
-
-            <!-- Desktop View (Neat Pill Badge) -->
-            <div v-if="cell.events.length > 0" class="hidden sm:block mt-1 space-y-0.5 overflow-hidden">
-              <div
-                v-for="evt in cell.events.slice(0, 1)"
-                :key="evt.id"
-                @click.stop="openEventModal(evt)"
-                :class="[
-                  'px-1.5 py-0.5 rounded text-[9px] font-medium truncate border flex items-center gap-1 transition cursor-pointer hover:scale-[1.02]',
-                  getEventPillStyle(evt.category)
-                ]"
-                :title="evt.title"
-              >
-                <span class="w-1 h-1 rounded-full shrink-0" :class="getEventDotStyle(evt.category)"></span>
-                <span class="truncate">{{ evt.title }}</span>
+                  ]"
+                >
+                  {{ cell.solarDay }}
+                </span>
               </div>
-              <span v-if="cell.events.length > 1" class="text-[8px] font-bold text-slate-400 dark:text-slate-500 block leading-none">
-                +{{ cell.events.length - 1 }}
-              </span>
+
+              <!-- Line 2: Lunar Date -->
+              <div class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 leading-tight truncate max-w-full px-1">
+                {{ cell.lunar.cellLunarText }}
+              </div>
+
+              <!-- Line 3: Indicator Slot (Holy Day / Shaving Day / Event Dot) -->
+              <div class="h-3 flex items-center justify-center gap-1">
+                <span v-if="cell.lunar.isHolyDay" class="text-[10px] leading-none" title="ថ្ងៃសីល">
+                  🪷
+                </span>
+                <span v-else-if="cell.lunar.isShavingDay" class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" title="ថ្ងៃកោរ"></span>
+                <span
+                  v-else-if="cell.events.length > 0"
+                  class="w-1.5 h-1.5 rounded-full"
+                  :class="getEventDotStyle(cell.events[0].category)"
+                ></span>
+              </div>
             </div>
-          </div>
+
+            <!-- Week divider: horizontal line after each Saturday (index % 7 === 6) except last row -->
+            <div
+              v-if="index % 7 === 6 && (index + 7) < calendarCells.length"
+              class="col-span-7 border-b border-slate-100/60 dark:border-slate-800/50"
+            ></div>
+          </template>
         </div>
       </div>
 
-      <!-- RIGHT: Chronological Events List -->
-      <div class="lg:col-span-1 bg-white dark:bg-[#0f172a] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col">
+      <!-- RIGHT: Monthly Holidays List -->
+      <div class="lg:col-span-1 xl:w-[360px] shrink-0 bg-white dark:bg-[#0f172a] border border-slate-200/60 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center text-xs">
-              <i class="fa-solid fa-calendar-check"></i>
+            <div class="w-7 h-7 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-umbrella-beach"></i>
             </div>
             <div>
-              <h3 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">ព្រឹត្តិការណ៍ និងថ្ងៃឈប់សម្រាក</h3>
+              <h3 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">ថ្ងៃឈប់សម្រាកប្រចាំខែ</h3>
             </div>
           </div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-            {{ filteredUpcomingEvents.length }} កម្មវិធី
+            {{ monthlyHolidays.length }} ថ្ងៃ
           </span>
         </div>
 
-        <!-- Chronological List of Events -->
-        <div v-if="filteredUpcomingEvents.length > 0" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+        <!-- Chronological List of Holidays -->
+        <div v-if="monthlyHolidays.length > 0" class="space-y-2 max-h-[560px] overflow-y-auto pr-1">
           <div
-            v-for="evt in filteredUpcomingEvents"
+            v-for="evt in monthlyHolidays"
             :key="evt.id"
             @click="openEventModal(evt)"
-            class="p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-50/60 dark:bg-slate-900/40 hover:bg-blue-50/30 dark:hover:bg-slate-800/50 hover:border-blue-500/40 transition cursor-pointer group"
+            class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-900/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:border-red-500/40 transition cursor-pointer group"
           >
-            <div class="flex items-start gap-2.5">
+            <div class="flex items-start gap-3">
               <!-- Date Badge -->
               <div 
                 :class="[
-                  'w-11 h-11 rounded-xl flex flex-col items-center justify-center shrink-0 border text-center shadow-2xs',
+                  'w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 border text-center shadow-2xs',
                   getEventBadgeStyle(evt.category)
                 ]"
               >
@@ -204,22 +181,18 @@
 
               <!-- Content -->
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
+                <div class="flex items-center justify-between gap-1 mb-1">
                   <span 
                     :class="[
-                      'px-1.5 py-0.5 rounded text-[9px] font-semibold border inline-block',
+                      'px-2 py-0.5 rounded text-[10px] font-semibold border inline-block',
                       getEventCategoryTagStyle(evt.category)
                     ]"
                   >
                     {{ getCategoryLabel(evt.category) }}
                   </span>
-                  <span v-if="evt.isHolyDay" class="text-[9px] font-bold text-amber-500 flex items-center gap-0.5">
-                    <span>🪷</span>
-                    <span>ថ្ងៃសីល</span>
-                  </span>
                 </div>
 
-                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition leading-snug">
+                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-red-500 dark:group-hover:text-red-400 transition leading-snug truncate">
                   {{ evt.title }}
                 </h4>
 
@@ -236,7 +209,7 @@
           <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-sm mb-2">
             <i class="fa-regular fa-calendar-xmark"></i>
           </div>
-          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">ពុំមានព្រឹត្តិការណ៍ក្នុងខែនេះទេ</p>
+          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">មិនមានថ្ងៃឈប់សម្រាកក្នុងខែនេះទេ</p>
         </div>
       </div>
     </div>
@@ -278,42 +251,42 @@
             <button 
               @click="closeDetailModal" 
               type="button"
-              class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition cursor-pointer text-xs font-semibold shrink-0 ml-2"
+              class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition cursor-pointer text-xs font-semibold shrink-0"
             >
               ✕
             </button>
           </div>
 
           <!-- Modal Body -->
-          <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto text-xs flex-1">
-            <!-- Full Khmer Lunar Calculation Box -->
-            <div class="bg-gradient-to-br from-amber-500/10 via-slate-50 to-blue-500/10 dark:from-amber-950/20 dark:via-slate-900/60 dark:to-blue-950/20 rounded-xl p-3.5 border border-amber-500/20 dark:border-slate-700/60 space-y-1.5">
+          <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-sm flex-1">
+            <!-- Clean Khmer Lunar Calendar Card -->
+            <div class="bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                <span class="text-[12px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <span>🪷</span>
-                  <span>កាលបរិច្ឆេទចន្ទគតិខ្មែរ (Khmer Lunar Calendar)</span>
+                  <span>កាលបរិច្ឆេទចន្ទគតិខ្មែរ</span>
                 </span>
-                <div class="flex items-center gap-1.5">
-                  <span v-if="activeLunarDetails.isHolyDay" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-xs">
+                <div class="flex items-center gap-1">
+                  <span v-if="activeLunarDetails.isHolyDay" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                     ថ្ងៃសីល
                   </span>
-                  <span v-else-if="activeLunarDetails.isShavingDay" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500 text-white shadow-xs">
+                  <span v-else-if="activeLunarDetails.isShavingDay" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
                     ថ្ងៃកោរ
                   </span>
                   <button
                     type="button"
                     @click="copyActiveModalDate"
-                    class="w-6 h-6 rounded-lg bg-white/80 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition cursor-pointer active:scale-90 ml-0.5"
+                    class="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white dark:hover:bg-slate-700/50 flex items-center justify-center transition cursor-pointer active:scale-90"
                     :title="modalCopied ? 'បានចម្លងរួចរាល់' : 'ចម្លងកាលបរិច្ឆេទ'"
                   >
-                    <i :class="modalCopied ? 'fa-solid fa-check text-emerald-500 text-[10px]' : 'fa-regular fa-copy text-[10px]'"></i>
+                    <i :class="modalCopied ? 'fa-solid fa-check text-emerald-500 text-[11px]' : 'fa-regular fa-copy text-[11px]'"></i>
                   </button>
                 </div>
               </div>
-              <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
+              <p class="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
                 {{ activeLunarDetails.formattedKhmerFull }}
               </p>
-              <div class="flex items-center gap-2.5 pt-1.5 border-t border-slate-200/50 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
+              <div class="flex items-center gap-2.5 pt-1.5 border-t border-slate-200/50 dark:border-slate-700/50 text-[11px] text-slate-600 dark:text-slate-400 flex-wrap">
                 <span>ឆ្នាំ{{ activeLunarDetails.animalYearName }} {{ activeLunarDetails.animalEmoji }}</span>
                 <span>•</span>
                 <span>{{ activeLunarDetails.sakName }}</span>
@@ -322,130 +295,118 @@
               </div>
             </div>
 
-            <!-- Quick Action: View Today Timetable ("មើលកាលវិភាគសិក្សាថ្ងៃនេះ") -->
+            <!-- Timetable Action Button -->
             <router-link
               to="/timetables"
-              class="w-full py-2.5 px-4 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/25 font-bold flex items-center justify-center gap-2 transition active:scale-95 shadow-2xs group cursor-pointer"
+              class="w-full py-2.5 px-4 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 hover:bg-blue-100/80 dark:hover:bg-blue-950/50 text-[#0071E3] dark:text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <i class="fa-solid fa-clock-rotate-left group-hover:-rotate-45 transition-transform duration-200"></i>
-              <span>មើលកាលវិភាគសិក្សាថ្ងៃនេះ (View Timetable)</span>
-              <i class="fa-solid fa-arrow-right text-[11px] group-hover:translate-x-1 transition-transform"></i>
+              <i class="fa-solid fa-clock-rotate-left text-[12px]"></i>
+              <span>មើលកាលវិភាគសិក្សាថ្ងៃនេះ</span>
+              <i class="fa-solid fa-chevron-right text-[11px]"></i>
             </router-link>
 
-            <!-- Traditional & Zodiac Info Grid (2-Column clean grid on all screen sizes) -->
+            <!-- Traditional & Zodiac Info Grid (2-Column clean grid) -->
             <div class="grid grid-cols-2 gap-3">
               <!-- Card 1: Western Zodiac Sign (តារានិករ) -->
-              <div class="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 space-y-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">តារានិករ (ZODIAC)</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-xl shrink-0">{{ activeLunarDetails.zodiac?.symbol || '♏' }}</span>
+              <div class="bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl p-3.5 space-y-2">
+                <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block">តារានិករ</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl shrink-0">{{ activeLunarDetails.zodiac?.symbol || '♏' }}</span>
                   <div class="min-w-0">
-                    <span class="font-bold text-slate-800 dark:text-slate-100 text-xs block truncate leading-tight">
+                    <span class="font-bold text-slate-800 dark:text-slate-100 text-sm block leading-snug truncate">
                       {{ activeLunarDetails.zodiac?.nameKm || 'វិច្ឆិករាសី ឬ ព្យាឃ្រ' }}
-                    </span>
-                    <span class="text-[10px] text-slate-400 block truncate font-medium">
-                      {{ activeLunarDetails.zodiac?.nameEn || 'Scorpio' }}
                     </span>
                   </div>
                 </div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/50 dark:border-slate-800/80 leading-normal truncate">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 leading-relaxed">
                   {{ activeLunarDetails.zodiac?.note }}
                 </p>
               </div>
 
               <!-- Card 2: Conflict Animal & Auspicious Direction (ឆ្នាំឆុង / ហុងស៊ុយ) -->
-              <div class="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 space-y-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ឆ្នាំឆុង / ហុងស៊ុយ</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-xl shrink-0">{{ activeLunarDetails.fengShui?.conflictEmoji || '🐀' }}</span>
+              <div class="bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl p-3.5 space-y-2">
+                <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block">ឆ្នាំឆុង / ហុងស៊ុយ</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl shrink-0">{{ activeLunarDetails.fengShui?.conflictEmoji || '🐀' }}</span>
                   <div class="min-w-0">
-                    <span class="font-bold text-rose-600 dark:text-rose-400 text-xs block truncate leading-tight">
+                    <span class="font-bold text-rose-600 dark:text-rose-400 text-sm block leading-snug truncate">
                       ឆុងឆ្នាំ {{ activeLunarDetails.fengShui?.conflictAnimal }}
                     </span>
-                    <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block truncate font-medium">
+                    <span class="text-[11px] text-emerald-600 dark:text-emerald-400 block leading-snug truncate font-medium">
                       {{ activeLunarDetails.fengShui?.directionCode }}
                     </span>
                   </div>
                 </div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/50 dark:border-slate-800/80 leading-normal truncate" :title="activeLunarDetails.fengShui?.directionName">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 leading-relaxed" :title="activeLunarDetails.fengShui?.directionName">
                   {{ activeLunarDetails.fengShui?.directionName }}
                 </p>
               </div>
             </div>
 
             <!-- Event Details (if viewing an event) -->
-            <div v-if="selectedEvent" class="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3.5 border border-slate-200/70 dark:border-slate-700/60 space-y-2">
-              <div class="flex items-start gap-2">
-                <i class="fa-regular fa-calendar-check text-blue-500 text-xs mt-0.5"></i>
+            <div v-if="selectedEvent" class="bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl p-4 space-y-3">
+              <div class="flex items-start gap-2.5">
+                <i class="fa-regular fa-calendar-check text-blue-500 text-sm mt-0.5"></i>
                 <div>
-                  <span class="block text-[10px] font-medium text-slate-400">កាលបរិច្ឆេទកម្មវិធី</span>
-                  <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                  <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">កាលបរិច្ឆេទកម្មវិធី</span>
+                  <span class="font-bold text-slate-800 dark:text-slate-100 text-sm">
                     {{ selectedEvent.dateRangeKm }}
                   </span>
-                  <span v-if="selectedEvent.durationDays" class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold ml-1.5">
+                  <span v-if="selectedEvent.durationDays" class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold ml-1.5">
                     ({{ selectedEvent.durationDays }} ថ្ងៃ)
                   </span>
                 </div>
               </div>
 
-              <div v-if="selectedEvent.time" class="flex items-start gap-2 pt-1.5 border-t border-slate-200/50 dark:border-slate-700/50">
-                <i class="fa-regular fa-clock text-amber-500 text-xs mt-0.5"></i>
+              <div v-if="selectedEvent.time" class="flex items-start gap-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50">
+                <i class="fa-regular fa-clock text-amber-500 text-sm mt-0.5"></i>
                 <div>
-                  <span class="block text-[10px] font-medium text-slate-400">ពេលវេលា</span>
-                  <span class="font-semibold text-slate-700 dark:text-slate-300">
+                  <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">ពេលវេលា</span>
+                  <span class="font-semibold text-slate-700 dark:text-slate-300 text-sm">
                     {{ selectedEvent.time }}
                   </span>
                 </div>
               </div>
 
-              <div v-if="selectedEvent.location" class="flex items-start gap-2 pt-1.5 border-t border-slate-200/50 dark:border-slate-700/50">
-                <i class="fa-solid fa-location-dot text-rose-500 text-xs mt-0.5"></i>
+              <div v-if="selectedEvent.location" class="flex items-start gap-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50">
+                <i class="fa-solid fa-location-dot text-rose-500 text-sm mt-0.5"></i>
                 <div>
-                  <span class="block text-[10px] font-medium text-slate-400">ទីតាំង</span>
-                  <span class="font-semibold text-slate-700 dark:text-slate-300">
+                  <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">ទីតាំង</span>
+                  <span class="font-semibold text-slate-700 dark:text-slate-300 text-sm">
                     {{ selectedEvent.location }}
                   </span>
                 </div>
               </div>
 
-              <div v-if="selectedEvent.description" class="pt-1.5 border-t border-slate-200/50 dark:border-slate-700/50">
-                <span class="block text-[10px] font-medium text-slate-400 mb-1">ការណែនាំ</span>
-                <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-[11px]">
+              <div v-if="selectedEvent.description" class="pt-2 border-t border-slate-200/50 dark:border-slate-700/50">
+                <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">ការណែនាំ</span>
+                <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
                   {{ selectedEvent.description }}
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- Modal Footer with 3 Balanced Navigation Buttons -->
-          <div class="bg-white dark:bg-[#0f172a] border-t border-slate-100 dark:border-slate-800 p-3 sm:p-4 grid grid-cols-3 gap-2.5 shrink-0">
-            <!-- Previous Day Button (< ថ្ងៃមុន) -->
+          <!-- Modal Footer: 2 Balanced Navigation Buttons -->
+          <div class="bg-white dark:bg-[#0f172a] border-t border-slate-100 dark:border-slate-800 p-4 grid grid-cols-2 gap-3 shrink-0">
+            <!-- Previous Day Button (< ថ្ងៃមុᓓ) -->
             <button
               type="button"
               @click="goToPrevDay"
-              class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
+              class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
             >
-              <i class="fa-solid fa-chevron-left text-[10px]"></i>
+              <i class="fa-solid fa-chevron-left text-[11px]"></i>
               <span>ថ្ងៃមុន</span>
-            </button>
-
-            <!-- Close Button (បិទផ្ទាំង) -->
-            <button
-              type="button"
-              @click="closeDetailModal"
-              class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer active:scale-95 text-center"
-            >
-              បិទផ្ទាំង
             </button>
 
             <!-- Next Day Button (ថ្ងៃបន្ទាប់ >) -->
             <button
               type="button"
               @click="goToNextDay"
-              class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
+              class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
             >
               <span>ថ្ងៃបន្ទាប់</span>
-              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <i class="fa-solid fa-chevron-right text-[11px]"></i>
             </button>
           </div>
         </div>
@@ -455,7 +416,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { 
   toKhmerNumber, 
   getKhmerLunarDetails, 
@@ -475,6 +436,17 @@ const selectedEvent = ref(null);
 const selectedDayDetails = ref(null);
 const copied = ref(false);
 const modalCopied = ref(false);
+const viewMode = ref('month'); // 'month' | 'week'
+
+// Real-time current date (reactive, updates every minute)
+const today = ref(new Date());
+
+// Initialize calendar to current real-time month/year
+const currentYear = ref(today.value.getFullYear());
+const currentMonth = ref(today.value.getMonth());
+
+// Active currently viewed Date object in Modal
+const currentModalJsDate = ref(new Date());
 
 const toggleSearch = async () => {
   showSearchInput.value = !showSearchInput.value;
@@ -486,27 +458,38 @@ const toggleSearch = async () => {
   }
 };
 
-// Starting date: November 2026 (Academic Year 2026-2027)
-const currentYear = ref(2026);
-const currentMonth = ref(10); // 10 = November (0-indexed)
-
-const todayYear = 2026;
-const todayMonth = 10;
-const todayDay = 17;
-const todayJsDate = new Date(todayYear, todayMonth, todayDay);
-
-// Active currently viewed Date object in Modal
-const currentModalJsDate = ref(new Date(todayYear, todayMonth, todayDay));
-
-// Real-time Khmer lunar calculation for today
+// Real-time Khmer lunar calculation for today (reactive)
 const todayLunarInfo = computed(() => {
-  return getKhmerLunarDetails(todayJsDate);
+  return getKhmerLunarDetails(today.value);
 });
+
+// Current today's date parts (reactive)
+const todayYear = computed(() => today.value.getFullYear());
+const todayMonth = computed(() => today.value.getMonth());
+const todayDay = computed(() => today.value.getDate());
 
 // Month header calculations
 const currentSolarMonthKhmer = computed(() => SOLAR_MONTHS_KM[currentMonth.value]);
 const currentSolarMonthEn = computed(() => SOLAR_MONTHS_EN[currentMonth.value]);
 const currentLunarSpan = computed(() => getSolarMonthLunarSpan(currentYear.value, currentMonth.value));
+
+// Auto-refresh today at midnight (check every 60 seconds)
+let todayInterval = null;
+
+onMounted(() => {
+  todayInterval = setInterval(() => {
+    today.value = new Date();
+    // If we're on a different month/year than current view, optionally auto-navigate
+    // But per requirements, we just update the highlight, not auto-navigate
+  }, 60 * 1000); // 60 seconds
+});
+
+onUnmounted(() => {
+  if (todayInterval) {
+    clearInterval(todayInterval);
+    todayInterval = null;
+  }
+});
 
 // Copy formal date to clipboard
 const copyFormalDate = async () => {
@@ -778,7 +761,7 @@ const calendarCells = computed(() => {
   for (let day = 1; day <= totalDaysInMonth; day++) {
     const cellDate = new Date(year, month, day);
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const isToday = (year === todayYear && month === todayMonth && day === todayDay);
+    const isToday = (year === todayYear.value && month === todayMonth.value && day === todayDay.value);
     const lunar = getKhmerLunarDetails(cellDate);
 
     cells.push({
@@ -872,6 +855,11 @@ const filteredUpcomingEvents = computed(() => {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 });
 
+// Monthly Holidays - only official holidays (category === 'holiday')
+const monthlyHolidays = computed(() => {
+  return filteredUpcomingEvents.value.filter(evt => evt.category === 'holiday');
+});
+
 // Month navigation
 const prevMonth = () => {
   if (currentMonth.value === 0) {
@@ -892,10 +880,14 @@ const nextMonth = () => {
 };
 
 const jumpToToday = () => {
-  currentYear.value = todayYear;
-  currentMonth.value = todayMonth;
-  selectedCellDate.value = `${todayYear}-${String(todayMonth + 1).padStart(2, '0')}-${String(todayDay).padStart(2, '0')}`;
+  currentYear.value = todayYear.value;
+  currentMonth.value = todayMonth.value;
+  selectedCellDate.value = `${todayYear.value}-${String(todayMonth.value + 1).padStart(2, '0')}-${String(todayDay.value).padStart(2, '0')}`;
   selectedDayDetails.value = todayLunarInfo.value;
+};
+
+const setViewMode = (mode) => {
+  viewMode.value = mode;
 };
 
 // Date Cell Click
@@ -995,10 +987,10 @@ const getCategoryLabel = (category) => {
 
 const getCategoryIcon = (category) => {
   switch (category) {
-    case 'holy_day': return 'fa-solid fa-dharmachakra text-amber-500';
-    case 'holiday': return 'fa-solid fa-umbrella-beach text-rose-500';
-    case 'exam': return 'fa-solid fa-file-signature text-indigo-500';
-    case 'event': return 'fa-solid fa-star text-blue-500';
+    case 'holy_day': return 'fa-solid fa-dharmachakra text-[#FF9F0A]';
+    case 'holiday': return 'fa-solid fa-umbrella-beach text-[#FF3B30]';
+    case 'exam': return 'fa-solid fa-file-signature text-[#BF5AF2]';
+    case 'event': return 'fa-solid fa-star text-[#0071E3]';
     default: return 'fa-solid fa-calendar text-slate-400';
   }
 };
@@ -1006,13 +998,13 @@ const getCategoryIcon = (category) => {
 const getEventBadgeStyle = (category) => {
   switch (category) {
     case 'holy_day':
-      return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+      return 'bg-[#FF9F0A]/15 text-[#FF9F0A] dark:text-[#FFB340] border-[#FF9F0A]/30';
     case 'holiday':
-      return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
+      return 'bg-[#FF3B30]/15 text-[#FF3B30] dark:text-[#FF6B5E] border-[#FF3B30]/30';
     case 'exam':
-      return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30';
+      return 'bg-[#BF5AF2]/15 text-[#BF5AF2] dark:text-[#D48CFF] border-[#BF5AF2]/30';
     case 'event':
-      return 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30';
+      return 'bg-[#0071E3]/15 text-[#0071E3] dark:text-[#4DA3FF] border-[#0071E3]/30';
     default:
       return 'bg-slate-500/15 text-slate-600 border-slate-500/30';
   }
@@ -1021,13 +1013,13 @@ const getEventBadgeStyle = (category) => {
 const getEventPillStyle = (category) => {
   switch (category) {
     case 'holy_day':
-      return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25';
+      return 'bg-[#FF9F0A]/15 text-[#CC7700] dark:text-[#FFB340] border-[#FF9F0A]/25';
     case 'holiday':
-      return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25';
+      return 'bg-[#FF3B30]/15 text-[#CC2E26] dark:text-[#FF6B5E] border-[#FF3B30]/25';
     case 'exam':
-      return 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/25';
+      return 'bg-[#BF5AF2]/15 text-[#9545C2] dark:text-[#D48CFF] border-[#BF5AF2]/25';
     case 'event':
-      return 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/25';
+      return 'bg-[#0071E3]/15 text-[#0056B3] dark:text-[#4DA3FF] border-[#0071E3]/25';
     default:
       return 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20';
   }
@@ -1035,10 +1027,10 @@ const getEventPillStyle = (category) => {
 
 const getEventDotStyle = (category) => {
   switch (category) {
-    case 'holiday': return 'bg-rose-500';
-    case 'exam': return 'bg-amber-500';
-    case 'event': return 'bg-blue-500';
-    case 'holy_day': return 'bg-amber-400';
+    case 'holiday': return 'bg-[#FF3B30]';
+    case 'exam': return 'bg-[#BF5AF2]';
+    case 'event': return 'bg-[#0071E3]';
+    case 'holy_day': return 'bg-[#FF9F0A]';
     default: return 'bg-slate-400';
   }
 };
@@ -1046,13 +1038,13 @@ const getEventDotStyle = (category) => {
 const getEventCategoryTagStyle = (category) => {
   switch (category) {
     case 'holy_day':
-      return 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30';
+      return 'bg-[#FF9F0A]/10 dark:bg-[#FF9F0A]/15 text-[#CC7700] dark:text-[#FFB340] border-[#FF9F0A]/20 dark:border-[#FF9F0A]/30';
     case 'holiday':
-      return 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30';
+      return 'bg-[#FF3B30]/10 dark:bg-[#FF3B30]/15 text-[#CC2E26] dark:text-[#FF6B5E] border-[#FF3B30]/20 dark:border-[#FF3B30]/30';
     case 'exam':
-      return 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/30';
+      return 'bg-[#BF5AF2]/10 dark:bg-[#BF5AF2]/15 text-[#9545C2] dark:text-[#D48CFF] border-[#BF5AF2]/20 dark:border-[#BF5AF2]/30';
     case 'event':
-      return 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30';
+      return 'bg-[#0071E3]/10 dark:bg-[#0071E3]/15 text-[#0056B3] dark:text-[#4DA3FF] border-[#0071E3]/20 dark:border-[#0071E3]/30';
     default:
       return 'bg-slate-100 text-slate-600 border-slate-200';
   }

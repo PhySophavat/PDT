@@ -4,7 +4,7 @@
     "name": "vendor-xlsx"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BdEXbxbR.css",
+    "file": "assets/app-PycGvqaL.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -13,7 +13,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-Ct9-JuWx.js",
+    "file": "assets/app-BTcFQ-Bi.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -21,7 +21,7 @@
       "_vendor-xlsx-BojT3SgY.js"
     ],
     "css": [
-      "assets/app-DsANYlKK.css"
+      "assets/app-BkdtDjLS.css"
     ]
   }
 }

@@ -24,9 +24,13 @@ import SystemLogsView from '../views/SystemLogsView.vue';
 import ProfileView from '../views/ProfileView.vue';
 import SecurityView from '../views/SecurityView.vue';
 import DisplayView from '../views/DisplayView.vue';
+import ForgotPasswordView from '../views/ForgotPasswordView.vue';
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
+
+  // Public Auth Pages (no authentication required)
+  { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPasswordView },
 
   // Main pages
   { path: '/attendance', name: 'Attendance', component: AttendanceView },
@@ -142,7 +146,7 @@ router.beforeEach((to, from, next) => {
   const role = isSuperAdmin ? 'Super Admin' : (user.role || 'Guest');
 
   // If unauthenticated guest and trying to access internal routes, redirect to login
-  if (!user.id && to.path !== '/library' && !to.path.startsWith('/examinations/ranking-sheet')) {
+  if (!user.id && to.path !== '/library' && to.path !== '/forgot-password' && !to.path.startsWith('/examinations/ranking-sheet')) {
     window.location.href = '/portal';
     return;
   }

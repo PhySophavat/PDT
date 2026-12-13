@@ -24,6 +24,13 @@ export default defineConfig({
             momentkh: '@thyrith/momentkh',
         },
     },
+    server: {
+        host: 'localhost',
+        hmr: {
+            host: 'localhost',
+            protocol: 'ws',
+        },
+    },
     build: {
         chunkSizeWarningLimit: 1200,
         rollupOptions: {

@@ -90,6 +90,13 @@ Route::post('/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->name
 Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
 Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update')->middleware('throttle:5,60');
 
+// API Endpoints for Forgot Password via Email OTP
+Route::prefix('api/forgot-password')->group(function () {
+    Route::post('/send-otp', [ForgotPasswordController::class, 'sendOtpApi'])->middleware('throttle:3,15');
+    Route::post('/verify-otp', [ForgotPasswordController::class, 'verifyOtpApi']);
+    Route::post('/reset', [ForgotPasswordController::class, 'resetPasswordApi']);
+});
+
 Route::get('/auth/quick-login', [AuthController::class, 'directLogin'])->name('auth.quick-login');
 Route::get('/csrf-token', fn() => response()->json(['csrf_token' => csrf_token()]))->name('csrf-token');
 
@@ -188,6 +195,7 @@ Route::get('/api/examinations/ranking-sheet/sync', [ExaminationController::class
 Route::get('/library', $spa)->name('library.index');
 Route::get('/api/library', [ApiController::class, 'library']);
 Route::get('/api/library/pdf-proxy', [ApiController::class, 'proxyPdf'])->name('library.pdf_proxy');
+Route::get('/api/library/image-proxy', [ApiController::class, 'proxyImage'])->name('library.image_proxy');
 Route::post('/api/library/books/{id}/broken-link', [ApiController::class, 'toggleBrokenLink']);
 Route::post('/api/library/books/{id}/view', [ApiController::class, 'recordBookView']);
 

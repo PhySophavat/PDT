@@ -1,88 +1,132 @@
 <template>
-  <div class="space-y-6 font-khmer">
-    <!-- Header with Extra Actions Slot for Link / QR Code -->
+  <div class="space-y-4 sm:space-y-6 font-khmer max-w-full min-w-0 pb-24">
+    <!-- Header with Action Bar: Primary + Secondary hierarchy -->
     <PageHeader 
       :title="t('parents.title')" 
       :breadcrumb="t('nav.messaging')" 
       :actionLabel="t('parents.registerParent')"
+      :stackOnMobile="true"
       @action="openCreateModal"
     >
       <template #extraActions>
-        <button 
-          @click="openQrModal" 
-          type="button"
-          class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-full shadow-md shadow-emerald-600/20 transition-all hover:shadow-lg hover:shadow-emerald-600/30 active:scale-95"
-        >
-          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-          </svg>
-          <span>🔗 Link / QR ចុះឈ្មោះអាណាព្យាបាល</span>
-        </button>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <!-- Secondary: Link / QR -->
+          <button 
+            @click="openQrModal" 
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 dark:bg-white/[0.08] dark:hover:bg-white/[0.12] dark:text-zinc-100 border border-zinc-200/80 dark:border-white/[0.1] text-xs font-semibold rounded-full shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+            <span class="hidden sm:inline">Link / QR ចុះឈ្មោះអាណាព្យាបាល</span>
+          </button>
+        </div>
       </template>
     </PageHeader>
 
-    <!-- Sub Tabs including Pending Status with Badge -->
-    <TabNav 
-      v-model="activeTab" 
-      :tabs="[
-        { id: 'all', label: t('common.all') },
-        { id: 'pending', label: 'រង់ចាំអនុម័ត', badge: pendingCount, badgeColor: 'bg-amber-100 text-amber-800' },
-        { id: 'active', label: t('common.active') }
-      ]"
-    />
-
-    <!-- 4 Statistics Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatCard :title="t('parents.registeredParents')" :value="parents.length" />
-      <StatCard :title="t('common.active')" :value="activeCount" />
-      <StatCard title="រង់ចាំអនុម័ត" :value="pendingCount" />
-      <StatCard :title="t('parents.linkedChildren')" :value="totalChildrenCount" />
+    <!-- Status Filter Tabs: Apple-style Pill Bar -->
+    <div class="overflow-x-auto no-scrollbar pb-1">
+      <div class="flex items-center gap-1.5 min-w-max">
+        <button 
+          @click="activeTab = 'all'" 
+          :class="[
+            'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap',
+            activeTab === 'all' 
+              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm' 
+              : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+          ]"
+        >
+          {{ t('common.all') }}
+        </button>
+        <button 
+          @click="activeTab = 'pending'" 
+          :class="[
+            'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap',
+            activeTab === 'pending' 
+              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm' 
+              : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+          ]"
+        >
+          រង់ចាំអនុម័ត
+          <span v-if="pendingCount > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+            {{ pendingCount }}
+          </span>
+        </button>
+        <button 
+          @click="activeTab = 'active'" 
+          :class="[
+            'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap',
+            activeTab === 'active' 
+              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm' 
+              : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+          ]"
+        >
+          {{ t('common.active') }}
+        </button>
+      </div>
     </div>
 
-    <!-- Filter Bar -->
+    <!-- 4 Statistics Summary Cards with Semantic Icons -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <StatCard :title="t('parents.registeredParents')" :value="parents.length" icon="shield" iconColor="text-blue-600 dark:text-blue-400" bgColor="bg-blue-50/80 dark:bg-blue-900/30" borderColor="border-blue-200/80 dark:border-blue-900/50" />
+      <StatCard :title="t('common.active')" :value="activeCount" icon="check" iconColor="text-emerald-600 dark:text-emerald-400" bgColor="bg-emerald-50/80 dark:bg-emerald-900/30" borderColor="border-emerald-200/80 dark:border-emerald-900/50" />
+      <StatCard title="រង់ចាំអនុម័ត" :value="pendingCount" icon="clock" iconColor="text-amber-600 dark:text-amber-400" bgColor="bg-amber-50/80 dark:bg-amber-900/30" borderColor="border-amber-200/80 dark:border-amber-900/50" />
+      <StatCard :title="t('parents.linkedChildren')" :value="totalChildrenCount" icon="user-check" iconColor="text-indigo-600 dark:text-indigo-400" bgColor="bg-indigo-50/80 dark:bg-indigo-900/30" borderColor="border-indigo-200/80 dark:border-indigo-900/50" />
+    </div>
+
+    <!-- Unified Search & Filter Bar (iOS-style) -->
     <FilterBar>
       <template #left>
-        <input
-          v-model="searchQuery"
-          type="text"
-          :placeholder="`${t('common.search')} ឈ្មោះអាណាព្យាបាល, កូន, លេខទូរស័ព្ទ...`"
-          class="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs w-72 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-khmer"
-        />
+        <div class="relative w-full sm:w-96">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input 
+            v-model="searchQuery"
+            type="text" 
+            :placeholder="t('common.searchPlaceholder')" 
+            class="w-full pl-10 pr-4 py-2.5 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/90 dark:border-white/[0.08] rounded-2xl text-xs font-khmer text-slate-700 dark:text-slate-300 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/20 transition-shadow hover:border-slate-300/90 dark:hover:border-white/[0.12]"
+          />
+        </div>
       </template>
 
       <template #right>
-        <div class="inline-flex items-center gap-3 px-3.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs">
-          <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
-            <input type="radio" v-model="relationFilter" value="all" class="text-emerald-600 focus:ring-0">
-            <span>{{ t('common.all') }}</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
-            <input type="radio" v-model="relationFilter" value="father" class="text-emerald-600 focus:ring-0">
-            <span>ឪពុក</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
-            <input type="radio" v-model="relationFilter" value="mother" class="text-emerald-600 focus:ring-0">
-            <span>ម្តាយ</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
-            <input type="radio" v-model="relationFilter" value="guardian" class="text-emerald-600 focus:ring-0">
-            <span>អាណាព្យាបាល</span>
-          </label>
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <!-- Relationship Filter: Apple-style segmented pills -->
+          <div class="inline-flex items-center gap-1 bg-white/80 dark:bg-white/[0.06] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-0.5">
+            <label class="flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" :class="relationFilter === 'all' ? 'bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+              <input type="radio" v-model="relationFilter" value="all" class="sr-only">
+              <span>{{ t('common.all') }}</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" :class="relationFilter === 'father' ? 'bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+              <input type="radio" v-model="relationFilter" value="father" class="sr-only">
+              <span>ឪពុក</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" :class="relationFilter === 'mother' ? 'bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+              <input type="radio" v-model="relationFilter" value="mother" class="sr-only">
+              <span>ម្តាយ</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" :class="relationFilter === 'guardian' ? 'bg-zinc-900 text-white dark:bg-zinc-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+              <input type="radio" v-model="relationFilter" value="guardian" class="sr-only">
+              <span>អាណាព្យាបាល</span>
+            </label>
+          </div>
         </div>
       </template>
     </FilterBar>
 
-    <!-- Data Table -->
+    <!-- Data Table: Apple-style with hairline dividers, sticky header, horizontal scroll -->
     <DataTable :loading="isLoading" :empty="filteredParents.length === 0" :colSpan="7" loadingText="កំពុងទាញយកទិន្នន័យមាតាបិតា...">
       <template #header>
-        <tr class="text-xs uppercase bg-slate-50/80 border-b border-slate-200/80">
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-left whitespace-nowrap">ឪពុក</th>
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-left whitespace-nowrap">ម្តាយ</th>
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-left whitespace-nowrap">អាណាព្យាបាល</th>
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-left whitespace-nowrap">កូនសិស្ស</th>
-          <th class="py-3.5 px-3 font-semibold text-slate-600 text-left whitespace-nowrap w-[75px]">ថ្នាក់</th>
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-left whitespace-nowrap max-w-[210px]">ទំនាក់ទំនង & ទីលំនៅ</th>
-          <th class="py-3.5 px-4 font-semibold text-slate-600 text-right whitespace-nowrap w-[100px]">សកម្មភាព</th>
+        <tr class="bg-slate-50/90 dark:bg-[#1C1C1E]/95 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200/80 dark:border-white/[0.08]">
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ t('parents.father') }}</th>
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ t('parents.mother') }}</th>
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ t('parents.guardian') }}</th>
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t('students.student') }}</th>
+          <th class="py-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap w-[75px]">{{ t('students.class') }}</th>
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap max-w-[210px]">{{ t('parents.contactAddress') }}</th>
+          <th class="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right whitespace-nowrap w-[100px]">{{ t('common.actions') }}</th>
         </tr>
       </template>
 
@@ -90,69 +134,69 @@
         <tr v-if="filteredParents.length === 0">
           <td colspan="7" class="py-10 text-center text-slate-400 font-khmer">{{ t('common.noData') }}</td>
         </tr>
-        <tr v-for="p in filteredParents" :key="p.id" class="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0">
+        <tr v-for="p in filteredParents" :key="p.id" class="hover:bg-slate-50/60 dark:hover:bg-white/[0.02] transition-colors border-b border-slate-200/60 dark:border-white/[0.06] last:border-b-0">
           <!-- 1. Father -->
-          <td class="py-3.5 px-4 align-top">
+          <td class="py-3 px-4 align-top">
             <div class="space-y-0.5">
               <div class="flex items-center gap-1.5 whitespace-nowrap">
                 <!-- Status dot -->
                 <span 
                   class="inline-block w-2 h-2 rounded-full shrink-0"
-                  :class="p.status === 'pending' ? 'bg-amber-400 ring-4 ring-amber-100 animate-pulse' : 'bg-emerald-500'"
+                  :class="p.status === 'pending' ? 'bg-amber-400 ring-4 ring-amber-100 dark:ring-amber-900/30 animate-pulse' : 'bg-emerald-500'"
                   :title="p.status === 'pending' ? 'រង់ចាំអនុម័ត' : 'សកម្ម'"
                 ></span>
-                <span v-if="getFatherName(p)" class="font-semibold text-slate-800 text-sm whitespace-nowrap">
+                <span v-if="getFatherName(p)" class="font-semibold text-slate-800 dark:text-slate-200 text-sm whitespace-nowrap">
                   {{ getFatherName(p) }}
                 </span>
-                <span v-else class="text-slate-300 text-sm font-normal">-</span>
+                <span v-else class="text-slate-300 dark:text-slate-600 text-sm font-normal">-</span>
               </div>
               <!-- Guardian ID -->
-              <div class="text-[11px] font-mono text-slate-400 pl-3.5">
+              <div class="text-[11px] font-mono text-slate-400 dark:text-slate-500 pl-3.5">
                 {{ p.idCard }}
               </div>
             </div>
           </td>
 
           <!-- 2. Mother -->
-          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+          <td class="py-3 px-4 align-top whitespace-nowrap">
             <div class="h-7 flex items-center">
-              <span v-if="getMotherName(p)" class="font-medium text-slate-700 text-sm whitespace-nowrap">
+              <span v-if="getMotherName(p)" class="font-medium text-slate-700 dark:text-slate-300 text-sm whitespace-nowrap">
                 {{ getMotherName(p) }}
               </span>
-              <span v-else class="text-slate-300 text-sm font-normal">-</span>
+              <span v-else class="text-slate-300 dark:text-slate-600 text-sm font-normal">-</span>
             </div>
           </td>
 
           <!-- 3. Other Guardian -->
-          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+          <td class="py-3 px-4 align-top whitespace-nowrap">
             <div class="h-7 flex items-center">
-              <span v-if="getOtherGuardianName(p)" class="font-medium text-slate-700 text-sm whitespace-nowrap">
+              <span v-if="getOtherGuardianName(p)" class="font-medium text-slate-700 dark:text-slate-300 text-sm whitespace-nowrap">
                 {{ getOtherGuardianName(p) }}
               </span>
-              <span v-else class="text-slate-300 text-sm font-normal">-</span>
+              <span v-else class="text-slate-300 dark:text-slate-600 text-sm font-normal">-</span>
             </div>
           </td>
 
           <!-- 4. Students (Strict Khmer-Only) -->
-          <td class="py-3.5 px-4 align-top">
+          <td class="py-3 px-4 align-top">
             <div v-if="p.children_list && p.children_list.length > 0" class="space-y-1.5">
               <div 
                 v-for="c in p.children_list" 
                 :key="c.id" 
-                class="h-7 flex items-center font-medium text-slate-800 text-xs whitespace-nowrap"
+                class="h-7 flex items-center font-medium text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap"
                 :title="c.id_card ? `អត្តលេខសិស្ស: #${c.id_card}` : ''"
               >
                 {{ getStudentKhmerName(c) }}
               </div>
             </div>
-            <div v-else-if="getChildFallback(p)" class="h-7 flex items-center font-medium text-slate-800 text-xs whitespace-nowrap">
+            <div v-else-if="getChildFallback(p)" class="h-7 flex items-center font-medium text-slate-800 dark:text-slate-200 text-xs whitespace-nowrap">
               {{ getChildFallback(p) }}
             </div>
             <div v-else class="h-7 flex items-center gap-1.5 whitespace-nowrap">
-              <span class="text-xs text-slate-400 italic">មិនទាន់ភ្ជាប់សិស្ស</span>
+              <span class="text-xs text-slate-400 dark:text-slate-500 italic">មិនទាន់ភ្ជាប់សិស្ស</span>
               <button 
                 @click="openEditModal(p)" 
-                class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline transition"
+                class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline transition"
               >
                 + ភ្ជាប់
               </button>
@@ -160,7 +204,7 @@
           </td>
 
           <!-- 5. Class (Matched 1-to-1 height h-7) -->
-          <td class="py-3.5 px-3 align-top w-[75px]">
+          <td class="py-3 px-3 align-top w-[75px]">
             <div v-if="p.children_list && p.children_list.length > 0" class="space-y-1.5">
               <div 
                 v-for="c in p.children_list" 
@@ -169,38 +213,38 @@
               >
                 <span 
                   v-if="c.grade" 
-                  class="inline-block whitespace-nowrap bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-md text-xs font-medium border border-indigo-100/60 leading-none"
+                  class="inline-block whitespace-nowrap bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 rounded-md text-xs font-medium border border-indigo-100/60 dark:border-indigo-900/50 leading-none"
                 >
                   {{ c.grade }}
                 </span>
-                <span v-else class="text-xs text-slate-300">-</span>
+                <span v-else class="text-xs text-slate-300 dark:text-slate-600">-</span>
               </div>
             </div>
             <div v-else-if="getChildFallback(p)" class="h-7 flex items-center">
-              <span v-if="p.child_grade" class="inline-block whitespace-nowrap bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-md text-xs font-medium border border-indigo-100/60 leading-none">
+              <span v-if="p.child_grade" class="inline-block whitespace-nowrap bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 rounded-md text-xs font-medium border border-indigo-100/60 dark:border-indigo-900/50 leading-none">
                 {{ p.child_grade }}
               </span>
-              <span v-else class="text-xs text-slate-300">-</span>
+              <span v-else class="text-xs text-slate-300 dark:text-slate-600">-</span>
             </div>
-            <div v-else class="h-7 flex items-center text-xs text-slate-300">
+            <div v-else class="h-7 flex items-center text-xs text-slate-300 dark:text-slate-600">
               -
             </div>
           </td>
 
           <!-- 6. Contact & Address (max-w-[210px]) -->
-          <td class="py-3.5 px-4 align-top max-w-[210px]">
+          <td class="py-3 px-4 align-top max-w-[210px]">
             <div class="space-y-0.5 max-w-[210px]">
               <!-- Phone + inline Telegram -->
               <div class="flex items-center gap-1.5 whitespace-nowrap">
                 <a 
                   v-if="p.phone && p.phone !== '-'" 
                   :href="'tel:' + p.phone" 
-                  class="font-mono text-xs font-medium text-slate-800 hover:text-emerald-600 transition"
+                  class="font-mono text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
                   title="ចុចដើម្បីហៅចេញ"
                 >
                   {{ formatPhone(p.phone) }}
                 </a>
-                <span v-else class="text-xs text-slate-400 font-mono">-</span>
+                <span v-else class="text-xs text-slate-400 dark:text-slate-500 font-mono">-</span>
 
                 <!-- Inline Telegram Indicator -->
                 <span 
@@ -217,7 +261,7 @@
                   v-else-if="p.telegram_link" 
                   :href="p.telegram_link" 
                   target="_blank" 
-                  class="text-[10px] text-slate-400 hover:text-sky-600 inline-flex items-center gap-1 transition whitespace-nowrap"
+                  class="text-[10px] text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 inline-flex items-center gap-1 transition whitespace-nowrap"
                   title="ផ្ញើតំណភ្ជាប់ Telegram"
                 >
                   <i class="fa-brands fa-telegram text-[11px]"></i>
@@ -228,16 +272,16 @@
               <!-- Truncated Address with full-address title tooltip -->
               <div 
                 v-if="p.address && p.address !== '-'" 
-                class="text-[11px] text-slate-500 truncate"
+                class="text-[11px] text-slate-500 dark:text-slate-400 truncate"
                 :title="p.address"
               >
-                <i class="fa-solid fa-location-dot text-[9px] text-slate-400 mr-1"></i>{{ p.address }}
+                <i class="fa-solid fa-location-dot text-[9px] text-slate-400 dark:text-slate-500 mr-1"></i>{{ p.address }}
               </div>
               
               <!-- Occupation (if present) -->
               <div 
                 v-if="p.occupation && p.occupation !== '-'" 
-                class="text-[11px] text-slate-400 truncate" 
+                class="text-[11px] text-slate-400 dark:text-slate-500 truncate" 
                 :title="p.occupation"
               >
                 {{ p.occupation }}
@@ -246,7 +290,7 @@
           </td>
 
           <!-- 7. Actions (w-[100px]) -->
-          <td class="py-3.5 px-4 align-top text-right w-[100px] whitespace-nowrap">
+          <td class="py-3 px-4 align-top text-right w-[100px] whitespace-nowrap">
             <div class="inline-flex items-center gap-0.5 justify-end">
               <!-- Quick Review & Approve button if pending -->
               <button 
@@ -264,21 +308,21 @@
               <!-- Sleek icon buttons with tooltips -->
               <button 
                 @click="openProfileModal(p)" 
-                class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition"
+                class="w-7 h-7 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition"
                 title="មើលប្រវត្តិរូប"
               >
                 <i class="fa-regular fa-id-card text-xs"></i>
               </button>
               <button 
                 @click="openEditModal(p)" 
-                class="w-7 h-7 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 flex items-center justify-center transition"
+                class="w-7 h-7 rounded-lg text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 flex items-center justify-center transition"
                 title="កែប្រែ"
               >
                 <i class="fa-regular fa-pen-to-square text-xs"></i>
               </button>
               <button 
                 @click="confirmDeleteParent(p)" 
-                class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" 
+                class="w-7 h-7 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 flex items-center justify-center transition" 
                 title="លុប"
               >
                 <i class="fa-regular fa-trash-can text-xs"></i>
@@ -286,6 +330,94 @@
             </div>
           </td>
         </tr>
+      </template>
+
+      <!-- Mobile Cards View -->
+      <template #mobile>
+        <div class="space-y-2.5 p-2 sm:p-4">
+          <div v-for="p in filteredParents" :key="p.id" class="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/60 dark:border-white/[0.08] p-3 sm:p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none">
+            <div class="flex items-start gap-3">
+              <!-- Avatar / Status -->
+              <div class="relative shrink-0">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm sm:text-base">
+                  {{ p.name ? getInitials(p.name) : '?' }}
+                </div>
+                <!-- Status dot -->
+                <span 
+                  class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#1C1C1E]"
+                  :class="p.status === 'pending' ? 'bg-amber-400 ring-2 ring-amber-100 animate-pulse' : 'bg-emerald-500'"
+                  :title="p.status === 'pending' ? 'រង់ចាំអនុម័ត' : 'សកម្ម'"
+                ></span>
+              </div>
+              
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate">{{ p.name || 'មិនមានឈ្មោះ' }}</h4>
+                  <span 
+                    v-if="p.status === 'pending'" 
+                    class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-100/80 dark:border-amber-900/50"
+                  >
+                    រង់ចាំ
+                  </span>
+                  <span 
+                    v-else 
+                    class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border border-emerald-100/80 dark:border-emerald-900/50"
+                  >
+                    សកម្ម
+                  </span>
+                </div>
+                
+                <div class="mt-1.5 text-[11px] font-mono text-slate-400 dark:text-slate-500">{{ p.idCard }}</div>
+                
+                <!-- Father -->
+                <div v-if="getFatherName(p)" class="mt-1.5 flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  <span class="font-medium">{{ getFatherName(p) }}</span>
+                </div>
+                
+                <!-- Mother -->
+                <div v-if="getMotherName(p)" class="mt-1 flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  <span class="font-medium">{{ getMotherName(p) }}</span>
+                </div>
+                
+                <!-- Children -->
+                <div v-if="p.children_list && p.children_list.length > 0" class="mt-1.5">
+                  <div v-for="c in p.children_list" :key="c.id" class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="font-medium">{{ getStudentKhmerName(c) }}</span>
+                    <span v-if="c.grade" class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded text-[10px] font-medium border border-indigo-100/60 dark:border-indigo-900/50">{{ c.grade }}</span>
+                  </div>
+                </div>
+                
+                <!-- Phone -->
+                <div v-if="p.phone && p.phone !== '-'" class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  <a :href="'tel:' + p.phone" class="font-mono hover:text-emerald-600 dark:hover:text-emerald-400 transition">{{ formatPhone(p.phone) }}</a>
+                  <span v-if="p.has_telegram" class="inline-flex items-center text-sky-500" title="បានភ្ជាប់ Telegram">
+                    <i class="fa-brands fa-telegram text-[11px]"></i>
+                    <svg class="w-2.5 h-2.5 text-sky-500 -ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                  </span>
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="shrink-0 flex items-center gap-1">
+                <button 
+                  v-if="p.status === 'pending'" 
+                  @click="openApproveModal(p)"
+                  class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition shadow-2xs"
+                  title="អនុម័តសំណើ"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button @click="openProfileModal(p)" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition" title="មើលប្រវត្តិរូប"><i class="fa-regular fa-id-card text-xs"></i></button>
+                <button @click="openEditModal(p)" class="w-8 h-8 rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 flex items-center justify-center transition" title="កែប្រែ"><i class="fa-regular fa-pen-to-square text-xs"></i></button>
+                <button @click="confirmDeleteParent(p)" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 flex items-center justify-center transition" title="លុប"><i class="fa-regular fa-trash-can text-xs"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
       </template>
     </DataTable>
 
@@ -295,7 +427,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showQrModal = false"
     >
-      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200/60 dark:border-white/[0.08] overflow-hidden transform transition-all">
         
         <!-- Modal Header -->
         <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white flex items-center justify-between">
@@ -322,26 +454,26 @@
         <div class="p-6 text-center space-y-6">
           
           <!-- QR Code Display -->
-          <div class="p-6 bg-slate-50 border border-slate-200/80 rounded-2xl inline-block mx-auto shadow-inner text-center">
-            <div class="text-xs font-bold text-slate-800 mb-2 uppercase tracking-wide">
+          <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-white/[0.08] rounded-2xl inline-block mx-auto shadow-inner text-center">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2 uppercase tracking-wide">
               សាលារៀន ជំនាន់ថ្មី - ស្កេនដើម្បីចុះឈ្មោះ
             </div>
-            <div class="w-48 h-48 mx-auto bg-white p-2 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
+            <div class="w-48 h-48 mx-auto bg-white p-2 rounded-xl border border-slate-200 dark:border-white/[0.08] shadow-xs flex items-center justify-center">
               <img v-if="qrDataUrl" :src="qrDataUrl" alt="QR Code Parent Registration" class="w-full h-full object-contain" />
-              <div v-else class="text-slate-400 text-xs">កំពុងបង្កើត QR Code...</div>
+              <div v-else class="text-slate-400 dark:text-slate-500 text-xs">កំពុងបង្កើត QR Code...</div>
             </div>
-            <p class="text-[11px] text-slate-500 mt-2">ប្រើទូរស័ព្ទដៃដើម្បីស្កេនបំពេញទម្រង់ចុះឈ្មោះ</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">ប្រើទូរស័ព្ទដៃដើម្បីស្កេនបំពេញទម្រង់ចុះឈ្មោះ</p>
           </div>
 
           <!-- Shareable URL Input with Copy Button -->
           <div class="text-left space-y-1.5">
-            <label class="text-xs font-semibold text-slate-700">តំណភ្ជាប់ទម្រង់ចុះឈ្មោះ:</label>
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">តំណភ្ជាប់ទម្រង់ចុះឈ្មោះ:</label>
             <div class="flex items-center gap-2">
               <input 
                 type="text" 
                 readonly 
                 :value="publicRegistrationUrl" 
-                class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-emerald-700 select-all focus:outline-none"
+                class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl text-xs font-mono text-emerald-700 dark:text-emerald-300 select-all focus:outline-none"
               />
               <button 
                 @click="copyLink"
@@ -362,15 +494,15 @@
                 <span>{{ isCopied ? 'បានចម្លង! (Copied)' : 'ចម្លង Link' }}</span>
               </button>
             </div>
-            <p class="text-[11px] text-slate-400">អ្នកអាចផ្ញើតំណភ្ជាប់នេះតាមរយៈ Telegram, Messenger ឬបណ្តាញសង្គមផ្សេងៗ។</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500">អ្នកអាចផ្ញើតំណភ្ជាប់នេះតាមរយៈ Telegram, Messenger ឬបណ្តាញសង្គមផ្សេងៗ។</p>
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200/60 dark:border-white/[0.08]">
             <button 
               @click="printQrSheet" 
               type="button"
-              class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-2"
+              class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition flex items-center gap-2"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
@@ -380,7 +512,7 @@
             <button 
               @click="showQrModal = false" 
               type="button"
-              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition"
+              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-semibold rounded-xl transition"
             >
               បិទផ្ទាំង
             </button>
@@ -397,7 +529,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showCreateModal = false"
     >
-      <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200/60 dark:border-white/[0.08] overflow-hidden transform transition-all">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-5 text-white flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-xl">
@@ -411,26 +543,26 @@
           <button @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
-        <form @submit.prevent="submitCreateParent" class="p-6 space-y-4 text-xs text-slate-700">
+        <form @submit.prevent="submitCreateParent" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះពេញជាភាសាខ្មែរ <span class="text-red-500">*</span></label>
-              <input type="text" v-model="createForm.name_khmer" required placeholder="ឧ. សុខ វិបុល" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="createForm.name_khmer" required placeholder="ឧ. សុខ វិបុល" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះជាអក្សរឡាតាំង</label>
-              <input type="text" v-model="createForm.name_latin" placeholder="e.g. SOK VIBOL" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="createForm.name_latin" placeholder="e.g. SOK VIBOL" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl uppercase focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ភេទ <span class="text-red-500">*</span></label>
-              <select v-model="createForm.gender" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <select v-model="createForm.gender" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 <option value="male">ប្រុស</option>
                 <option value="female">ស្រី</option>
               </select>
             </div>
             <div>
               <label class="block font-semibold mb-1">ទំនាក់ទំនងត្រូវជា <span class="text-red-500">*</span></label>
-              <select v-model="createForm.relationship" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-medium">
+              <select v-model="createForm.relationship" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-medium">
                 <option value="ឪពុក">ឪពុក</option>
                 <option value="ម្តាយ">ម្តាយ</option>
                 <option value="អាណាព្យាបាល">អាណាព្យាបាល</option>
@@ -439,32 +571,32 @@
             </div>
             <div>
               <label class="block font-semibold mb-1">លេខទូរស័ព្ទ <span class="text-red-500">*</span></label>
-              <input type="tel" v-model="createForm.phone" required placeholder="012 345 678" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="tel" v-model="createForm.phone" required placeholder="012 345 678" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">អ៊ីមែល</label>
-              <input type="email" v-model="createForm.email" placeholder="parent@example.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="email" v-model="createForm.email" placeholder="parent@example.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">មុខរបរ</label>
-              <input type="text" v-model="createForm.occupation" placeholder="ឧ. អាជីវករ, មន្ត្រីរាជការ..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="createForm.occupation" placeholder="ឧ. អាជីវករ, មន្ត្រីរាជការ..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះសិស្ស (កូន) <span class="text-red-500">*</span></label>
-              <input type="text" v-model="createForm.child_name" required placeholder="ឧ. សុខ សុភក្ត្រ" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-bold text-slate-800">
+              <input type="text" v-model="createForm.child_name" required placeholder="ឧ. សុខ សុភក្ត្រ" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-bold text-slate-800 dark:text-slate-200">
             </div>
             <div class="sm:col-span-2">
               <label class="block font-semibold mb-1">ថ្នាក់រៀនរបស់សិស្ស (ឧ. 7A, 8B)</label>
-              <input type="text" v-model="createForm.child_grade" placeholder="ឧ. 7A, 8B" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="createForm.child_grade" placeholder="ឧ. 7A, 8B" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div class="sm:col-span-2">
               <label class="block font-semibold mb-1">អាសយដ្ឋានបច្ចុប្បន្ន</label>
-              <textarea v-model="createForm.address" rows="2" placeholder="ភូមិ/ឃុំ/ស្រុក/ខេត្ត..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></textarea>
+              <textarea v-model="createForm.address" rows="2" placeholder="ភូមិ/ឃុំ/ស្រុក/ខេត្ត..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></textarea>
             </div>
           </div>
 
-          <div class="p-5 bg-slate-50 border-t border-slate-200 -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
-            <button @click="showCreateModal = false" type="button" class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl font-semibold transition">បោះបង់</button>
+          <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200/60 dark:border-white/[0.08] -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
+            <button @click="showCreateModal = false" type="button" class="px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-white/[0.12] hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-semibold transition">បោះបង់</button>
             <button :disabled="isSubmittingCreate" type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 transition flex items-center gap-2 disabled:opacity-50">
               <i v-if="!isSubmittingCreate" class="fa-solid fa-check"></i>
               <span>{{ isSubmittingCreate ? 'កំពុងបន្ថែម...' : 'បន្ថែមអាណាព្យាបាល' }}</span>
@@ -480,7 +612,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showApproveModal = false"
     >
-      <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200/60 dark:border-white/[0.08] overflow-hidden transform transition-all">
         <!-- Approve Header -->
         <div class="bg-emerald-600 p-5 text-white flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -498,23 +630,23 @@
         </div>
 
         <!-- Approve Body -->
-        <div class="p-6 space-y-5 text-xs text-slate-700">
+        <div class="p-6 space-y-5 text-xs text-slate-700 dark:text-slate-300">
           
           <!-- Parent Profile Summary -->
-          <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-4">
-            <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden shadow-xs flex-shrink-0">
+          <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-white/[0.08] rounded-2xl flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-400 overflow-hidden shadow-xs flex-shrink-0">
               <img v-if="selectedParent.photo" :src="selectedParent.photo" class="w-full h-full object-cover">
               <i v-else class="fa-solid fa-user-tie text-2xl text-slate-400"></i>
             </div>
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <h4 class="font-bold text-sm text-slate-900">{{ selectedParent.name }}</h4>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">{{ selectedParent.name }}</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">
                   {{ selectedParent.relationship || 'អាណាព្យាបាល' }}
                 </span>
               </div>
-              <p v-if="selectedParent.name_latin" class="text-[11px] text-slate-500 font-mono">{{ selectedParent.name_latin }}</p>
-              <div class="flex items-center gap-3 text-slate-500 mt-1">
+              <p v-if="selectedParent.name_latin" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{{ selectedParent.name_latin }}</p>
+              <div class="flex items-center gap-3 text-slate-500 dark:text-slate-400 mt-1">
                 <span><i class="fa-solid fa-phone text-[10px] mr-1"></i> {{ selectedParent.phone }}</span>
                 <span><i class="fa-solid fa-briefcase text-[10px] mr-1"></i> {{ selectedParent.occupation }}</span>
               </div>
@@ -522,13 +654,13 @@
           </div>
 
           <!-- Child Info Note -->
-          <div class="p-3.5 bg-blue-50/80 border border-blue-200 rounded-xl text-blue-800">
+          <div class="p-3.5 bg-blue-50/80 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-900/50 rounded-xl text-blue-800 dark:text-blue-200">
             <div class="font-bold flex items-center gap-1.5 mb-1">
               <i class="fa-solid fa-child text-blue-600"></i>
               <span>ព័ត៌មានសិស្សស្នើសុំភ្ជាប់៖</span>
             </div>
-            <p class="text-slate-600">
-              ឈ្មោះសិស្ស: <strong class="text-blue-900">{{ selectedParent.child_name || 'មិនបានបញ្ជាក់' }}</strong> 
+            <p class="text-slate-600 dark:text-slate-400">
+              ឈ្មោះសិស្ស: <strong class="text-blue-900 dark:text-blue-100">{{ selectedParent.child_name || 'មិនបានបញ្ជាក់' }}</strong> 
               <span v-if="selectedParent.child_grade"> (ថ្នាក់: <strong>{{ selectedParent.child_grade }}</strong>)</span>
             </p>
           </div>
@@ -536,22 +668,22 @@
           <!-- Official Assignment Form -->
           <div class="space-y-3 pt-2">
             <div>
-              <label class="block font-semibold mb-1 text-slate-800">
+              <label class="block font-semibold mb-1 text-slate-800 dark:text-white">
                 អត្តលេខអាណាព្យាបាលផ្លូវការ <span class="text-red-500">*</span>
               </label>
               <input 
                 type="text" 
                 v-model="approveForm.parent_id_card" 
                 placeholder="ឧ. PAR-2026-001" 
-                class="w-full px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-300 rounded-xl font-mono font-bold text-emerald-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                class="w-full px-3.5 py-2.5 bg-emerald-50/50 dark:bg-emerald-900/30 border border-emerald-300 dark:border-emerald-900/50 rounded-xl font-mono font-bold text-emerald-800 dark:text-emerald-200 focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               >
-              <p class="text-[11px] text-slate-400 mt-1">ប្រព័ន្ធបានបង្កើតអត្តលេខស្វ័យប្រវត្តិតាមលំដាប់លំដោយ។ អ្នកអាចកែប្រែបាន។</p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">ប្រព័ន្ធបានបង្កើតអត្តលេខស្វ័យប្រវត្តិតាមលំដាប់លំដោយ។ អ្នកអាចកែប្រែបាន។</p>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block font-semibold mb-1">ទំនាក់ទំនងផ្លូវការ</label>
-                <select v-model="approveForm.relationship" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                <select v-model="approveForm.relationship" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                   <option value="ឪពុក">ឪពុក</option>
                   <option value="ម្តាយ">ម្តាយ</option>
                   <option value="អាណាព្យាបាល">អាណាព្យាបាល</option>
@@ -560,14 +692,14 @@
               </div>
               <div>
                 <label class="block font-semibold mb-1">បញ្ជាក់ថ្នាក់រៀនរបស់កូន</label>
-                <input type="text" v-model="approveForm.child_grade" placeholder="ឧ. 7A" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                <input type="text" v-model="approveForm.child_grade" placeholder="ឧ. 7A" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
               </div>
             </div>
           </div>
 
           <!-- Approve Buttons -->
-          <div class="p-5 bg-slate-50 border-t border-slate-200 -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
-            <button @click="showApproveModal = false" type="button" class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl font-semibold transition">បោះបង់</button>
+          <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200/60 dark:border-white/[0.08] -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
+            <button @click="showApproveModal = false" type="button" class="px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-white/[0.12] hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-semibold transition">បោះបង់</button>
             <button 
               :disabled="isSubmittingApproval" 
               @click="submitApproveParent" 
@@ -591,7 +723,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showProfileModal = false"
     >
-      <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200/60 dark:border-white/[0.08] overflow-hidden transform transition-all">
         <div class="bg-gradient-to-r from-emerald-700 to-teal-800 p-6 text-white flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl">
@@ -605,95 +737,95 @@
           <button @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
-        <div class="p-6 space-y-5 text-xs text-slate-700">
-          <div class="flex items-center gap-4 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl">
-            <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 overflow-hidden shadow-xs flex-shrink-0">
+        <div class="p-6 space-y-5 text-xs text-slate-700 dark:text-slate-300">
+          <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-white/[0.08] rounded-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-400 overflow-hidden shadow-xs flex-shrink-0">
               <img v-if="selectedParent.photo" :src="selectedParent.photo" class="w-full h-full object-cover">
               <i v-else class="fa-solid fa-user-tie text-3xl text-emerald-600"></i>
             </div>
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <h4 class="font-bold text-base text-slate-900">{{ selectedParent.name }}</h4>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                <h4 class="font-bold text-base text-slate-900 dark:text-white">{{ selectedParent.name }}</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">
                   {{ selectedParent.relationship || 'អាណាព្យាបាល' }}
                 </span>
               </div>
-              <p v-if="selectedParent.name_latin" class="text-xs text-slate-500 font-mono uppercase">{{ selectedParent.name_latin }}</p>
-              <div class="mt-1 font-mono text-xs font-bold text-emerald-600">{{ selectedParent.idCard }}</div>
+              <p v-if="selectedParent.name_latin" class="text-xs text-slate-500 dark:text-slate-400 font-mono uppercase">{{ selectedParent.name_latin }}</p>
+              <div class="mt-1 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">{{ selectedParent.idCard }}</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+          <div class="grid grid-cols-2 gap-3 bg-slate-50/50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200/60 dark:border-white/[0.08]">
             <div>
-              <span class="text-slate-400 block text-[11px]">ភេទ:</span>
-              <span class="font-semibold text-slate-800">{{ selectedParent.gender === 'male' || selectedParent.gender === 'ប្រុស' ? 'ប្រុស' : 'ស្រី' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">ភេទ:</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200">{{ selectedParent.gender === 'male' || selectedParent.gender === 'ប្រុស' ? 'ប្រុស' : 'ស្រី' }}</span>
             </div>
             <div>
-              <span class="text-slate-400 block text-[11px]">លេខទូរស័ព្ទ:</span>
-              <span class="font-semibold text-slate-800 font-mono">{{ selectedParent.phone || '-' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">លេខទូរស័ព្ទ:</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200 font-mono">{{ selectedParent.phone || '-' }}</span>
             </div>
             <div>
-              <span class="text-slate-400 block text-[11px]">ឪពុក៖</span>
-              <span class="font-semibold text-blue-800">{{ selectedParent.father_name || '-' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">ឪពុក៖</span>
+              <span class="font-semibold text-blue-800 dark:text-blue-300">{{ selectedParent.father_name || '-' }}</span>
             </div>
             <div>
-              <span class="text-slate-400 block text-[11px]">ម្តាយ៖</span>
-              <span class="font-semibold text-pink-800">{{ selectedParent.mother_name || '-' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">ម្តាយ៖</span>
+              <span class="font-semibold text-pink-800 dark:text-pink-300">{{ selectedParent.mother_name || '-' }}</span>
             </div>
             <div>
-              <span class="text-slate-400 block text-[11px]">ស្ថានភាព Telegram:</span>
-              <span v-if="selectedParent.has_telegram" class="inline-flex items-center gap-1 text-sky-700 font-bold text-xs">
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">ស្ថានភាព Telegram:</span>
+              <span v-if="selectedParent.has_telegram" class="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 font-bold text-xs">
                 <i class="fa-brands fa-telegram text-sky-500"></i> បានភ្ជាប់ Telegram ✓
               </span>
-              <a v-else-if="selectedParent.telegram_link" :href="selectedParent.telegram_link" target="_blank" class="inline-flex items-center gap-1 text-slate-600 hover:text-sky-600 text-xs">
-                <i class="fa-brands fa-telegram text-slate-400"></i> មិនទាន់ភ្ជាប់ (ផ្ញើតំណភ្ជាប់)
+              <a v-else-if="selectedParent.telegram_link" :href="selectedParent.telegram_link" target="_blank" class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 text-xs">
+                <i class="fa-brands fa-telegram text-slate-400 dark:text-slate-500"></i> មិនទាន់ភ្ជាប់ (ផ្ញើតំណភ្ជាប់)
               </a>
-              <span v-else class="text-slate-400 text-xs">-</span>
+              <span v-else class="text-slate-400 dark:text-slate-500 text-xs">-</span>
             </div>
             <div>
-              <span class="text-slate-400 block text-[11px]">មុខរបរ:</span>
-              <span class="font-semibold text-slate-800">{{ selectedParent.occupation || '-' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">មុខរបរ:</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200">{{ selectedParent.occupation || '-' }}</span>
             </div>
             <div class="col-span-2">
-              <span class="text-slate-400 block text-[11px] mb-1">កូន/សិស្សក្នុងបន្ទុក:</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px] mb-1">កូន/សិស្សក្នុងបន្ទុក:</span>
               <div v-if="selectedParent.children_list && selectedParent.children_list.length > 0" class="space-y-1.5">
-                <div v-for="c in selectedParent.children_list" :key="c.id" class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 text-xs">
+                <div v-for="c in selectedParent.children_list" :key="c.id" class="flex items-center justify-between p-2.5 bg-white dark:bg-[#1C1C1E] rounded-xl border border-slate-200/60 dark:border-white/[0.08] text-xs">
                   <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">🎓</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">🎓</span>
                     <div>
-                      <div class="font-bold text-slate-800">{{ c.name }}</div>
-                      <div v-if="c.name_latin" class="text-[10px] text-slate-400">{{ c.name_latin }}</div>
+                      <div class="font-bold text-slate-800 dark:text-slate-200">{{ c.name }}</div>
+                      <div v-if="c.name_latin" class="text-[10px] text-slate-400 dark:text-slate-500">{{ c.name_latin }}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2">
-                    <span v-if="c.grade" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold text-[10px]">ថ្នាក់ {{ c.grade }}</span>
-                    <span v-if="c.id_card" class="font-mono text-[10px] text-slate-500">ID: {{ c.id_card }}</span>
-                    <span v-if="c.has_telegram" class="text-sky-600 text-xs" title="Telegram Active"><i class="fa-brands fa-telegram"></i></span>
+                    <span v-if="c.grade" class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold text-[10px] border border-blue-100/60 dark:border-blue-900/50">ថ្នាក់ {{ c.grade }}</span>
+                    <span v-if="c.id_card" class="font-mono text-[10px] text-slate-500 dark:text-slate-400">ID: {{ c.id_card }}</span>
+                    <span v-if="c.has_telegram" class="text-sky-600 dark:text-sky-400 text-xs" title="Telegram Active"><i class="fa-brands fa-telegram"></i></span>
                   </div>
                 </div>
               </div>
-              <div v-else class="font-semibold text-slate-700 text-xs">
+              <div v-else class="font-semibold text-slate-700 dark:text-slate-300 text-xs">
                 {{ selectedParent.children || '-' }}
               </div>
             </div>
             <div class="col-span-2">
-              <span class="text-slate-400 block text-[11px]">អាសយដ្ឋានបច្ចុប្បន្ន:</span>
-              <span class="font-semibold text-slate-800">{{ selectedParent.address || '-' }}</span>
+              <span class="text-slate-400 dark:text-slate-500 block text-[11px]">អាសយដ្ឋានបច្ចុប្បន្ន:</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200">{{ selectedParent.address || '-' }}</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/60 dark:border-white/[0.08]">
             <button 
               @click="showProfileModal = false; openEditModal(selectedParent)" 
               type="button" 
-              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-semibold transition"
             >
               កែប្រែ
             </button>
             <button 
               @click="showProfileModal = false" 
               type="button" 
-              class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold transition"
+              class="px-5 py-2 bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:hover:bg-slate-200 text-white dark:text-slate-900 rounded-xl font-semibold transition"
             >
               បិទ
             </button>
@@ -708,7 +840,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showEditModal = false"
     >
-      <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200/60 dark:border-white/[0.08] overflow-hidden transform transition-all">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-5 text-white flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-xl">
@@ -722,26 +854,26 @@
           <button @click="showEditModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
-        <form @submit.prevent="submitEditParent" class="p-6 space-y-4 text-xs text-slate-700">
+        <form @submit.prevent="submitEditParent" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះពេញជាភាសាខ្មែរ <span class="text-red-500">*</span></label>
-              <input type="text" v-model="editForm.name_khmer" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="editForm.name_khmer" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះជាអក្សរឡាតាំង</label>
-              <input type="text" v-model="editForm.name_latin" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="text" v-model="editForm.name_latin" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl uppercase focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ភេទ <span class="text-red-500">*</span></label>
-              <select v-model="editForm.gender" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <select v-model="editForm.gender" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 <option value="male">ប្រុស</option>
                 <option value="female">ស្រី</option>
               </select>
             </div>
             <div>
               <label class="block font-semibold mb-1">ទំនាក់ទំនងត្រូវជា <span class="text-red-500">*</span></label>
-              <select v-model="editForm.relationship" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <select v-model="editForm.relationship" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 <option value="ឪពុក">ឪពុក</option>
                 <option value="ម្តាយ">ម្តាយ</option>
                 <option value="អាណាព្យាបាល">អាណាព្យាបាល</option>
@@ -750,19 +882,19 @@
             </div>
             <div>
               <label class="block font-semibold mb-1">លេខទូរស័ព្ទ <span class="text-red-500">*</span></label>
-              <input type="tel" v-model="editForm.phone" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              <input type="tel" v-model="editForm.phone" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">អ៊ីមែល</label>
-              <input type="email" v-model="editForm.email" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <input type="email" v-model="editForm.email" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">មុខរបរ</label>
-              <input type="text" v-model="editForm.occupation" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <input type="text" v-model="editForm.occupation" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div>
               <label class="block font-semibold mb-1">ស្ថានភាព</label>
-              <select v-model="editForm.status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <select v-model="editForm.status" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 <option value="active">សកម្ម</option>
                 <option value="pending">រង់ចាំអនុម័ត</option>
                 <option value="inactive">អសកម្ម</option>
@@ -770,20 +902,20 @@
             </div>
             <div>
               <label class="block font-semibold mb-1">ឈ្មោះកូន/សិស្ស</label>
-              <input type="text" v-model="editForm.child_name" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+              <input type="text" v-model="editForm.child_name" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 font-bold text-slate-800 dark:text-slate-200">
             </div>
             <div>
               <label class="block font-semibold mb-1">ថ្នាក់រៀនរបស់កូន</label>
-              <input type="text" v-model="editForm.child_grade" placeholder="ឧ. 7A" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <input type="text" v-model="editForm.child_grade" placeholder="ឧ. 7A" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
             <div class="sm:col-span-2">
               <label class="block font-semibold mb-1">អាសយដ្ឋានបច្ចុប្បន្ន</label>
-              <input type="text" v-model="editForm.address" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <input type="text" v-model="editForm.address" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
             </div>
           </div>
 
-          <div class="p-5 bg-slate-50 border-t border-slate-200 -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
-            <button @click="showEditModal = false" type="button" class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl font-semibold transition">បោះបង់</button>
+          <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200/60 dark:border-white/[0.08] -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
+            <button @click="showEditModal = false" type="button" class="px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-white/[0.12] hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-semibold transition">បោះបង់</button>
             <button :disabled="isSubmittingEdit" type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 transition flex items-center gap-2 disabled:opacity-50">
               <i v-if="!isSubmittingEdit" class="fa-solid fa-check"></i>
               <span>{{ isSubmittingEdit ? 'កំពុងរក្សាទុក...' : 'រក្សាទុកការកែប្រែ' }}</span>
@@ -902,6 +1034,13 @@ const getChildFallback = (p) => {
     return p.child_name.trim();
   }
   return null;
+};
+
+const getInitials = (name) => {
+  if (!name) return '?';
+  const words = name.trim().split(/\s+/);
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
 };
 
 // QR Code Modal State
