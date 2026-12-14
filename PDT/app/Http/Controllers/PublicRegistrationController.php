@@ -226,12 +226,29 @@ class PublicRegistrationController extends Controller
 
         $student = Student::create($studentData);
 
-        // Send acknowledgement email to student via Brevo SMTP
+        // Send acknowledgement email to student via configured SMTP mailer (synchronous, not queued)
         if (!empty($student->email)) {
+            $mailDiagnosticContext = [
+                'mailable' => StudentRegistrationReceivedMail::class,
+                'recipient' => $student->email,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+            ];
             try {
+                Log::info('[mail-diagnostic] Attempting to send registration acknowledgement email', $mailDiagnosticContext);
                 Mail::to($student->email)->send(new StudentRegistrationReceivedMail($student));
+                Log::info('[mail-diagnostic] Registration acknowledgement email handed off to SMTP server', $mailDiagnosticContext);
             } catch (\Throwable $e) {
-                Log::error('Brevo SMTP failed to send StudentRegistrationReceivedMail to ' . $student->email . ': ' . $e->getMessage());
+                Log::error('[mail-diagnostic] Failed to send registration acknowledgement email', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
             }
         }
 

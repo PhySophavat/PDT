@@ -433,15 +433,32 @@ class StudentController extends Controller
         }
         $directLoginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
 
-        // 5. Brevo SMTP Email Sending with try/catch
+        // 5. SMTP Email Sending with try/catch (synchronous, not queued)
         $emailSent = false;
         if (!empty($student->email)) {
+            $mailDiagnosticContext = [
+                'mailable' => StudentApprovedMail::class,
+                'recipient' => $student->email,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+            ];
             try {
+                Log::info('[mail-diagnostic] Attempting to send student approval email', $mailDiagnosticContext);
                 Mail::to($student->email)
                     ->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
                 $emailSent = true;
+                Log::info('[mail-diagnostic] Student approval email handed off to SMTP server', $mailDiagnosticContext);
             } catch (\Throwable $e) {
-                Log::error('Brevo SMTP failed to send StudentApprovedMail: ' . $e->getMessage());
+                Log::error('[mail-diagnostic] Failed to send student approval email', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
             }
         }
 

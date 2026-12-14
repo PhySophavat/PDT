@@ -277,7 +277,18 @@ class ForgotPasswordController extends Controller
         $schoolName = $sysSettings['school_name'] ?? 'សាលារៀន ជំនាន់ថ្មី';
 
         // 6. Send OTP Email via Mailer (synchronous, no queue)
+        $mailDiagnosticContext = [
+            'mailable' => PasswordResetMail::class,
+            'recipient' => $targetEmail,
+            'mailer' => config('mail.default'),
+            'host' => config('mail.mailers.smtp.host'),
+            'port' => config('mail.mailers.smtp.port'),
+            'encryption' => config('mail.mailers.smtp.encryption'),
+            'from' => config('mail.from.address'),
+            'queue' => config('queue.default'),
+        ];
         try {
+            Log::info('[mail-diagnostic] Attempting to send password reset OTP email', $mailDiagnosticContext);
             Mail::to($targetEmail)->send(new PasswordResetMail(
                 recipientName: $recipientName,
                 recipientEmail: $targetEmail,
@@ -286,11 +297,13 @@ class ForgotPasswordController extends Controller
                 expireMinutes: 5,
                 schoolName: $schoolName
             ));
-            Log::info('Password reset OTP email sent successfully to ' . $targetEmail);
+            Log::info('Password reset OTP email sent successfully to ' . $targetEmail, $mailDiagnosticContext);
         } catch (\Throwable $e) {
-            Log::error('Password reset email sending failed to ' . $targetEmail, [
+            Log::error('Password reset email sending failed to ' . $targetEmail, $mailDiagnosticContext + [
                 'exception' => get_class($e),
                 'message' => $e->getMessage(),
+                'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                'previous_message' => $e->getPrevious()?->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),

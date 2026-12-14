@@ -1208,14 +1208,31 @@ class ApiController extends Controller
         }
         $directLoginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
 
-        // Send Brevo / Gmail SMTP approval email to student with 1-Click Login Link
+        // Send configured SMTP approval email to student with 1-Click Login Link (synchronous, not queued)
         $emailSent = false;
         if (!empty($student->email)) {
+            $mailDiagnosticContext = [
+                'mailable' => \App\Mail\StudentApprovedMail::class,
+                'recipient' => $student->email,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+            ];
             try {
+                Log::info('[mail-diagnostic] Attempting to send student approval email (API)', $mailDiagnosticContext);
                 Mail::to($student->email)->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
                 $emailSent = true;
+                Log::info('[mail-diagnostic] Student approval email handed off to SMTP server (API)', $mailDiagnosticContext);
             } catch (\Throwable $e) {
-                Log::error('SMTP failed to send StudentApprovedMail: ' . $e->getMessage());
+                Log::error('[mail-diagnostic] Failed to send student approval email (API)', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
             }
         }
 
