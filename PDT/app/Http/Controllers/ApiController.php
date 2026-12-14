@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use App\Mail\StudentApprovedMail;
+use App\Mail\AccountApprovedMail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -1122,6 +1123,11 @@ class ApiController extends Controller
             'student_id_card' => 'nullable|string',
         ]);
 
+        // Capture pre-approval state for email dedup + personal-email recipient.
+        $previousStatus = $student->status;
+        $personalEmailForApproval = !empty($student->email) ? strtolower(trim((string) $student->email)) : null;
+        $isDuplicateApproval = in_array($previousStatus, ['active', 'enrolled'], true);
+
         // Preserve existing student ID card or auto-generate if not provided or empty
         $studentIdCard = !empty($validated['student_id_card']) ? $validated['student_id_card'] : ($student->student_id_card ?? null);
         if (empty($studentIdCard) || $studentIdCard === 'STU-រង់ចាំ') {
@@ -1208,22 +1214,24 @@ class ApiController extends Controller
         }
         $directLoginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
 
-        // Send configured SMTP approval email to student with 1-Click Login Link (synchronous, not queued)
+        // Send configured SMTP approval email to the student's personal email (synchronous, not queued).
+        // Never send to a generated @school.edu.kh login address, and suppress duplicates on re-approval.
         $emailSent = false;
-        if (!empty($student->email)) {
+        if (!$isDuplicateApproval && !empty($personalEmailForApproval)) {
             $mailDiagnosticContext = [
                 'mailable' => \App\Mail\StudentApprovedMail::class,
-                'recipient' => $student->email,
+                'recipient' => $personalEmailForApproval,
                 'mailer' => config('mail.default'),
                 'host' => config('mail.mailers.smtp.host'),
                 'port' => config('mail.mailers.smtp.port'),
                 'encryption' => config('mail.mailers.smtp.encryption'),
                 'from' => config('mail.from.address'),
                 'queue' => config('queue.default'),
+                'previous_status' => $previousStatus,
             ];
             try {
                 Log::info('[mail-diagnostic] Attempting to send student approval email (API)', $mailDiagnosticContext);
-                Mail::to($student->email)->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
+                Mail::to($personalEmailForApproval)->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
                 $emailSent = true;
                 Log::info('[mail-diagnostic] Student approval email handed off to SMTP server (API)', $mailDiagnosticContext);
             } catch (\Throwable $e) {
@@ -1234,6 +1242,16 @@ class ApiController extends Controller
                     'previous_message' => $e->getPrevious()?->getMessage(),
                 ]);
             }
+        } elseif ($isDuplicateApproval) {
+            Log::info('[mail-diagnostic] Duplicate student approval email suppressed', [
+                'student_id' => $student->id,
+                'previous_status' => $previousStatus,
+            ]);
+        } elseif (empty($personalEmailForApproval)) {
+            Log::warning('[mail-diagnostic] Student approval email skipped: no personal email on registration', [
+                'student_id' => $student->id,
+                'previous_status' => $previousStatus,
+            ]);
         }
 
         Cache::forget('portal_dashboard_payload');
@@ -2089,6 +2107,12 @@ class ApiController extends Controller
             'class_assigned' => 'nullable|string',
         ]);
 
+        // Capture pre-approval state for email dedup.
+        $previousStatus = $teacher->status;
+        $hadUserBeforeApproval = !empty($teacher->user_id);
+        $isDuplicateApproval = $hadUserBeforeApproval && $previousStatus === 'active';
+        $newUserCreated = false;
+
         $year = date('Y');
         $teacherIdCard = $validated['teacher_id_card'] ?? null;
         if (empty($teacherIdCard) || $teacherIdCard === 'TCH-រង់ចាំ') {
@@ -2125,6 +2149,7 @@ class ApiController extends Controller
             }
 
             $teacher->user_id = $user->id;
+            $newUserCreated = true;
         }
 
         $teacher->teacher_id_card = $teacherIdCard;
@@ -2135,6 +2160,58 @@ class ApiController extends Controller
         $teacher->status = 'active';
         $teacher->joining_date = Carbon::today();
         $teacher->save();
+
+        // Send approval email to the teacher's personal email (synchronous, not queued).
+        // Suppress duplicates on re-approval; never mail generated @school.edu.kh logins.
+        $teacherPersonalEmail = !empty($teacher->email) && !str_ends_with(strtolower((string) $teacher->email), '@school.edu.kh')
+            ? strtolower(trim((string) $teacher->email))
+            : null;
+        $accountUser = $teacher->user;
+        if (!$teacherPersonalEmail && $accountUser && !str_ends_with(strtolower((string) $accountUser->email), '@school.edu.kh')) {
+            $teacherPersonalEmail = strtolower(trim((string) $accountUser->email));
+        }
+        if (!$isDuplicateApproval && !empty($teacherPersonalEmail)) {
+            $mailDiagnosticContext = [
+                'mailable' => AccountApprovedMail::class,
+                'recipient' => $teacherPersonalEmail,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+                'previous_status' => $previousStatus,
+            ];
+            try {
+                Log::info('[mail-diagnostic] Attempting to send teacher approval email', $mailDiagnosticContext);
+                Mail::to($teacherPersonalEmail)->send(new AccountApprovedMail(
+                    recipientName: $teacher->name_khmer ?: ($teacher->name_latin ?: 'Teacher'),
+                    accountEmail: (string) ($accountUser?->email ?? $teacherPersonalEmail),
+                    plainPassword: $newUserCreated ? '123456' : null,
+                    loginUrl: route('login'),
+                    roleLabel: 'គ្រូបង្រៀន',
+                    referenceId: $teacherIdCard,
+                ));
+                Log::info('[mail-diagnostic] Teacher approval email handed off to SMTP server', $mailDiagnosticContext);
+            } catch (\Throwable $e) {
+                Log::error('[mail-diagnostic] Failed to send teacher approval email', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
+            }
+        } elseif ($isDuplicateApproval) {
+            Log::info('[mail-diagnostic] Duplicate teacher approval email suppressed', [
+                'teacher_id' => $teacher->id,
+                'previous_status' => $previousStatus,
+            ]);
+        } elseif (empty($teacherPersonalEmail)) {
+            Log::warning('[mail-diagnostic] Teacher approval email skipped: no personal email registered', [
+                'teacher_id' => $teacher->id,
+                'previous_status' => $previousStatus,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
@@ -4942,6 +5019,12 @@ class ApiController extends Controller
             'child_grade' => 'nullable|string',
         ]);
 
+        // Capture pre-approval state for email dedup.
+        $previousStatus = $parent->status;
+        $hadUserBeforeApproval = !empty($parent->user_id);
+        $isDuplicateApproval = $hadUserBeforeApproval && $previousStatus === 'active';
+        $newUserCreated = false;
+
         $parentIdCard = $validated['parent_id_card'] ?? null;
         if (empty($parentIdCard) || $parentIdCard === 'PAR-រង់ចាំ') {
             $year = date('Y');
@@ -4978,6 +5061,7 @@ class ApiController extends Controller
             }
 
             $parent->user_id = $user->id;
+            $newUserCreated = true;
         }
 
         $parent->parent_id_card = $parentIdCard;
@@ -4999,6 +5083,58 @@ class ApiController extends Controller
                     $student->id => ['relationship' => $parent->relationship ?? 'អាណាព្យាបាល']
                 ]);
             }
+        }
+
+        // Send approval email to the parent's personal email (synchronous, not queued).
+        // Suppress duplicates on re-approval; never mail generated @school.edu.kh logins.
+        $parent->load('user');
+        $parentPersonalEmail = !empty($parent->email) && !str_ends_with(strtolower((string) $parent->email), '@school.edu.kh')
+            ? strtolower(trim((string) $parent->email))
+            : null;
+        if (!$parentPersonalEmail && $parent->user && !str_ends_with(strtolower((string) $parent->user->email), '@school.edu.kh')) {
+            $parentPersonalEmail = strtolower(trim((string) $parent->user->email));
+        }
+        if (!$isDuplicateApproval && !empty($parentPersonalEmail)) {
+            $mailDiagnosticContext = [
+                'mailable' => AccountApprovedMail::class,
+                'recipient' => $parentPersonalEmail,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+                'previous_status' => $previousStatus,
+            ];
+            try {
+                Log::info('[mail-diagnostic] Attempting to send parent approval email', $mailDiagnosticContext);
+                Mail::to($parentPersonalEmail)->send(new AccountApprovedMail(
+                    recipientName: $parent->name_khmer ?: ($parent->name ?: 'Parent'),
+                    accountEmail: (string) ($parent->user?->email ?? $parentPersonalEmail),
+                    plainPassword: $newUserCreated ? '123456' : null,
+                    loginUrl: route('login'),
+                    roleLabel: 'អាណាព្យាបាល',
+                    referenceId: $parentIdCard,
+                ));
+                Log::info('[mail-diagnostic] Parent approval email handed off to SMTP server', $mailDiagnosticContext);
+            } catch (\Throwable $e) {
+                Log::error('[mail-diagnostic] Failed to send parent approval email', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
+            }
+        } elseif ($isDuplicateApproval) {
+            Log::info('[mail-diagnostic] Duplicate parent approval email suppressed', [
+                'parent_id' => $parent->id,
+                'previous_status' => $previousStatus,
+            ]);
+        } elseif (empty($parentPersonalEmail)) {
+            Log::warning('[mail-diagnostic] Parent approval email skipped: no personal email registered', [
+                'parent_id' => $parent->id,
+                'previous_status' => $previousStatus,
+            ]);
         }
 
         return response()->json([

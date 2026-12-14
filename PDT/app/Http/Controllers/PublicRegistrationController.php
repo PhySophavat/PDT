@@ -9,6 +9,8 @@ use App\Mail\StudentRegistrationReceivedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
@@ -226,7 +228,13 @@ class PublicRegistrationController extends Controller
 
         $student = Student::create($studentData);
 
+        Log::info('[mail-diagnostic] Registration completed', [
+            'student_id' => $student->id,
+            'has_email' => !empty($student->email),
+        ]);
+
         // Send acknowledgement email to student via configured SMTP mailer (synchronous, not queued)
+        $emailSent = false;
         if (!empty($student->email)) {
             $mailDiagnosticContext = [
                 'mailable' => StudentRegistrationReceivedMail::class,
@@ -239,8 +247,14 @@ class PublicRegistrationController extends Controller
                 'queue' => config('queue.default'),
             ];
             try {
+                Log::info('[mail-diagnostic] Verification acknowledgement triggered', $mailDiagnosticContext);
                 Log::info('[mail-diagnostic] Attempting to send registration acknowledgement email', $mailDiagnosticContext);
-                Mail::to($student->email)->send(new StudentRegistrationReceivedMail($student));
+                $verificationUrl = URL::signedRoute('student.email.verify', [
+                    'student' => $student->id,
+                    'hash' => sha1((string) $student->email),
+                ], now()->addMinutes(60));
+                Mail::to($student->email)->send(new StudentRegistrationReceivedMail($student, $verificationUrl));
+                $emailSent = true;
                 Log::info('[mail-diagnostic] Registration acknowledgement email handed off to SMTP server', $mailDiagnosticContext);
             } catch (\Throwable $e) {
                 Log::error('[mail-diagnostic] Failed to send registration acknowledgement email', $mailDiagnosticContext + [
@@ -250,12 +264,19 @@ class PublicRegistrationController extends Controller
                     'previous_message' => $e->getPrevious()?->getMessage(),
                 ]);
             }
+        } else {
+            Log::warning('[mail-diagnostic] Registration acknowledgement skipped: student has no email address', [
+                'student_id' => $student->id,
+            ]);
         }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'ការចុះឈ្មោះរបស់អ្នកត្រូវបានបញ្ជូនដោយជោគជ័យ! យើងបានផ្ញើសារបញ្ជាក់ទៅកាន់អ៊ីមែល ' . $student->email . ' រួចរាល់ហើយ។',
+                'message' => $emailSent
+                    ? 'ការចុះឈ្មោះរបស់អ្នកត្រូវបានបញ្ជូនដោយជោគជ័យ! យើងបានផ្ញើសារបញ្ជាក់ទៅកាន់អ៊ីមែល ' . $student->email . ' រួចរាល់ហើយ។'
+                    : 'ការចុះឈ្មោះរបស់អ្នកត្រូវបានបញ្ជូនដោយជោគជ័យ! ប៉ុន្តែប្រព័ន្ធមិនអាចផ្ញើសារបញ្ជាក់ទៅកាន់អ៊ីមែល ' . $student->email . ' បានទេ។ សូមទាក់ទងការិយាល័យសាលាដើម្បីបញ្ជាក់ព័ត៌មានរបស់អ្នក។',
+                'email_sent' => $emailSent,
                 'student_id' => $student->id
             ]);
         }
@@ -276,6 +297,33 @@ class PublicRegistrationController extends Controller
             'registered_gender' => $student->gender === 'female' ? 'ស្រី' : 'ប្រុស',
             'registered_dob' => Carbon::parse($student->date_of_birth)->format('d/m/Y'),
             'registered_date' => Carbon::now()->format('d/m/Y - h:i A'),
+        ]);
+    }
+
+    /**
+     * Handle the signed email verification link sent at registration.
+     * The `signed` middleware on the route rejects tampered/expired URLs.
+     */
+    public function verifyEmail(Student $student, string $hash)
+    {
+        $valid = !empty($student->email) && hash_equals(sha1((string) $student->email), $hash);
+
+        if ($valid && Schema::hasColumn('students', 'email_verified_at')) {
+            if (empty($student->email_verified_at)) {
+                $student->email_verified_at = now();
+                $student->save();
+            }
+        }
+
+        Log::info('[mail-diagnostic] Student email verification link ' . ($valid ? 'accepted' : 'rejected'), [
+            'student_id' => $student->id,
+            'already_verified' => !empty($student->email_verified_at),
+            'column_available' => Schema::hasColumn('students', 'email_verified_at'),
+        ]);
+
+        return view('public.verify_email_result', [
+            'success' => $valid,
+            'studentName' => $student->name_khmer ?: $student->name_latin,
         ]);
     }
 }

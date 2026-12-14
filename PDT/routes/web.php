@@ -158,6 +158,7 @@ Route::get('/health-db', function () {
 use App\Http\Controllers\PublicRegistrationController;
 Route::get('/register-student', [PublicRegistrationController::class, 'show'])->name('public.register-student');
 Route::post('/register-student', [PublicRegistrationController::class, 'store'])->name('public.register-student.post')->middleware('throttle:10,60');
+Route::get('/verify-student-email/{student}/{hash}', [PublicRegistrationController::class, 'verifyEmail'])->name('student.email.verify')->middleware('signed');
 
 // Public Teacher Registration via Link & QR Code
 Route::get('/register-teacher', [TeacherController::class, 'showPublicRegistration'])->name('public.register-teacher');

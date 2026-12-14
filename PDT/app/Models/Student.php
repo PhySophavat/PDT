@@ -15,6 +15,7 @@ class Student extends Model
     protected $fillable = [
         'user_id',
         'email',
+        'email_verified_at',
         'student_id_card',
         'grade',
         'status',
@@ -47,6 +48,7 @@ class Student extends Model
 
     protected $casts = [
         'date_of_birth'        => 'date',
+        'email_verified_at'    => 'datetime',
         'enrollment_date'      => 'date',
         'telegram_verified_at' => 'datetime',
     ];

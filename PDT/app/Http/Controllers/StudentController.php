@@ -355,6 +355,11 @@ class StudentController extends Controller
             'student_id_card' => 'nullable|string',
         ]);
 
+        // Capture pre-approval state for email dedup + personal-email recipient.
+        $previousStatus = $student->status;
+        $personalEmailForApproval = !empty($student->email) ? strtolower(trim((string) $student->email)) : null;
+        $isDuplicateApproval = in_array($previousStatus, ['active', 'enrolled'], true);
+
         // 1. Auto-generate official Student ID (STU-YYYY-XXXX) if needed
         $studentIdCard = $validated['student_id_card'] ?? $student->student_id_card;
         if (empty($studentIdCard) || $studentIdCard === 'STU-រង់ចាំ') {
@@ -433,22 +438,24 @@ class StudentController extends Controller
         }
         $directLoginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
 
-        // 5. SMTP Email Sending with try/catch (synchronous, not queued)
+        // 5. SMTP Email Sending with try/catch (synchronous, not queued).
+        // Never send to a generated @school.edu.kh login address, and suppress duplicates on re-approval.
         $emailSent = false;
-        if (!empty($student->email)) {
+        if (!$isDuplicateApproval && !empty($personalEmailForApproval)) {
             $mailDiagnosticContext = [
                 'mailable' => StudentApprovedMail::class,
-                'recipient' => $student->email,
+                'recipient' => $personalEmailForApproval,
                 'mailer' => config('mail.default'),
                 'host' => config('mail.mailers.smtp.host'),
                 'port' => config('mail.mailers.smtp.port'),
                 'encryption' => config('mail.mailers.smtp.encryption'),
                 'from' => config('mail.from.address'),
                 'queue' => config('queue.default'),
+                'previous_status' => $previousStatus,
             ];
             try {
                 Log::info('[mail-diagnostic] Attempting to send student approval email', $mailDiagnosticContext);
-                Mail::to($student->email)
+                Mail::to($personalEmailForApproval)
                     ->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
                 $emailSent = true;
                 Log::info('[mail-diagnostic] Student approval email handed off to SMTP server', $mailDiagnosticContext);
@@ -460,6 +467,16 @@ class StudentController extends Controller
                     'previous_message' => $e->getPrevious()?->getMessage(),
                 ]);
             }
+        } elseif ($isDuplicateApproval) {
+            Log::info('[mail-diagnostic] Duplicate student approval email suppressed', [
+                'student_id' => $student->id,
+                'previous_status' => $previousStatus,
+            ]);
+        } elseif (empty($personalEmailForApproval)) {
+            Log::warning('[mail-diagnostic] Student approval email skipped: no personal email on registration', [
+                'student_id' => $student->id,
+                'previous_status' => $previousStatus,
+            ]);
         }
 
         if ($emailSent) {

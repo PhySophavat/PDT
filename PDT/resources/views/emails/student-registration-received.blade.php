@@ -157,6 +157,29 @@
                 </tr>
               </table>
 
+              @if (!empty($verificationUrl))
+              <!-- Email Verification Box -->
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+                <tr>
+                  <td align="center" style="text-align: center;">
+                    <div style="font-size: 13px; font-weight: 800; color: #1e40af; margin-bottom: 8px;">
+                      ✉️ សូមបញ្ជាក់អ៊ីមែលរបស់លោកអ្នក (Verify Your Email)
+                    </div>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: #1d4ed8; line-height: 1.7;">
+                      សូមចុចប៊ូតុងខាងក្រោមដើម្បីបញ្ជាក់ថាអ៊ីមែល <strong>{{ $student->email }}</strong> ជារបស់លោកអ្នកពិតប្រាកដ។ តំណភ្ជាប់នេះមានសុពលភាព ៦០ នាទី។
+                    </p>
+                    <a href="{{ $verificationUrl }}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%); color: #ffffff !important; text-decoration: none; font-size: 14px; font-weight: 800; padding: 13px 34px; border-radius: 9999px; text-align: center;">
+                      ✓ បញ្ជាក់អ៊ីមែល (Verify Email)
+                    </a>
+                    <p style="margin: 14px 0 0 0; font-size: 11px; color: #64748b; line-height: 1.6; word-break: break-all;">
+                      ប្រសិនបើប៊ូតុងមិនដំណើរការ សូមចម្លងតំណភ្ជាប់នេះ៖<br>
+                      <a href="{{ $verificationUrl }}" target="_blank" style="color: #2563eb; text-decoration: underline; font-weight: 600;">{{ $verificationUrl }}</a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              @endif
+
               <!-- Notice Box -->
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
                 <tr>

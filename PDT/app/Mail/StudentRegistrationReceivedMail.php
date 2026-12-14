@@ -14,13 +14,15 @@ class StudentRegistrationReceivedMail extends Mailable
     use Queueable, SerializesModels;
 
     public Student $student;
+    public ?string $verificationUrl;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Student $student)
+    public function __construct(Student $student, ?string $verificationUrl = null)
     {
         $this->student = $student;
+        $this->verificationUrl = $verificationUrl;
     }
 
     /**

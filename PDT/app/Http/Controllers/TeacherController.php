@@ -59,6 +59,7 @@ class TeacherController extends Controller
             'gender' => 'required|in:male,female',
             'date_of_birth' => 'required|date',
             'phone' => 'required|string|max:50',
+            'email' => 'nullable|email|max:255',
             'specialization' => 'required|string|max:255',
             'qualification' => 'required|string|max:255',
             'address' => 'required|string|max:500',
@@ -69,6 +70,7 @@ class TeacherController extends Controller
             'gender.required' => 'សូមជ្រើសរើសភេទ',
             'date_of_birth.required' => 'សូមជ្រើសរើសថ្ងៃខែឆ្នាំកំណើត',
             'phone.required' => 'សូមបញ្ចូលលេខទូរស័ព្ទ',
+            'email.email' => 'ទម្រង់អ៊ីមែលមិនត្រឹមត្រូវឡើយ',
             'specialization.required' => 'សូមជ្រើសរើស ឬបញ្ចូលជំនាញឯកទេស',
             'qualification.required' => 'សូមជ្រើសរើសកម្រិតវប្បធម៌',
             'address.required' => 'សូមបញ្ចូលអាសយដ្ឋានបច្ចុប្បន្ន',
@@ -94,7 +96,7 @@ class TeacherController extends Controller
         }
         $teacherIdCard = sprintf('TCH-%s-%03d', $year, $nextNum);
 
-        $teacher = Teacher::create([
+        $teacherData = [
             'teacher_id_card' => $teacherIdCard,
             'name_khmer' => $validated['name_khmer'],
             'name_latin' => $validated['name_latin'],
@@ -110,7 +112,13 @@ class TeacherController extends Controller
             'status' => 'pending',
             'joining_date' => Carbon::today(),
             'salary' => 0,
-        ]);
+        ];
+
+        if (!empty($validated['email']) && \Illuminate\Support\Facades\Schema::hasColumn('teachers', 'email')) {
+            $teacherData['email'] = strtolower(trim($validated['email']));
+        }
+
+        $teacher = Teacher::create($teacherData);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

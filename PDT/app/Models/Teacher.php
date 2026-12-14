@@ -22,6 +22,7 @@ class Teacher extends Model
         'salary',
         'status',
         'phone',
+        'email',
         'date_of_birth',
         'gender',
         'photo',
