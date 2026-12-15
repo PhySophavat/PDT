@@ -91,4 +91,14 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     scrollbar-width: none;
 }
 
+/* Safe-area helpers for edge-to-edge mobile modals (iOS notch / Android gesture bar) */
+@media (max-width: 767px) {
+    .pt-safe {
+        padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .pb-safe {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+}
+
 

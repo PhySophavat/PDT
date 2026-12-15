@@ -1049,106 +1049,93 @@
       </div>
     </div>
 
-    <!-- MODAL 4: Fullscreen/Large PDF Reader Modal with Enhanced Toolbar & Mobile Support -->
-    <div 
-      v-if="showPdfReaderModal" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-hidden"
-      @click.self="showPdfReaderModal = false"
-    >
-      <div class="bg-white sm:rounded-3xl rounded-none w-full max-w-5xl h-full sm:h-[92vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        
-        <!-- Reader Header -->
-        <div class="px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-slate-100 flex items-center justify-between bg-white/95 backdrop-blur-sm z-10 shrink-0">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center text-sm flex-shrink-0">
-              <i class="fa-solid fa-book-open-reader"></i>
-            </span>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-800 text-xs sm:text-sm truncate max-w-[170px] sm:max-w-md">{{ currentPdfTitle }}</h3>
-                <span class="px-1.5 py-0.2 rounded text-[10px] bg-blue-50 text-blue-700 font-bold hidden sm:inline">ថ្នាក់ទី {{ currentBook?.grade || '---' }}</span>
-              </div>
-              <p class="text-[10px] text-slate-400 font-mono truncate hidden sm:block">{{ currentPdfUrl }}</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            <!-- Bookmark Toggle inside Reader -->
-            <button 
-              type="button" 
-              @click="toggleBookmark(currentBook?.id)"
-              class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-xs transition cursor-pointer"
-              :title="isBookmarked(currentBook?.id) ? 'ដកចំណាំ' : 'ចំណាំសៀវភៅនេះ'"
-            >
-              <i :class="isBookmarked(currentBook?.id) ? 'fa-solid fa-star text-amber-500' : 'fa-regular fa-star text-slate-400'"></i>
-            </button>
-
-            <!-- Save in phone / Download button -->
-            <a 
-              v-if="currentBook?.allow_download !== false && currentPdfDownloadUrl"
-              :href="currentPdfDownloadUrl" 
-              target="_blank" 
-              download
-              class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-emerald-200 cursor-pointer"
-              title="ទាញយកសៀវភៅ PDF ទុកក្នុងទូរស័ព្ទ / កុំព្យូទ័រ"
-            >
-              <i class="fa-solid fa-download text-emerald-600"></i>
-              <span class="hidden sm:inline">Save in phone</span>
-            </a>
-
-            <!-- Open Native / Fullscreen View -->
-            <a 
-              :href="currentPdfViewUrl" 
-              target="_blank" 
-              class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-blue-200 cursor-pointer"
-              title="បើកមើលក្នុងផ្ទាំងថ្មីពេញអេក្រង់ (អូសអានបានរលូន 60fps)"
-            >
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-              <span class="hidden sm:inline">ពេញអេក្រង់</span>
-            </a>
-
-            <!-- Close Button -->
-            <button 
-              type="button" 
-              @click="showPdfReaderModal = false" 
-              class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-lg font-bold transition cursor-pointer"
-              title="បិទផ្ទាំងអាន"
-            >
-              &times;
-            </button>
-          </div>
-        </div>
-
-        <!-- Page Bookmark Toolbar (Remember Last Reading Page) -->
-       
-        <!-- Mobile Scroll Tip Bar -->
-        <div class="sm:hidden px-3 py-1.5 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between text-[11px] shrink-0 border-b border-indigo-800">
-          <div class="flex items-center gap-1.5 text-blue-100">
-            <i class="fa-solid fa-circle-info text-amber-400"></i>
-            <span>អូសអានមិនទៅលើទូរស័ព្ទ?</span>
-          </div>
-          <a 
-            :href="currentPdfViewUrl" 
-            target="_blank" 
-            class="text-amber-300 font-bold underline flex items-center gap-1"
+    <!-- MODAL 4: Apple Books-Style Full-Screen PDF Reader Modal -->
+    <Teleport to="body">
+      <Transition name="apple-sheet">
+        <div 
+          v-if="showPdfReaderModal" 
+          class="fixed inset-0 z-[9999] w-screen h-[100dvh] overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E] flex flex-col select-none"
+        >
+        <!-- Translucent Apple-Style Floating Header -->
+        <Transition name="apple-controls">
+          <header 
+            v-show="showControls"
+            class="absolute top-0 inset-x-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-zinc-900/80 border-b border-black/10 dark:border-white/10 pt-[env(safe-area-inset-top)] transition-all"
           >
-            អានពេញអេក្រង់ &rarr;
-          </a>
-        </div>
+            <div class="h-14 px-3.5 sm:px-5 flex items-center justify-between gap-3 max-w-6xl mx-auto">
+              <!-- Left: Book Icon + Title -->
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-8 h-8 rounded-full bg-zinc-100/90 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 flex items-center justify-center text-xs shrink-0">
+                  <i class="fa-solid fa-book-open"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 text-sm truncate font-khmer leading-snug">
+                    {{ currentPdfTitle }}
+                  </h3>
+                  <p v-if="currentBook?.grade" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate font-khmer">
+                    ថ្នាក់ទី {{ currentBook.grade }}
+                  </p>
+                </div>
+              </div>
 
-        <!-- Reader Body: Interactive Seavphev 2026 Viewer OR Google Drive Iframe -->
-        <div class="flex-1 bg-slate-950 w-full min-h-0 relative overflow-hidden flex flex-col">
+              <!-- Right: Circular iOS-Style Icon Buttons -->
+              <div class="flex items-center gap-2 shrink-0">
+                <!-- Favorite Toggle -->
+                <button 
+                  type="button" 
+                  @click.stop="toggleBookmark(currentBook?.id)"
+                  class="w-9 h-9 rounded-full bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 active:scale-95 transition flex items-center justify-center cursor-pointer"
+                  :title="isBookmarked(currentBook?.id) ? 'ដកចំណាំ' : 'ចំណាំសៀវភៅនេះ'"
+                >
+                  <i :class="isBookmarked(currentBook?.id) ? 'fa-solid fa-star text-amber-500 text-sm' : 'fa-regular fa-star text-zinc-600 dark:text-zinc-300 text-sm'"></i>
+                </button>
+
+                <!-- Download / Save to Device -->
+                <a 
+                  v-if="currentBook?.allow_download !== false && currentPdfDownloadUrl"
+                  :href="currentPdfDownloadUrl" 
+                  target="_blank" 
+                  download
+                  @click.stop
+                  class="w-9 h-9 rounded-full bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 active:scale-95 transition flex items-center justify-center text-zinc-700 dark:text-zinc-100 cursor-pointer"
+                  title="ទាញយក PDF ទុកក្នុងឧបករណ៍"
+                >
+                  <i class="fa-solid fa-download text-sm text-zinc-700 dark:text-zinc-100"></i>
+                </a>
+
+                <!-- Close Modal -->
+                <button 
+                  type="button" 
+                  @click.stop="showPdfReaderModal = false" 
+                  class="w-9 h-9 rounded-full bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 active:scale-95 transition flex items-center justify-center text-zinc-700 dark:text-zinc-200 text-base font-medium cursor-pointer"
+                  title="បិទផ្ទាំងអាន"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </header>
+        </Transition>
+
+        <!-- Full-Screen Reader Canvas (Tap to toggle controls) -->
+        <div 
+          class="flex-1 w-full h-full min-w-0 min-h-0 relative overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E] flex flex-col"
+          @click="showControls = !showControls"
+        >
           <!-- 1. Interactive 2026 New Curriculum Reader (for Seavphev Siksa Books) -->
-          <div v-if="isSeavphevBook" class="w-full h-full flex flex-col bg-slate-950 text-white select-none">
-            <!-- Dedicated Lesson Navigation & Zoom Control Bar -->
-            <div class="px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0">
-              <!-- Lesson Dropdown -->
+          <div v-if="isSeavphevBook" class="w-full h-full flex flex-col bg-[#F5F5F7] dark:bg-[#1C1C1E]">
+            <!-- Lesson & Zoom Bar (offset below floating header when visible) -->
+            <div 
+              class="px-3 sm:px-5 py-2 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md border-b border-black/10 dark:border-white/10 flex items-center justify-between gap-2 flex-wrap shrink-0 transition-all duration-200"
+              :class="showControls ? 'mt-[calc(3.5rem+env(safe-area-inset-top))]' : 'mt-[env(safe-area-inset-top)]'"
+              @click.stop
+            >
               <div class="flex items-center gap-2 flex-1 min-w-[200px]">
                 <button 
                   type="button" 
                   @click="prevLesson" 
                   :disabled="selectedLessonIndex === 0"
-                  class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-xs text-slate-300 transition"
+                  class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-xs text-zinc-700 dark:text-zinc-200 transition active:scale-95"
                   title="មេរៀនមុន"
                 >
                   <i class="fa-solid fa-chevron-left"></i>
@@ -1156,7 +1143,7 @@
 
                 <select 
                   v-model.number="selectedLessonIndex" 
-                  class="flex-1 max-w-sm sm:max-w-md px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate"
+                  class="flex-1 max-w-sm sm:max-w-md px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 border border-black/10 dark:border-white/10 rounded-xl text-xs font-semibold text-zinc-900 dark:text-zinc-100 focus:outline-none truncate font-khmer"
                 >
                   <option 
                     v-for="(les, idx) in math11Lessons" 
@@ -1171,51 +1158,43 @@
                   type="button" 
                   @click="nextLesson" 
                   :disabled="selectedLessonIndex >= math11Lessons.length - 1"
-                  class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-xs text-slate-300 transition"
+                  class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-xs text-zinc-700 dark:text-zinc-200 transition active:scale-95"
                   title="មេរៀនបន្ទាប់"
                 >
                   <i class="fa-solid fa-chevron-right"></i>
                 </button>
               </div>
 
-              <!-- Zoom Controls & Badge -->
-              <div class="flex items-center gap-2">
-                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-bold">
-                  <i class="fa-solid fa-sparkles text-[9px]"></i>
-                  <span>កម្មវិធីថ្មី ២០២៦</span>
-                </span>
-
-                <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
-                  <button 
-                    type="button" 
-                    @click="seavphevZoom = Math.max(50, seavphevZoom - 15)" 
-                    class="w-6 h-6 rounded flex items-center justify-center text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
-                    title="Zoom Out"
-                  >
-                    <i class="fa-solid fa-minus"></i>
-                  </button>
-                  <span class="px-2 text-[11px] font-mono text-slate-300">{{ seavphevZoom }}%</span>
-                  <button 
-                    type="button" 
-                    @click="seavphevZoom = Math.min(150, seavphevZoom + 15)" 
-                    class="w-6 h-6 rounded flex items-center justify-center text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
-                    title="Zoom In"
-                  >
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
+              <div class="flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-full p-0.5 border border-black/5 dark:border-white/10">
+                <button 
+                  type="button" 
+                  @click="seavphevZoom = Math.max(50, seavphevZoom - 15)" 
+                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-700 cursor-pointer transition"
+                  title="Zoom Out"
+                >
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <span class="px-2 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">{{ seavphevZoom }}%</span>
+                <button 
+                  type="button" 
+                  @click="seavphevZoom = Math.min(150, seavphevZoom + 15)" 
+                  class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-zinc-700 cursor-pointer transition"
+                  title="Zoom In"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
               </div>
             </div>
 
             <!-- Page Image List Scroll Area -->
-            <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 flex flex-col items-center gap-6" style="-webkit-overflow-scrolling: touch;">
+            <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 pb-24 flex flex-col items-center gap-6" style="-webkit-overflow-scrolling: touch;">
               <div 
                 v-for="page in currentLessonPages" 
                 :key="page.num" 
                 class="transition-all duration-150 flex flex-col items-center"
                 :style="{ width: `${seavphevZoom}%`, maxWidth: '1000px' }"
               >
-                <div class="w-full bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-800">
+                <div class="w-full bg-white rounded-2xl shadow-sm overflow-hidden border border-black/5 dark:border-white/10">
                   <img 
                     :src="page.src" 
                     :alt="page.alt" 
@@ -1223,20 +1202,19 @@
                     loading="lazy" 
                   />
                 </div>
-                <div class="text-[11px] text-slate-400 font-medium py-1.5 flex items-center gap-1.5">
-                  <i class="fa-solid fa-book-open text-[10px] text-indigo-400"></i>
+                <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium py-1.5 flex items-center gap-1.5">
                   <span>{{ currentLesson.title }} • ទំព័រ {{ page.num }} / {{ currentLesson.count }}</span>
                 </div>
               </div>
 
               <!-- End of Lesson Action Bar -->
-              <div class="w-full max-w-md py-6 text-center space-y-3">
-                <p class="text-xs text-slate-400">បានបញ្ចប់ {{ currentLesson.title }}</p>
+              <div class="w-full max-w-md py-6 text-center space-y-3" @click.stop>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">បានបញ្ចប់ {{ currentLesson.title }}</p>
                 <button 
                   v-if="selectedLessonIndex < math11Lessons.length - 1"
                   type="button" 
                   @click="nextLesson" 
-                  class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-900/30 cursor-pointer"
+                  class="w-full py-3 px-4 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer"
                 >
                   <span>បន្តទៅមេរៀនបន្ទាប់ ({{ math11Lessons[selectedLessonIndex + 1].title }})</span>
                   <i class="fa-solid fa-arrow-right"></i>
@@ -1245,26 +1223,33 @@
             </div>
           </div>
 
-          <!-- 2. Standard Embeddable PDF/Google Drive viewer -->
-          <iframe 
-            v-else-if="readerIframeUrl"
-            :src="readerIframeUrl" 
-            class="w-full h-full border-0 block" 
-            allow="autoplay; fullscreen"
-            style="-webkit-overflow-scrolling: touch; touch-action: auto;"
-          ></iframe>
+          <!-- 2. Standard Embeddable PDF/Google Drive viewer (Full-bleed, explicit 100% viewport sizing) -->
+          <div 
+            v-else-if="readerIframeUrl" 
+            class="flex-1 w-full h-full relative overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E]"
+            :class="showControls ? 'pt-[calc(60px+env(safe-area-inset-top))]' : 'pt-[env(safe-area-inset-top)]'"
+            style="width: 100%; height: 100%;"
+          >
+            <iframe 
+              :src="readerIframeUrl" 
+              class="w-full h-full flex-1 block border-0 bg-[#F5F5F7] dark:bg-[#1C1C1E]" 
+              allow="autoplay; fullscreen"
+              style="width: 100vw; height: 100%; max-width: 100%; border: none; display: block; -webkit-overflow-scrolling: touch; touch-action: auto;"
+            ></iframe>
+          </div>
 
           <!-- 3. External webpage / non-embeddable URL fallback -->
           <div 
             v-else-if="currentPdfUrl"
-            class="w-full h-full flex flex-col items-center justify-center gap-6 p-8 text-center"
+            class="w-full h-full flex flex-col items-center justify-center gap-6 p-8 text-center bg-[#F5F5F7] dark:bg-[#1C1C1E]"
+            @click.stop
           >
-            <div class="w-20 h-20 bg-indigo-900/60 rounded-3xl flex items-center justify-center shadow-lg">
-              <i class="fa-solid fa-book-open text-4xl text-indigo-300"></i>
+            <div class="w-20 h-20 bg-white dark:bg-zinc-800 rounded-3xl flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10">
+              <i class="fa-solid fa-book-open text-3xl text-zinc-700 dark:text-zinc-200"></i>
             </div>
             <div class="space-y-2">
-              <h3 class="text-white font-bold text-lg">{{ currentPdfTitle }}</h3>
-              <p class="text-slate-400 text-sm max-w-xs">
+              <h3 class="text-zinc-900 dark:text-white font-bold text-lg font-khmer">{{ currentPdfTitle }}</h3>
+              <p class="text-zinc-500 dark:text-zinc-400 text-sm max-w-xs font-khmer">
                 សៀវភៅនេះមានលក្ខណៈ Interactive Viewer។<br>ត្រូវបើកក្នុង Browser Tab ថ្មី ដើម្បីអាន។
               </p>
             </div>
@@ -1272,38 +1257,65 @@
               :href="currentPdfUrl" 
               target="_blank" 
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2.5 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white rounded-2xl font-bold text-sm transition shadow-lg shadow-indigo-900/40 cursor-pointer"
+              class="inline-flex items-center gap-2.5 px-6 py-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-full font-semibold text-sm transition shadow-sm active:scale-95 cursor-pointer"
             >
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
               បើកអានក្នុង Browser ថ្មី
             </a>
-            <p class="text-slate-600 text-xs break-all max-w-sm">{{ currentPdfUrl }}</p>
           </div>
         </div>
 
-        <!-- Mobile Bottom Action Bar (Fixed footer for phone users) -->
-        <div class="sm:hidden px-3 py-2 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0 border-t border-slate-800" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
-          <a 
-            v-if="currentBook?.allow_download !== false && currentPdfDownloadUrl"
-            :href="currentPdfDownloadUrl" 
-            target="_blank" 
-            download
-            class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer"
+        <!-- Subtle Toggle Controls Button (Always reachable even over iframe) -->
+        <button
+          type="button"
+          @click.stop="showControls = !showControls"
+          class="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30 w-9 h-9 rounded-full backdrop-blur-xl bg-zinc-900/65 text-white/90 hover:bg-zinc-900/85 active:scale-95 transition shadow-lg flex items-center justify-center cursor-pointer"
+          :title="showControls ? 'លាក់របារឧបករណ៍' : 'បង្ហាញរបារឧបករណ៍'"
+        >
+          <i :class="showControls ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs'"></i>
+        </button>
+
+        <!-- Minimal Floating Bottom Pill (Only for non-Google-Drive readers where page count is known) -->
+        <Transition name="apple-controls">
+          <div 
+            v-if="isSeavphevBook || currentBook?.total_pages"
+            v-show="showControls"
+            @click.stop
+            class="fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30 backdrop-blur-xl bg-zinc-900/75 text-white rounded-full px-4 py-1.5 shadow-lg flex items-center gap-3 text-xs font-medium whitespace-nowrap"
           >
-            <i class="fa-solid fa-floppy-disk"></i>
-            <span>Save in Phone</span>
-          </a>
-          <a 
-            :href="currentPdfViewUrl" 
-            target="_blank" 
-            class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition shadow-sm active:scale-95 cursor-pointer"
-          >
-            <i class="fa-solid fa-mobile-screen"></i>
-            <span>អានពេញអេក្រង់ &rarr;</span>
-          </a>
+            <button 
+              type="button" 
+              @click="isSeavphevBook ? prevLesson() : (currentPageInput = Math.max(1, currentPageInput - 1))"
+              :disabled="isSeavphevBook ? selectedLessonIndex === 0 : currentPageInput <= 1"
+              class="w-6 h-6 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
+              title="មុន"
+            >
+              <i class="fa-solid fa-chevron-left text-[10px]"></i>
+            </button>
+
+            <span class="tabular-nums tracking-tight font-khmer">
+              <template v-if="isSeavphevBook && currentLesson">
+                មេរៀន {{ selectedLessonIndex + 1 }} / {{ math11Lessons.length }}
+              </template>
+              <template v-else>
+                Page {{ currentPageInput }} / {{ currentBook?.total_pages || '—' }}
+              </template>
+            </span>
+
+            <button 
+              type="button" 
+              @click="isSeavphevBook ? nextLesson() : (currentPageInput = currentPageInput + 1)"
+              :disabled="isSeavphevBook ? selectedLessonIndex >= math11Lessons.length - 1 : false"
+              class="w-6 h-6 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
+              title="បន្ទាប់"
+            >
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+        </Transition>
         </div>
-      </div>
-    </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -1494,6 +1506,7 @@ const showManageSubjectsModal = ref(false);
 const showBorrowModal = ref(false);
 const showEditBorrowModal = ref(false);
 const showPdfReaderModal = ref(false);
+const showControls = ref(true);
 const currentBook = ref(null);
 const currentPdfUrl = ref('');
 const currentPdfTitle = ref('');
@@ -2039,9 +2052,15 @@ const isDirectPdf = (url) => {
 };
 
 const readerIframeUrl = computed(() => {
-  if (!currentPdfUrl.value) return '';
+  if (!currentPdfUrl.value || !showPdfReaderModal.value) return '';
   const url = currentPdfUrl.value;
   if (url.includes('drive.google.com')) {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const fileIdMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]{20,})/i) || url.match(/id=([a-zA-Z0-9_-]{20,})/i);
+    if (isMobile && fileIdMatch) {
+      const directDownload = `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
+      return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(directDownload)}`;
+    }
     if (url.includes('/view')) return url.replace('/view', '/preview');
     if (url.includes('/edit')) return url.replace(/\/edit.*$/, '/preview');
     if (!url.includes('/preview')) return `${url.replace(/\/+$/, '')}/preview`;
@@ -2274,6 +2293,7 @@ const openPdfReader = async (book) => {
   currentPdfTitle.value = book.title;
   currentPageInput.value = getLastPage(book.id) || 1;
   pageSavedMessage.value = '';
+  showControls.value = true;
   showPdfReaderModal.value = true;
 
   recordRecentlyViewed(book.id);
@@ -2535,3 +2555,26 @@ const handleReturn = async (borrow) => {
   }
 };
 </script>
+
+<style scoped>
+.apple-sheet-enter-active,
+.apple-sheet-leave-active {
+  transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.apple-sheet-enter-from,
+.apple-sheet-leave-to {
+  opacity: 0;
+  transform: scale(0.97) translateY(12px);
+}
+
+.apple-controls-enter-active,
+.apple-controls-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.apple-controls-enter-from,
+.apple-controls-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+</style>

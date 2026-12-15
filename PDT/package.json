@@ -24,6 +24,7 @@
         "@vitejs/plugin-vue": "^6.0.10",
         "lucide-vue-next": "^1.0.0",
         "moment": "^2.31.0",
+        "pdfjs-dist": "^4.10.38",
         "pinia": "^4.1.0",
         "qrcode": "^1.5.4",
         "tesseract.js": "^7.0.0",

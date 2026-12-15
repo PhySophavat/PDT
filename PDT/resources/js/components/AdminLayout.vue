@@ -240,7 +240,7 @@
       <!-- 2. MAIN CONTENT AREA -->
       <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.08] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none">
+        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.12] bg-white/80 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->
@@ -683,7 +683,7 @@
 <!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
     <nav 
       v-show="!sidebarOpen"
-      class="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[#1C1C1E]/90 backdrop-blur-xl border-t border-slate-200/70 dark:border-white/[0.08] px-2 py-1.5 z-40 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.04)]"
+      class="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] border-t border-slate-200/70 dark:border-white/[0.12] px-2 py-1.5 z-40 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.04)]"
       style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
       aria-label="Mobile Bottom Navigation"
     >
@@ -694,15 +694,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/dashboard') 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/dashboard')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="isActive('/dashboard') ? '-translate-y-0.5 scale-110' : ''"
@@ -722,15 +717,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           (isActive('/attendance') || isActive('/teacher-attendance')) 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/attendance') || isActive('/teacher-attendance')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="(isActive('/attendance') || isActive('/teacher-attendance')) ? '-translate-y-0.5 scale-110' : ''"
@@ -751,15 +741,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/timetables') 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/timetables')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="isActive('/timetables') ? '-translate-y-0.5 scale-110' : ''"
@@ -779,15 +764,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/students') 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/students')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="isActive('/students') ? '-translate-y-0.5 scale-110' : ''"
@@ -808,15 +788,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/library') 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/library')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="isActive('/library') ? '-translate-y-0.5 scale-110' : ''"
@@ -836,15 +811,10 @@
         :class="[
           'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
           isActive('/teachers') 
-            ? 'bg-[#0071E3]/10 text-[#0071E3] dark:text-[#0071E3] font-bold' 
+            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
             : 'text-slate-500 dark:text-slate-400'
         ]"
       >
-        <span 
-          v-if="isActive('/teachers')"
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[#0071E3] shadow-[0_0_8px_rgba(0,113,227,0.8)] animate-in fade-in zoom-in duration-200"
-        ></span>
-
         <svg 
           class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
           :class="isActive('/teachers') ? '-translate-y-0.5 scale-110' : ''"

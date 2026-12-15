@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 font-khmer pb-24 md:pb-8">
+  <div class="space-y-6 font-khmer pb-24 md:pb-8 leading-relaxed">
     <!-- Header with Extra Action Slot for Leave Request Link -->
     <PageHeader 
       :title="t('attendance.title')" 
@@ -13,7 +13,7 @@
           v-if="isStudent"
           @click="openStudentLeaveForm" 
           type="button"
-          class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold rounded-xl sm:rounded-full shadow-md shadow-blue-600/20 transition-all hover:shadow-lg hover:shadow-blue-600/30 active:scale-95 cursor-pointer shrink-0"
+          class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2.5 bg-blue-600 dark:bg-[#0A84FF] hover:bg-blue-700 dark:hover:bg-[#0077ED] text-white text-xs font-semibold rounded-xl sm:rounded-full transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -36,7 +36,7 @@
     </PageHeader>
 
     <!-- 2. Segmented Tabs: Balanced 2-column Grid on Mobile/Desktop for Students (50% / 50%) -->
-    <div v-if="isStudent" class="grid grid-cols-2 w-full p-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200/70 dark:border-slate-700 shadow-xs">
+    <div v-if="isStudent" class="grid grid-cols-2 w-full p-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200/70 dark:border-white/[0.09] shadow-xs">
       <button
         v-for="tab in availableTabs"
         :key="tab.id"
@@ -74,45 +74,45 @@
     <!-- 1. Compact 4-Column Summary Strip (Save Screen Space) -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
       <!-- 1. វត្តមានសរុប -->
-      <div class="bg-white dark:bg-slate-800/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-emerald-200/90 dark:border-slate-700 bg-gradient-to-br from-emerald-50/60 to-white dark:from-slate-800/80 dark:to-slate-800/80 shadow-2xs flex items-center justify-between">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-2.5 sm:p-3.5 border border-emerald-200/90 dark:border-white/[0.09] bg-gradient-to-br from-emerald-50/60 to-white dark:from-[#1C1C1E] dark:to-[#1C1C1E] shadow-2xs flex items-center justify-between">
         <div class="min-w-0 pr-1">
-          <p class="text-[10px] sm:text-xs font-bold text-emerald-800 dark:text-emerald-400 truncate">វត្តមានសរុប</p>
-          <h3 class="text-base sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 tracking-tight">{{ dynamicStats.present }} ថ្ងៃ</h3>
+          <p class="text-[10px] sm:text-xs font-bold text-emerald-800 dark:text-[#8E8E93] truncate">វត្តមានសរុប</p>
+          <h3 class="text-base sm:text-xl font-extrabold text-emerald-700 dark:text-[#F5F5F7] mt-0.5 tracking-tight">{{ dynamicStats.present }} ថ្ងៃ</h3>
         </div>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 dark:bg-[rgba(48,209,88,0.15)] text-emerald-700 dark:text-[#30D158] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
           ✓
         </div>
       </div>
 
       <!-- 2. យឺតសរុប -->
-      <div class="bg-white dark:bg-slate-800/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-amber-200/90 dark:border-slate-700 bg-gradient-to-br from-amber-50/60 to-white dark:from-slate-800/80 dark:to-slate-800/80 shadow-2xs flex items-center justify-between">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-2.5 sm:p-3.5 border border-amber-200/90 dark:border-white/[0.09] bg-gradient-to-br from-amber-50/60 to-white dark:from-[#1C1C1E] dark:to-[#1C1C1E] shadow-2xs flex items-center justify-between">
         <div class="min-w-0 pr-1">
-          <p class="text-[10px] sm:text-xs font-bold text-amber-900 dark:text-amber-400 truncate">យឺតសរុប</p>
-          <h3 class="text-base sm:text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5 tracking-tight">{{ dynamicStats.late }} ថ្ងៃ</h3>
+          <p class="text-[10px] sm:text-xs font-bold text-amber-900 dark:text-[#8E8E93] truncate">យឺតសរុប</p>
+          <h3 class="text-base sm:text-xl font-extrabold text-amber-700 dark:text-[#F5F5F7] mt-0.5 tracking-tight">{{ dynamicStats.late }} ថ្ងៃ</h3>
         </div>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-100 dark:bg-[rgba(255,159,10,0.15)] text-amber-800 dark:text-[#FF9F0A] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
           L
         </div>
       </div>
 
       <!-- 3. អវត្តមានសរុប -->
-      <div class="bg-white dark:bg-slate-800/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-rose-200/90 dark:border-slate-700 bg-gradient-to-br from-rose-50/60 to-white dark:from-slate-800/80 dark:to-slate-800/80 shadow-2xs flex items-center justify-between">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-2.5 sm:p-3.5 border border-rose-200/90 dark:border-white/[0.09] bg-gradient-to-br from-rose-50/60 to-white dark:from-[#1C1C1E] dark:to-[#1C1C1E] shadow-2xs flex items-center justify-between">
         <div class="min-w-0 pr-1">
-          <p class="text-[10px] sm:text-xs font-bold text-rose-900 dark:text-rose-400 truncate">អវត្តមានសរុប</p>
-          <h3 class="text-base sm:text-xl font-extrabold text-rose-700 dark:text-rose-300 mt-0.5 tracking-tight">{{ dynamicStats.absent }} ថ្ងៃ</h3>
+          <p class="text-[10px] sm:text-xs font-bold text-rose-900 dark:text-[#8E8E93] truncate">អវត្តមានសរុប</p>
+          <h3 class="text-base sm:text-xl font-extrabold text-rose-700 dark:text-[#F5F5F7] mt-0.5 tracking-tight">{{ dynamicStats.absent }} ថ្ងៃ</h3>
         </div>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-100 dark:bg-[rgba(255,69,58,0.15)] text-rose-700 dark:text-[#FF453A] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
           A
         </div>
       </div>
 
       <!-- 4. ច្បាប់/សម្រាកសរុប -->
-      <div class="bg-white dark:bg-slate-800/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-blue-200/90 dark:border-slate-700 bg-gradient-to-br from-blue-50/60 to-white dark:from-slate-800/80 dark:to-slate-800/80 shadow-2xs flex items-center justify-between">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-2.5 sm:p-3.5 border border-blue-200/90 dark:border-white/[0.09] bg-gradient-to-br from-blue-50/60 to-white dark:from-[#1C1C1E] dark:to-[#1C1C1E] shadow-2xs flex items-center justify-between">
         <div class="min-w-0 pr-1">
-          <p class="text-[10px] sm:text-xs font-bold text-blue-900 dark:text-blue-400 truncate">ច្បាប់/សម្រាក</p>
-          <h3 class="text-base sm:text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5 tracking-tight">{{ dynamicStats.holiday }} ថ្ងៃ</h3>
+          <p class="text-[10px] sm:text-xs font-bold text-blue-900 dark:text-[#8E8E93] truncate">ច្បាប់/សម្រាក</p>
+          <h3 class="text-base sm:text-xl font-extrabold text-blue-600 dark:text-[#F5F5F7] mt-0.5 tracking-tight">{{ dynamicStats.holiday }} ថ្ងៃ</h3>
         </div>
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-100 dark:bg-[rgba(10,132,255,0.15)] text-blue-700 dark:text-[#0A84FF] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
           H
         </div>
       </div>
@@ -121,7 +121,7 @@
     <!-- TAB 1: Monthly Student Attendance Sheet (All students by days 1 to 28/29/30/31) -->
     <div v-if="activeTab === 'matrix'" class="space-y-4">
       <!-- 3. Compact Filter Bar (Side-by-side Academic Year & Month on Mobile for Students) -->
-      <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 shadow-xs">
+      <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/[0.09] rounded-2xl p-4 shadow-xs">
         <!-- For Students: 2-column Grid (Side-by-Side to save vertical space) -->
         <div v-if="isStudent" class="grid grid-cols-2 gap-3 text-xs">
           <!-- 1. Academic Year Dropdown -->
@@ -130,7 +130,7 @@
             <div class="relative">
               <select 
                 v-model="selectedAcademicYear" 
-                class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer"
+                class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 font-semibold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer"
               >
                 <option v-for="y in academicYearsList" :key="y" :value="y">{{ y }}</option>
               </select>
@@ -150,7 +150,7 @@
             <div class="relative">
               <select 
                 v-model="selectedMonth" 
-                class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer"
+                class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer"
               >
                 <option v-for="m in monthOptions" :key="m.key" :value="m.key">{{ m.label }}</option>
               </select>
@@ -172,7 +172,7 @@
               <select 
                 v-model="selectedClass" 
                 @change="fetchAttendanceData" 
-                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-400 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
+                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09] text-indigo-700 dark:text-indigo-400 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
               >
                 <option v-for="c in classesList" :key="c" :value="c">ថ្នាក់ {{ c }}</option>
               </select>
@@ -190,7 +190,7 @@
             <div class="relative">
               <select 
                 v-model="selectedAcademicYear" 
-                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
+                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 font-semibold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
               >
                 <option v-for="y in academicYearsList" :key="y" :value="y">{{ y }}</option>
               </select>
@@ -210,7 +210,7 @@
             <div class="relative">
               <select 
                 v-model="selectedMonth" 
-                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
+                class="w-full pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 font-bold rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer text-xs"
               >
                 <option v-for="m in monthOptions" :key="m.key" :value="m.key">{{ m.label }}</option>
               </select>
@@ -225,9 +225,9 @@
       </div>
 
       <!-- Master Monthly Student Attendance View (Integrated Legend, Mobile 7-Col Calendar Grid & Desktop Table) -->
-      <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-xs overflow-hidden">
+      <div class="bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-white/[0.09] rounded-2xl shadow-xs overflow-hidden">
         <!-- Attendance Card Header with Integrated Compact Legend -->
-        <div class="px-4 py-3 bg-slate-50/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div class="px-4 py-3 bg-slate-50/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-white/[0.09] flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm flex items-center gap-2">
@@ -260,7 +260,7 @@
             </label>
 
             <!-- Absent toggle for teachers -->
-            <label v-else class="inline-flex items-center gap-1.5 ml-1 text-[11px] font-bold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer">
+            <label v-else class="inline-flex items-center gap-1.5 ml-1 text-[11px] font-bold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-white/[0.09] cursor-pointer">
               <input type="checkbox" v-model="onlyShowAbsentStudents" class="rounded text-indigo-600 focus:ring-0 w-3 h-3">
               <span>តែអ្នកមានឈប់</span>
             </label>
@@ -325,7 +325,7 @@
                   v-else 
                   class="min-h-[58px] p-1 rounded-xl border flex flex-col items-center justify-between transition-all"
                   :class="[
-                    cell.isSunday ? 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-100 dark:border-slate-800 text-slate-400 dark:text-slate-500' : 'bg-white dark:bg-slate-800/80 border-slate-100 dark:border-slate-700/60 shadow-2xs',
+                    cell.isSunday ? 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-100 dark:border-slate-800 text-slate-400 dark:text-slate-500' : 'bg-white dark:bg-slate-800/80 border-slate-100 dark:border-white/[0.09]/60 shadow-2xs',
                     cell.dateStr === todayDateStr ? 'ring-2 ring-blue-500/40 border-blue-300 dark:border-blue-500 bg-blue-50/20 dark:bg-blue-950/30' : ''
                   ]"
                 >
@@ -382,15 +382,15 @@
             </div>
 
           <table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold sticky top-0 z-20 border-b border-slate-200 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold sticky top-0 z-20 border-b border-slate-200 dark:border-white/[0.09]">
               <tr>
-                <th class="py-2.5 px-3 min-w-[130px] sm:min-w-[160px] sticky left-0 bg-slate-100 dark:bg-slate-800 z-30 shadow-md border-r-2 border-slate-300 dark:border-slate-700">
+                <th class="py-2.5 px-3 min-w-[130px] sm:min-w-[160px] sticky left-0 bg-slate-100 dark:bg-slate-800 z-30 shadow-md border-r-2 border-slate-300 dark:border-white/[0.09]">
                   <div class="flex items-center justify-between">
                     <span>ឈ្មោះសិស្ស</span>
                     <i class="fa-solid fa-arrows-left-right text-[8px] text-slate-400 sm:hidden" title="អូសឆ្វេងស្តាំ"></i>
                   </div>
                 </th>
-                <th class="py-2.5 px-2 text-center w-11 sm:w-12 border-r border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                <th class="py-2.5 px-2 text-center w-11 sm:w-12 border-r border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300">
                   ភេទ
                 </th>
 
@@ -398,7 +398,7 @@
                 <th 
                   v-for="d in monthDaysList" 
                   :key="d.day" 
-                  class="py-2 px-1 min-w-[30px] sm:min-w-[32px] text-center border-r border-slate-200/80 dark:border-slate-700/80 font-mono text-[11px]"
+                  class="py-2 px-1 min-w-[30px] sm:min-w-[32px] text-center border-r border-slate-200/80 dark:border-white/[0.09]/80 font-mono text-[11px]"
                   :class="[
                     d.isSunday ? 'bg-slate-200/80 dark:bg-slate-700 text-rose-600 dark:text-rose-400 font-bold' : '',
                     d.dateStr === selectedDate ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold' : ''
@@ -409,9 +409,9 @@
                 </th>
 
                 <!-- Summary Columns -->
-                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-r border-slate-200 dark:border-slate-700" title="វត្តមានសរុប">✓</th>
-                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border-r border-slate-200 dark:border-slate-700" title="ច្បាប់សរុប">H</th>
-                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-r border-slate-200 dark:border-slate-700" title="អវត្តមានសរុប">A</th>
+                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-r border-slate-200 dark:border-white/[0.09]" title="វត្តមានសរុប">✓</th>
+                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border-r border-slate-200 dark:border-white/[0.09]" title="ច្បាប់សរុប">H</th>
+                <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-r border-slate-200 dark:border-white/[0.09]" title="អវត្តមានសរុប">A</th>
                 <th class="py-2.5 px-1.5 sm:px-2 min-w-[32px] sm:min-w-[36px] text-center bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300" title="យឺតសរុប">L</th>
               </tr>
             </thead>
@@ -425,7 +425,7 @@
               >
                 <!-- 4. Sticky Student Name Column on Horizontal Scroll -->
                 <td 
-                  class="py-2 px-3 font-bold text-slate-800 dark:text-slate-100 sticky left-0 z-10 shadow-md border-r-2 border-slate-300 dark:border-slate-700 whitespace-nowrap bg-white dark:bg-slate-900"
+                  class="py-2 px-3 font-bold text-slate-800 dark:text-slate-100 sticky left-0 z-10 shadow-md border-r-2 border-slate-300 dark:border-white/[0.09] whitespace-nowrap bg-white dark:bg-slate-900"
                   :class="{ '!bg-indigo-50 dark:!bg-indigo-950': isStudent && st.student_id === currentUser.student_id }"
                 >
                   <div class="flex items-center gap-1.5">
@@ -625,20 +625,20 @@
     </div>
 
     <!-- TAB 3: Student Leave Requests (Pending Leaves Approval System) -->
-    <div v-else-if="activeTab === 'leaves'" class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+    <div v-else-if="activeTab === 'leaves'" class="bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-white/[0.09] rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
       <!-- Leave Requests Header & Filter Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/[0.08]">
         <div>
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <h3 class="font-bold text-slate-800 dark:text-[#F5F5F7] text-base flex items-center gap-2 leading-relaxed">
             <span>{{ isStudent ? 'ប្រវត្តិនៃការស្នើសុំច្បាប់របស់ខ្ញុំ' : 'សំណើសុំច្បាប់ឈប់សម្រាក' }}</span>
-            <span v-if="!isStudent" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+            <span v-if="!isStudent" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 dark:bg-[rgba(255,69,58,0.15)] text-rose-800 dark:text-[#FF453A]">
               រង់ចាំអនុម័ត: {{ pendingLeavesCount }}
             </span>
-            <span v-else-if="pendingLeavesCount > 0" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+            <span v-else-if="pendingLeavesCount > 0" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-[rgba(255,159,10,0.15)] text-amber-800 dark:text-[#FF9F0A]">
               កំពុងរង់ចាំពិនិត្យ: {{ pendingLeavesCount }}
             </span>
           </h3>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-500 dark:text-[#8E8E93] leading-relaxed">
             {{ isStudent ? 'តាមដានស្ថានភាពពាក្យសុំច្បាប់ និងស្នើសុំច្បាប់ឈប់សម្រាកថ្មី' : 'ពិនិត្យ ឯកភាព ឬបដិសេធពាក្យសុំច្បាប់របស់សិស្សតាមអនឡាញ' }}
           </p>
         </div>
@@ -648,7 +648,7 @@
             v-if="isStudent"
             @click="openStudentLeaveRequestModal" 
             type="button" 
-            class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-600/20 transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+            class="px-4 py-2 bg-blue-600 dark:bg-[#0A84FF] hover:bg-blue-700 dark:hover:bg-[#0077ED] text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <i class="fa-solid fa-plus text-xs"></i>
             <span>ស្នើសុំច្បាប់ថ្មី</span>
@@ -657,14 +657,14 @@
             v-else
             @click="openLeaveLinkModal" 
             type="button" 
-            class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2 bg-indigo-50 dark:bg-white/[0.06] hover:bg-indigo-100 dark:hover:bg-white/[0.1] text-indigo-700 dark:text-[#0A84FF] text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <span>🔗 ចែករំលែក Link សុំច្បាប់</span>
           </button>
           <button 
             @click="fetchLeaveRequests" 
             type="button" 
-            class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer"
+            class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-700 dark:text-[#F5F5F7] text-xs font-semibold transition cursor-pointer"
             title="Reload"
           >
             <i class="fa-solid fa-rotate-right"></i>
@@ -673,9 +673,9 @@
       </div>
 
       <!-- Filters Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold text-slate-700">ស្ថានភាព:</span>
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-[#2C2C2E] p-2.5 rounded-xl border border-slate-200/80 dark:border-transparent text-xs overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div class="flex flex-nowrap items-center gap-1.5">
+          <span class="font-bold text-slate-700 dark:text-[#8E8E93] whitespace-nowrap">ស្ថានភាព:</span>
           <button 
             v-for="st in [
               { id: 'all', label: 'ទាំងអស់' },
@@ -687,10 +687,10 @@
             type="button"
             @click="leaveFilterStatus = st.id; fetchLeaveRequests()"
             :class="[
-              'px-3 py-1.5 rounded-lg font-bold transition cursor-pointer',
+              'px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-all duration-200 [transition-timing-function:cubic-bezier(0.25,0.1,0.25,1)] cursor-pointer',
               leaveFilterStatus === st.id 
-                ? 'bg-indigo-600 text-white shadow-xs' 
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-blue-600 dark:bg-[#0A84FF] text-white' 
+                : 'bg-white dark:bg-transparent text-slate-600 dark:text-[#8E8E93] hover:bg-slate-100 dark:hover:bg-white/[0.06] dark:hover:text-[#F5F5F7] border border-slate-200 dark:border-transparent'
             ]"
           >
             {{ st.label }}
@@ -698,11 +698,11 @@
         </div>
 
         <div v-if="!isStudent" class="flex items-center gap-2">
-          <span class="font-bold text-slate-700">ថ្នាក់:</span>
+          <span class="font-bold text-slate-700 dark:text-[#8E8E93]">ថ្នាក់:</span>
           <select 
             v-model="leaveFilterClass" 
             @change="fetchLeaveRequests" 
-            class="px-3 py-1.5 bg-white border border-slate-200 text-indigo-700 font-bold rounded-xl focus:outline-none"
+            class="px-3 py-1.5 bg-white dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.09] text-indigo-700 dark:text-[#0A84FF] font-bold rounded-xl focus:outline-none"
           >
             <option value="all">-- គ្រប់ថ្នាក់ --</option>
             <option v-for="c in classesList" :key="c" :value="c">ថ្នាក់ {{ c }}</option>
@@ -711,30 +711,32 @@
       </div>
 
       <!-- Leave Requests Table -->
-      <div v-if="isLoadingLeaves" class="py-12 text-center text-slate-500 text-xs">
+      <div v-if="isLoadingLeaves" class="py-12 text-center text-slate-500 dark:text-[#8E8E93] text-xs">
         <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
         <span>កំពុងទាញយកទិន្នន័យសំណើសុំច្បាប់...</span>
       </div>
 
-      <div v-else-if="leaveRequestsList.length === 0" class="py-12 text-center text-slate-400 text-xs">
-        <div class="flex flex-col items-center justify-center gap-2">
-          <span class="text-3xl">📭</span>
-          <span>{{ isStudent ? 'លោកអ្នកមិនទាន់មានសំណើសុំច្បាប់ណាមួយឡើយ។' : 'ពុំមានសំណើសុំច្បាប់ក្នុងលក្ខខណ្ឌនេះឡើយ។' }}</span>
+      <div v-else-if="leaveRequestsList.length === 0" class="py-10 text-center text-slate-400 dark:text-[#8E8E93] text-xs">
+        <div class="flex flex-col items-center justify-center gap-2.5">
+          <svg class="w-11 h-11" style="color: #636366;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <span class="text-sm leading-relaxed">{{ isStudent ? 'លោកអ្នកមិនទាន់មានសំណើសុំច្បាប់ណាមួយឡើយ។' : 'ពុំមានសំណើសុំច្បាប់ក្នុងលក្ខខណ្ឌនេះឡើយ។' }}</span>
           <button 
             v-if="isStudent"
             @click="openStudentLeaveRequestModal"
             type="button"
-            class="mt-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/20 transition cursor-pointer"
+            class="mt-2 px-4 py-2 bg-blue-600 dark:bg-[#0A84FF] hover:bg-blue-700 dark:hover:bg-[#0077ED] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
           >
             + ស្នើសុំច្បាប់ឥឡូវនេះ
           </button>
         </div>
       </div>
 
-      <div v-else class="overflow-x-auto border border-slate-200/80 rounded-2xl">
+      <div v-else class="overflow-x-auto border border-slate-200/80 dark:border-white/[0.09] rounded-2xl">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-slate-100/90 text-slate-700 uppercase font-bold border-b border-slate-200">
+            <tr class="bg-slate-100/90 dark:bg-white/[0.04] text-slate-700 dark:text-[#8E8E93] uppercase font-bold border-b border-slate-200 dark:border-white/[0.09]">
               <th class="py-3 px-3 w-10 text-center">#</th>
               <th class="py-3 px-4 min-w-[140px]">ឈ្មោះសិស្ស</th>
               <th class="py-3 px-3 w-20 text-center">ថ្នាក់</th>
@@ -746,36 +748,36 @@
               <th v-if="!isStudent" class="py-3 px-4 w-36 text-center">សកម្មភាព</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="(req, idx) in leaveRequestsList" :key="req.id" class="hover:bg-slate-50 transition-colors">
-              <td class="py-3 px-3 text-center font-mono font-bold text-slate-400">{{ idx + 1 }}</td>
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <tr v-for="(req, idx) in leaveRequestsList" :key="req.id" class="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
+              <td class="py-3 px-3 text-center font-mono font-bold text-slate-400 dark:text-[#8E8E93]">{{ idx + 1 }}</td>
               <td class="py-3 px-4">
-                <div class="font-bold text-slate-800">{{ req.student_name }}</div>
-                <div class="text-[11px] font-mono text-slate-400">{{ req.student_code || 'N/A' }}</div>
+                <div class="font-bold text-slate-800 dark:text-[#F5F5F7]">{{ req.student_name }}</div>
+                <div class="text-[11px] font-mono text-slate-400 dark:text-[#8E8E93]">{{ req.student_code || 'N/A' }}</div>
               </td>
               <td class="py-3 px-3 text-center">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/[0.15] text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-transparent">
                   {{ req.class_name }}
                 </span>
               </td>
               <td class="py-3 px-4">
-                <div class="font-semibold text-slate-800">
+                <div class="font-semibold text-slate-800 dark:text-[#F5F5F7]">
                   {{ formatDateKm(req.start_date) }} - {{ formatDateKm(req.end_date) }}
                 </div>
-                <div class="text-[11px] text-indigo-600 font-bold">
+                <div class="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold">
                   {{ req.days_count }} ថ្ងៃ
                 </div>
               </td>
               <td class="py-3 px-4">
-                <div class="font-bold text-slate-700">{{ req.leave_type }}</div>
-                <div class="text-[11px] text-slate-500 truncate max-w-xs" :title="req.reason">{{ req.reason }}</div>
+                <div class="font-bold text-slate-700 dark:text-[#F5F5F7]">{{ req.leave_type }}</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#8E8E93] truncate max-w-xs" :title="req.reason">{{ req.reason }}</div>
               </td>
               <td class="py-3 px-3">
-                <div class="font-mono text-slate-700 font-semibold">{{ req.phone || '-' }}</div>
+                <div class="font-mono text-slate-700 dark:text-[#F5F5F7] font-semibold">{{ req.phone || '-' }}</div>
                 <div class="mt-0.5">
                   <span 
                     v-if="req.has_telegram" 
-                    class="inline-flex items-center gap-1 text-[10px] text-sky-600 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100"
+                    class="inline-flex items-center gap-1 text-[10px] text-sky-600 dark:text-sky-400 font-bold bg-sky-50 dark:bg-sky-500/[0.15] px-1.5 py-0.5 rounded border border-sky-100 dark:border-transparent"
                     title="អាណាព្យាបាលបានភ្ជាប់ Telegram រួចរាល់ នឹងទទួលដំណឹងស្វ័យប្រវត្តិ"
                   >
                     <i class="fa-brands fa-telegram text-sky-500"></i>
@@ -783,7 +785,7 @@
                   </span>
                   <span 
                     v-else 
-                    class="inline-flex items-center gap-1 text-[10px] text-slate-400"
+                    class="inline-flex items-center gap-1 text-[10px] text-slate-400 dark:text-[#8E8E93]"
                     title="អាណាព្យាបាលមិនទាន់ភ្ជាប់ Telegram"
                   >
                     <i class="fa-brands fa-telegram"></i>
@@ -796,31 +798,31 @@
                   v-if="req.attachment_url" 
                   :href="req.attachment_url" 
                   target="_blank" 
-                  class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-[11px] font-bold transition"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] text-blue-700 dark:text-[#0A84FF] hover:bg-blue-100 dark:hover:bg-[rgba(10,132,255,0.25)] rounded-lg text-[11px] font-bold transition"
                 >
                   <i class="fa-solid fa-paperclip"></i>
                   <span>មើល</span>
                 </a>
-                <span v-else class="text-slate-300">-</span>
+                <span v-else class="text-slate-300 dark:text-white/25">-</span>
               </td>
               <td class="py-3 px-3 text-center">
                 <span 
                   v-if="req.status === 'pending'" 
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 inline-flex items-center gap-1"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-[rgba(255,159,10,0.15)] text-amber-800 dark:text-[#FF9F0A] inline-flex items-center gap-1"
                 >
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                   រង់ចាំអនុម័ត
                 </span>
                 <span 
                   v-else-if="req.status === 'approved'" 
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-[rgba(48,209,88,0.15)] text-emerald-800 dark:text-[#30D158] inline-flex items-center gap-1"
                 >
                   <i class="fa-solid fa-check text-[10px]"></i>
                   បានអនុម័ត
                 </span>
                 <span 
                   v-else-if="req.status === 'rejected'" 
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 inline-flex items-center gap-1"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-[rgba(255,69,58,0.15)] text-rose-800 dark:text-[#FF453A] inline-flex items-center gap-1"
                 >
                   <i class="fa-solid fa-xmark text-[10px]"></i>
                   បានបដិសេធ
@@ -839,14 +841,14 @@
                   <button 
                     @click="rejectLeave(req)" 
                     type="button" 
-                    class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                    class="px-2.5 py-1.5 bg-rose-50 dark:bg-[rgba(255,69,58,0.15)] hover:bg-rose-100 dark:hover:bg-[rgba(255,69,58,0.25)] text-rose-600 dark:text-[#FF453A] rounded-lg text-[11px] font-bold transition cursor-pointer"
                     title="បដិសេធ"
                   >
                     ✕ បដិសេធ
                   </button>
                 </div>
                 <div v-else class="flex items-center justify-center gap-2">
-                  <span class="text-[11px] text-slate-400">
+                  <span class="text-[11px] text-slate-400 dark:text-[#8E8E93]">
                     {{ req.status === 'approved' ? '✓ កត់ត្រារួច' : '✕ បដិសេធរួច' }}
                   </span>
                   <button 
@@ -898,7 +900,7 @@
         <div class="p-6 text-center space-y-5">
 
           <!-- Target Class Selector for Link -->
-          <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700 text-xs">
+          <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.09] text-xs">
             <span class="font-bold text-slate-700 dark:text-slate-200">តំណភ្ជាប់សម្រាប់ថ្នាក់:</span>
             <select 
               v-model="modalSelectedClass" 
@@ -911,7 +913,7 @@
           </div>
           
           <!-- QR Code Display Box -->
-          <div class="p-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-2xl inline-block mx-auto shadow-inner text-center">
+          <div class="p-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/[0.09] rounded-2xl inline-block mx-auto shadow-inner text-center">
             <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2 uppercase tracking-wide">
               សាលារៀន ជំនាន់ថ្មី - ស្កេនដើម្បីសុំច្បាប់
             </div>
@@ -932,7 +934,7 @@
                 type="text" 
                 :value="publicLeaveUrl" 
                 readonly 
-                class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-700 dark:text-slate-300 focus:outline-none select-all"
+                class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-white/[0.09] rounded-xl text-xs font-mono text-slate-700 dark:text-slate-300 focus:outline-none select-all"
               />
               <button 
                 @click="copyShareLink" 
@@ -1062,7 +1064,7 @@
             </div>
 
             <!-- Date Selection Box: Clean Dark Surface (Khmer Format DD/MM/YYYY) -->
-            <div class="space-y-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/70 rounded-xl p-4 sm:p-5">
+            <div class="space-y-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-white/[0.09]/70 rounded-xl p-4 sm:p-5">
               <!-- Full Day Date Range (From & To) - Mobile Vertical Stack -->
               <div v-if="studentLeaveForm.session === 'full_day'" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1082,7 +1084,7 @@
                       @click.stop="openDatePicker('start')"
                       class="custom-date-trigger opacity-0 absolute inset-0 w-full h-full cursor-pointer z-20"
                     />
-                    <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2.5 group-hover:border-blue-500 focus-within:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
+                    <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2.5 group-hover:border-blue-500 focus-within:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
                       <div class="flex items-center gap-2 overflow-hidden">
                         <i class="fa-regular fa-calendar-days text-blue-600 dark:text-blue-400 text-sm flex-shrink-0"></i>
                         <span class="tracking-wide text-xs sm:text-sm font-semibold truncate">{{ formatDateKmDisplay(studentLeaveForm.start_date) }}</span>
@@ -1112,7 +1114,7 @@
                       @click.stop="openDatePicker('end')"
                       class="custom-date-trigger opacity-0 absolute inset-0 w-full h-full cursor-pointer z-20"
                     />
-                    <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2.5 group-hover:border-blue-500 focus-within:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
+                    <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2.5 group-hover:border-blue-500 focus-within:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
                       <div class="flex items-center gap-2 overflow-hidden">
                         <i class="fa-regular fa-calendar-days text-blue-600 dark:text-blue-400 text-sm flex-shrink-0"></i>
                         <span class="tracking-wide text-xs sm:text-sm font-semibold truncate">{{ formatDateKmDisplay(studentLeaveForm.end_date) }}</span>
@@ -1144,7 +1146,7 @@
                     @click.stop="openDatePicker('hourly')"
                     class="custom-date-trigger opacity-0 absolute inset-0 w-full h-full cursor-pointer z-20"
                   />
-                  <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3.5 py-2.5 group-hover:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
+                  <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-slate-100 rounded-lg px-3.5 py-2.5 group-hover:border-blue-500 flex items-center justify-between shadow-2xs transition pointer-events-none">
                     <div class="flex items-center gap-2">
                       <i class="fa-regular fa-calendar-days text-blue-600 dark:text-blue-400 text-base"></i>
                       <span class="tracking-wide text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">{{ formatDateKmDisplay(studentLeaveForm.start_date) }}</span>
@@ -1158,7 +1160,7 @@
               </div>
 
               <!-- Hourly Period Selection Buttons (07:00 - 11:00) -->
-              <div v-if="studentLeaveForm.session === 'hourly'" class="p-3.5 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-3">
+              <div v-if="studentLeaveForm.session === 'hourly'" class="p-3.5 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-white/[0.09]/80 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-graduation-cap text-blue-600 dark:text-blue-400"></i>
@@ -1179,7 +1181,7 @@
                       'p-2.5 rounded-lg border text-left transition cursor-pointer flex items-center justify-between active:scale-95',
                       isPeriodSelected(p.id)
                         ? 'bg-blue-50/90 dark:bg-blue-900/40 border-2 border-blue-500 text-blue-700 dark:text-blue-300 shadow-2xs font-semibold'
-                        : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 font-medium'
+                        : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 font-medium'
                     ]"
                   >
                     <div>
@@ -1235,7 +1237,7 @@
                 v-model="studentLeaveForm.phone" 
                 placeholder="ឧទាហរណ៍៖ 088 934 2347" 
                 required
-                class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition text-xs font-medium focus:outline-none"
+                class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09]/80 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition text-xs font-medium focus:outline-none"
               />
               <p class="text-[10px] text-slate-500 dark:text-slate-400">
                 <i class="fa-solid fa-circle-info text-[9px] text-blue-500"></i> លេខទូរស័ព្ទនេះសម្រាប់ទទួលសារដំណឹង Telegram ស្វ័យប្រវត្តិកាលណាគ្រូអនុម័តច្បាប់។
@@ -1252,7 +1254,7 @@
                 rows="3" 
                 required
                 placeholder="សូមបញ្ជាក់មូលហេតុលម្អិត..."
-                class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition resize-none text-xs focus:outline-none leading-relaxed"
+                class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/[0.09]/80 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition resize-none text-xs focus:outline-none leading-relaxed"
               ></textarea>
             </div>
 
@@ -1275,7 +1277,7 @@
               <div 
                 v-if="!studentLeaveFile"
                 @click="triggerFileInput"
-                class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500/60 rounded-xl p-6 transition cursor-pointer flex flex-col items-center justify-center text-center group"
+                class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-white/[0.09] hover:border-blue-500 dark:hover:border-blue-500/60 rounded-xl p-6 transition cursor-pointer flex flex-col items-center justify-center text-center group"
               >
                 <div class="w-11 h-11 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 p-3 rounded-full mb-3 flex items-center justify-center text-lg transition-transform group-hover:scale-110 flex-shrink-0">
                   <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -1291,10 +1293,10 @@
               <!-- File Selected Preview Card with Remove Button -->
               <div 
                 v-else
-                class="border border-slate-200 dark:border-slate-700/80 rounded-xl p-3 bg-white dark:bg-slate-800/60 shadow-2xs flex items-center justify-between gap-3"
+                class="border border-slate-200 dark:border-white/[0.09]/80 rounded-xl p-3 bg-white dark:bg-slate-800/60 shadow-2xs flex items-center justify-between gap-3"
               >
                 <div class="flex items-center gap-3 overflow-hidden">
-                  <div class="w-12 h-12 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  <div class="w-12 h-12 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-white/[0.09] flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
                       v-if="filePreviewUrl" 
                       :src="filePreviewUrl" 
@@ -1772,7 +1774,7 @@ const getCalendarStatusBadge = (st) => {
     return 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold';
   }
   if (st.char === '-') {
-    return 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 font-medium';
+    return 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-white/[0.09] font-medium';
   }
   return 'text-slate-300 dark:text-slate-600';
 };

@@ -1,20 +1,20 @@
 <!-- PWA Install Guide Modal & Floating Trigger -->
 <div id="pwa-install-container" class="hidden">
   <!-- Floating Install Pill for Mobile -->
-  <aside 
-    id="pwa-floating-btn" 
+  <aside
+    id="pwa-floating-btn"
     aria-label="ការដំឡើងកម្មវិធីលើទូរស័ព្ទ"
-    class="fixed bottom-20 md:bottom-5 right-4 z-[9990] flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white pl-3.5 pr-2 py-2 rounded-full shadow-2xl shadow-blue-500/40 border border-white/20 text-xs font-semibold backdrop-blur-md cursor-pointer transition-all hover:scale-105 active:scale-95 animate-bounce"
+    style="background: rgba(44, 44, 46, 0.85); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.12);"
+    class="fixed bottom-20 md:bottom-5 right-4 z-[9990] flex items-center gap-2 text-white pl-3.5 pr-2 py-2 rounded-full shadow-2xl shadow-black/40 text-xs font-semibold cursor-pointer transition-all hover:scale-105 active:scale-95"
   >
     <div class="flex items-center gap-2" onclick="window.pwaOpenModal()">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-      <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+      <i class="fa-solid fa-mobile-screen-button text-sm" style="color: #0A84FF;"></i>
       <span>ដំឡើង App លើទូរស័ព្ទ</span>
     </div>
-    <button 
-      type="button" 
-      onclick="window.pwaDismiss(event)" 
-      class="ml-1 w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white/80 hover:text-white transition-colors"
+    <button
+      type="button"
+      onclick="window.pwaDismiss(event)"
+      class="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white transition-colors"
       title="បិទ"
     >
       <i class="fa-solid fa-xmark text-[10px]"></i>
