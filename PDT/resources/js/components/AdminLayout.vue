@@ -240,7 +240,7 @@
       <!-- 2. MAIN CONTENT AREA -->
       <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.12] bg-white/80 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none">
+        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.12] bg-white/80 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none" style="min-height: calc(4rem + env(safe-area-inset-top)); padding-top: max(0.75rem, env(safe-area-inset-top));">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->

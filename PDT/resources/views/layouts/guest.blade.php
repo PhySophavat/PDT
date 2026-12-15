@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -67,11 +67,12 @@
 
     <!-- Progressive Web App (PWA) Meta & Links -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
     <meta name="application-name" content="សាលារៀន">
     <meta name="apple-mobile-web-app-title" content="សាលារៀន">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
@@ -132,7 +133,7 @@
     <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-indigo-400/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <!-- Header Bar -->
-    <header class="w-full px-6 py-5 flex items-center justify-between max-w-6xl mx-auto z-10">
+    <header class="w-full px-6 py-5 flex items-center justify-between max-w-6xl mx-auto z-10" style="padding-top: max(1.25rem, env(safe-area-inset-top));">
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">
             @if(!empty($logoUrl))
             <img src="{{ $logoUrl }}" alt="Logo" class="w-10 h-10 object-contain rounded-2xl shadow-xs group-hover:scale-105 transition-transform flex-shrink-0" onerror="this.onerror=null; this.src='/images/logo.png';">

@@ -28,7 +28,7 @@ function computeIsDark(mode) {
 function applyHtmlClass(dark) {
   isDark.value = dark;
   if (typeof document === 'undefined') return;
-  
+
   const root = document.documentElement;
   if (dark) {
     root.classList.add('dark');
@@ -37,6 +37,12 @@ function applyHtmlClass(dark) {
     root.classList.remove('dark');
     root.setAttribute('data-theme', 'light');
   }
+
+  const themeColor = dark ? '#0f1115' : '#ffffff';
+  root.style.backgroundColor = themeColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute('content', themeColor);
+  });
 }
 
 export function setThemeMode(mode) {

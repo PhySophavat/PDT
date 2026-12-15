@@ -2,7 +2,7 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   @php
     $cachedSettings = \Illuminate\Support\Facades\Cache::remember('portal_app_layout_settings', 300, function () {
@@ -126,11 +126,12 @@
   
   <!-- Progressive Web App (PWA) Meta & Links -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
   <meta name="application-name" content="{{ $cachedSettings['school_name'] }}">
   <meta name="apple-mobile-web-app-title" content="{{ $cachedSettings['school_name'] }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
@@ -149,6 +150,11 @@
         } else {
           isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         }
+        var themeColor = isDark ? '#0f1115' : '#ffffff';
+        document.documentElement.style.backgroundColor = themeColor;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function(meta) {
+          meta.setAttribute('content', themeColor);
+        });
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.setAttribute('data-theme', 'dark');

@@ -21,12 +21,17 @@ html, body, button, input, select, textarea, table {
    GLOBAL DARK MODE STYLES - Tailwind v4 compatible
    Only essential overrides that Tailwind v4 dark variant doesn't handle
    ============================================================ */
+html {
+    background-color: #ffffff;
+}
+
 html.dark {
     color-scheme: dark;
+    background-color: #0f1115;
 }
 
 html.dark body {
-    background-color: #090d16;
+    background-color: #0f1115;
     color: #f1f5f9;
 }
 
