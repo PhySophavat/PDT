@@ -2,7 +2,11 @@
 <html lang="km">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>{{ $success ? 'បញ្ជាក់អ៊ីមែលជោគជ័យ' : 'តំណភ្ជាប់មិនត្រឹមត្រូវ' }} - portal sala</title>
     <style>
         body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f5f5f7; color: #1d1d1f; }
