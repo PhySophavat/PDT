@@ -62,7 +62,7 @@
     "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "false",
     "QUEUE_CONNECTION": "sync",
     "MAIL_MAILER": "smtp",
-    "MAIL_HOST": "smtp.brevo.com",
+    "MAIL_HOST": "smtp-relay.brevo.com",
     "MAIL_PORT": "587",
     "MAIL_USERNAME": "b7d38d001@smtp-brevo.com",
     "MAIL_ENCRYPTION": "tls",
