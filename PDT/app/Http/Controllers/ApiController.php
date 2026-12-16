@@ -2407,6 +2407,134 @@ class ApiController extends Controller
         Cache::forget('digital_library_catalog_v4');
         Cache::forget('digital_library_catalog_v3');
         Cache::forget('digital_library_catalog_v2');
+        Cache::forget('digital_library_meta_v1');
+    }
+
+    private function libraryMetaCache(): array
+    {
+        return Cache::remember('digital_library_meta_v1', 86400, function () {
+            $subjectPriorityMap = [
+                'KHM-01' => 1, 'LIT-01' => 2, 'MTH-01' => 3, 'PHY-01' => 4, 'CHM-01' => 5,
+                'BIO-01' => 6, 'EES-01' => 7, 'HIS-01' => 8, 'GEO-01' => 9, 'ETH-01' => 10,
+                'ENG-01' => 11, 'ICT-01' => 12, 'SPO-01' => 13,
+            ];
+            $khmerToArabic = ['៧' => '7', '៨' => '8', '៩' => '9', '១០' => '10', '១១' => '11', '១២' => '12'];
+
+            $subjectsCollection = CourseSubject::all();
+            $subjects = $subjectsCollection->sortBy(function ($s) use ($subjectPriorityMap) {
+                return $subjectPriorityMap[$s->code] ?? 99;
+            })->values()->map(fn ($s) => [
+                'id' => $s->id,
+                'code' => $s->code,
+                'name' => $s->name,
+                'grade_level' => $s->grade_level,
+                'description' => $s->description,
+            ]);
+
+            $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'បាក់ឌុប' => 0];
+            $slimBooks = Book::with('subject:id,name,code')->get(['id', 'grade', 'level', 'course_subject_id']);
+            foreach ($slimBooks as $b) {
+                $rawGrade = trim((string) ($b->grade ?? ''));
+                if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $b->subject?->name === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
+                    continue;
+                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+                    $booksByGrade['បាក់ឌុប']++;
+                } else {
+                    $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
+                    if (isset($booksByGrade[$g])) {
+                        $booksByGrade[$g]++;
+                    }
+                }
+            }
+
+            return [
+                'subjects' => $subjects,
+                'categories' => BookCategory::all(),
+                'stats_base' => [
+                    'total' => (int) Book::sum('quantity'),
+                    'available' => (int) Book::sum('available_copies'),
+                    'digital_books' => (int) Book::whereNotNull('external_pdf_url')->where('external_pdf_url', '!=', '')->count(),
+                    'total_subjects' => (int) $subjectsCollection->count(),
+                    'broken_links' => (int) Book::where('is_broken_link', true)->count(),
+                    'books_by_grade' => $booksByGrade,
+                ],
+            ];
+        });
+    }
+
+    private function formatLibraryBook(Book $b): array
+    {
+        $khmerToArabic = ['៧' => '7', '៨' => '8', '៩' => '9', '១០' => '10', '១១' => '11', '១២' => '12'];
+
+        $rawGrade = trim((string) ($b->grade ?? ''));
+        if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $b->subject?->name === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
+            $grade = 'ទូទៅ';
+        } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+            $grade = 'បាក់ឌុប';
+        } else {
+            $grade = $khmerToArabic[$rawGrade] ?? $rawGrade;
+        }
+
+        return [
+            'id' => $b->id,
+            'isbn' => $b->isbn,
+            'title' => $b->title,
+            'author' => $b->author,
+            'grade' => (string) $grade,
+            'course_subject_id' => $b->course_subject_id,
+            'subject_name' => $b->subject?->name ?? 'ទូទៅ',
+            'subject_code' => $b->subject?->code ?? '',
+            'level' => $b->level ?: 'basic',
+            'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
+            'publication_year' => $b->publication_year ?: 2024,
+            'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
+            'cover_image_original' => $b->cover_image,
+            'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
+            'category_id' => $b->book_category_id,
+            'publisher' => $b->publisher,
+            'external_pdf_url' => $b->external_pdf_url,
+            'views_count' => (int) $b->views_count,
+            'allow_download' => (bool) $b->allow_download,
+            'is_broken_link' => (bool) $b->is_broken_link,
+            'quantity' => $b->quantity,
+            'available' => $b->available_copies
+        ];
+    }
+
+    private function loadLibraryBorrowsAndStudents(bool $canManage): array
+    {
+        $borrows = [];
+        $students = [];
+        $activeBorrows = 0;
+        $overdueBorrows = 0;
+
+        if ($canManage) {
+            $today = Carbon::today();
+            $borrowsData = BookBorrow::with(['book:id,title', 'student:id,name_khmer,name_latin,student_id_card'])->latest()->take(50)->get();
+            $activeBorrows = $borrowsData->where('status', 'borrowed')->count();
+            $overdueBorrows = $borrowsData->where('status', 'borrowed')->filter(fn ($br) => $br->due_date && Carbon::parse($br->due_date)->lt($today))->count();
+            $borrows = $borrowsData->map(fn ($br) => [
+                'id' => $br->id,
+                'book_id' => $br->book_id,
+                'book' => $br->book?->title ?? 'N/A',
+                'student_id' => $br->student_id,
+                'student' => ($br->student?->display_name ?? 'N/A') . ' (' . ($br->student?->student_id_card ?? '') . ')',
+                'borrow_date' => Carbon::parse($br->borrow_date)->format('Y-m-d'),
+                'due_date' => Carbon::parse($br->due_date)->format('Y-m-d'),
+                'status' => $br->status === 'returned' ? 'Returned' : (Carbon::parse($br->due_date)->isPast() ? 'Overdue' : 'Borrowed'),
+                'status_raw' => $br->status,
+            ]);
+
+            $students = Student::select('id', 'name_khmer', 'name_latin', 'student_id_card', 'grade')->get()->map(fn ($s) => [
+                'id' => $s->id,
+                'name' => $s->display_name,
+                'student_id_card' => $s->student_id_card,
+                'grade' => $s->grade,
+            ]);
+            $students = $this->sortStudentsByKhmerAlphabet($students, 'name');
+        }
+
+        return [$borrows, $students, $activeBorrows, $overdueBorrows];
     }
 
     public function library()
@@ -2427,6 +2555,10 @@ class ApiController extends Controller
         }
 
         // High-Performance Cached Catalog (Books, Subjects, Categories & Base Stats) - 24hr Cache with Invalidation
+        if (request()->has('paginate') || request()->has('page')) {
+            return $this->libraryPaginatedResponse(request(), $this->libraryMetaCache(), $authUser, $userRole, $canManage);
+        }
+
         $cachedLibrary = Cache::remember('digital_library_catalog_v5', 86400, function () {
             $khmerToArabic = ['៧' => '7', '៨' => '8', '៩' => '9', '១០' => '10', '១១' => '11', '១២' => '12'];
 
@@ -2442,43 +2574,14 @@ class ApiController extends Controller
             $brokenLinksCount = $booksCollection->filter(fn ($b) => (bool) $b->is_broken_link)->count();
 
             $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'បាក់ឌុប' => 0];
-            $books = $booksCollection->map(function ($b) use ($khmerToArabic, &$booksByGrade) {
-                $rawGrade = trim((string) ($b->grade ?? ''));
-                if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $b->subject?->name === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
-                    $grade = 'ទូទៅ';
-                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
-                    $grade = 'បាក់ឌុប';
-                    $booksByGrade['បាក់ឌុប'] = ($booksByGrade['បាក់ឌុប'] ?? 0) + 1;
-                } else {
-                    $grade = $khmerToArabic[$rawGrade] ?? $rawGrade;
-                    if (isset($booksByGrade[$grade])) {
-                        $booksByGrade[$grade]++;
-                    }
+            $books = $booksCollection->map(function ($b) use (&$booksByGrade) {
+                $f = $this->formatLibraryBook($b);
+                if ($f['grade'] === 'បាក់ឌុប') {
+                    $booksByGrade['បាក់ឌុប']++;
+                } elseif (in_array($f['grade'], ['7', '8', '9', '10', '11', '12'], true)) {
+                    $booksByGrade[$f['grade']]++;
                 }
-                return [
-                    'id' => $b->id,
-                    'isbn' => $b->isbn,
-                    'title' => $b->title,
-                    'author' => $b->author,
-                    'grade' => (string) $grade,
-                    'course_subject_id' => $b->course_subject_id,
-                    'subject_name' => $b->subject?->name ?? 'ទូទៅ',
-                    'subject_code' => $b->subject?->code ?? '',
-                    'level' => $b->level ?: 'basic',
-                    'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
-                    'publication_year' => $b->publication_year ?: 2024,
-                    'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
-                    'cover_image_original' => $b->cover_image,
-                    'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
-                    'category_id' => $b->book_category_id,
-                    'publisher' => $b->publisher,
-                    'external_pdf_url' => $b->external_pdf_url,
-                    'views_count' => (int) $b->views_count,
-                    'allow_download' => (bool) $b->allow_download,
-                    'is_broken_link' => (bool) $b->is_broken_link,
-                    'quantity' => $b->quantity,
-                    'available' => $b->available_copies
-                ];
+                return $f;
             });
 
             $subjectPriorityMap = [
@@ -2548,36 +2651,7 @@ class ApiController extends Controller
         });
 
         // Borrows & Students: Only loaded if user has permission to manage/borrow
-        $borrows = [];
-        $students = [];
-        $activeBorrows = 0;
-        $overdueBorrows = 0;
-
-        if ($canManage) {
-            $today = Carbon::today();
-            $borrowsData = BookBorrow::with(['book:id,title', 'student:id,name_khmer,name_latin,student_id_card'])->latest()->take(50)->get();
-            $activeBorrows = $borrowsData->where('status', 'borrowed')->count();
-            $overdueBorrows = $borrowsData->where('status', 'borrowed')->filter(fn ($br) => $br->due_date && Carbon::parse($br->due_date)->lt($today))->count();
-            $borrows = $borrowsData->map(fn ($br) => [
-                'id' => $br->id,
-                'book_id' => $br->book_id,
-                'book' => $br->book?->title ?? 'N/A',
-                'student_id' => $br->student_id,
-                'student' => ($br->student?->display_name ?? 'N/A') . ' (' . ($br->student?->student_id_card ?? '') . ')',
-                'borrow_date' => Carbon::parse($br->borrow_date)->format('Y-m-d'),
-                'due_date' => Carbon::parse($br->due_date)->format('Y-m-d'),
-                'status' => $br->status === 'returned' ? 'Returned' : (Carbon::parse($br->due_date)->isPast() ? 'Overdue' : 'Borrowed'),
-                'status_raw' => $br->status,
-            ]);
-
-            $students = Student::select('id', 'name_khmer', 'name_latin', 'student_id_card', 'grade')->get()->map(fn ($s) => [
-                'id' => $s->id,
-                'name' => $s->display_name,
-                'student_id_card' => $s->student_id_card,
-                'grade' => $s->grade,
-            ]);
-            $students = $this->sortStudentsByKhmerAlphabet($students, 'name');
-        }
+        [$borrows, $students, $activeBorrows, $overdueBorrows] = $this->loadLibraryBorrowsAndStudents($canManage);
 
         $stats = array_merge($cachedLibrary['stats_base'], [
             'borrows' => $activeBorrows,
@@ -2603,6 +2677,210 @@ class ApiController extends Controller
             'borrows' => $borrows,
             'categories' => $cachedLibrary['categories'],
             'students' => $students,
+        ]);
+    }
+
+    private function libraryPaginatedResponse(Request $request, array $cachedLibrary, $authUser, string $userRole, bool $canManage)
+    {
+        $perPage = max(1, min((int) $request->input('per_page', 30), 100));
+        $page = max(1, (int) $request->input('page', 1));
+        $digitalOnly = $request->input('digital_only', '1') !== '0';
+        $search = trim((string) $request->input('search', ''));
+        $gradeParam = trim((string) $request->input('grade', ''));
+        $subjectIdParam = $request->input('subject_id', '');
+        $levelParam = trim((string) $request->input('level', ''));
+        $categoryIdParam = $request->input('category_id', '');
+        $idsParam = trim((string) $request->input('ids', ''));
+        $wantManage = $request->input('manage', '0') === '1';
+
+        $khmerToArabic = ['៧' => '7', '៨' => '8', '៩' => '9', '១០' => '10', '១១' => '11', '១២' => '12'];
+        $arabicToKhmer = array_flip($khmerToArabic);
+
+        $subject = null;
+        if ($subjectIdParam !== '' && $subjectIdParam !== null) {
+            $subject = CourseSubject::find((int) $subjectIdParam);
+        }
+        $isLitSubject = $subject && ($subject->code === 'LIT-01' || $subject->name === 'អក្សរសិល្ប៍');
+
+        $query = Book::with(['category:id,name', 'subject:id,name,code'])
+            ->leftJoin('course_subjects as _s', '_s.id', '=', 'books.course_subject_id')
+            ->select('books.*');
+
+        if ($digitalOnly) {
+            $query->whereNotNull('books.external_pdf_url')->where('books.external_pdf_url', '!=', '');
+        }
+
+        if ($idsParam !== '') {
+            $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
+            if ($ids) {
+                $query->whereIn('books.id', $ids);
+            }
+        }
+
+        if ($search !== '') {
+            $like = '%' . addcslashes($search, '\\%_') . '%';
+            $query->where(function ($qq) use ($like) {
+                $qq->where('books.title', 'like', $like)
+                    ->orWhere('books.author', 'like', $like)
+                    ->orWhere('books.isbn', 'like', $like)
+                    ->orWhereHas('subject', fn ($sq) => $sq->where('name', 'like', $like));
+            });
+        }
+
+        if ($gradeParam !== '' && !$isLitSubject) {
+            $gNorm = $khmerToArabic[$gradeParam] ?? $gradeParam;
+            $variants = array_values(array_unique([$gradeParam, $gNorm, $arabicToKhmer[$gNorm] ?? $gNorm]));
+            $query->whereIn('books.grade', $variants);
+        }
+
+        if ($subjectIdParam !== '' && $subjectIdParam !== null) {
+            if (!$subject) {
+                $query->whereRaw('0 = 1');
+            } elseif ($isLitSubject) {
+                $litId = (int) $subject->id;
+                $query->where(function ($qq) use ($litId) {
+                    $qq->where('books.level', 'អក្សរសិល្ប៍')
+                        ->orWhere('books.grade', 'ទូទៅ')
+                        ->orWhere('books.course_subject_id', $litId)
+                        ->orWhereHas('subject', fn ($sq) => $sq->where('code', 'LIT-01')->orWhere('name', 'like', '%អក្សរសិល្ប៍%'));
+                });
+            } else {
+                $subName = $subject->name;
+                $include997 = str_contains($subName, 'ជីវ') || str_contains($subName, 'រូប') || str_contains($subName, 'ប្រវត្តិ');
+                $sid = (int) $subject->id;
+                $query->where(function ($qq) use ($sid, $subName, $include997) {
+                    $qq->where('books.course_subject_id', $sid)
+                        ->orWhereHas('subject', fn ($sq) => $sq->where('name', $subName));
+                    if ($include997) {
+                        $qq->orWhere('books.id', 997);
+                    }
+                });
+            }
+        }
+
+        if ($levelParam !== '') {
+            $query->where('books.level', $levelParam);
+        }
+
+        if ($categoryIdParam !== '' && $categoryIdParam !== null) {
+            $query->where('books.book_category_id', (int) $categoryIdParam);
+        }
+
+        $gradeCase = "CASE "
+            . "WHEN books.level = 'អក្សរសិល្ប៍' OR books.grade = 'ទូទៅ' OR books.grade = '' OR _s.name = 'អក្សរសិល្ប៍' THEN 14 "
+            . "WHEN books.grade IN ('7', '៧') THEN 7 WHEN books.grade IN ('8', '៨') THEN 8 "
+            . "WHEN books.grade IN ('9', '៩') THEN 9 WHEN books.grade IN ('10', '១០') THEN 10 "
+            . "WHEN books.grade IN ('11', '១១') THEN 11 WHEN books.grade IN ('12', '១២') THEN 12 "
+            . "WHEN books.grade = 'បាក់ឌុប' THEN 13 ELSE 99 END";
+
+        $subjectCase = "CASE "
+            . "WHEN books.level = 'អក្សរសិល្ប៍' OR books.grade = 'ទូទៅ' OR _s.code = 'LIT-01' OR _s.name LIKE '%អក្សរសិល្ប៍%' THEN 1 "
+            . "WHEN _s.code = 'KHM-01' THEN 2 WHEN _s.code = 'MTH-01' THEN 3 WHEN _s.code = 'PHY-01' THEN 4 "
+            . "WHEN _s.code = 'CHM-01' THEN 5 WHEN _s.code = 'BIO-01' THEN 6 WHEN _s.code = 'EES-01' THEN 7 "
+            . "WHEN _s.code = 'HIS-01' THEN 8 WHEN _s.code = 'GEO-01' THEN 9 WHEN _s.code = 'ETH-01' THEN 10 "
+            . "WHEN _s.code = 'ENG-01' THEN 11 WHEN _s.code = 'ICT-01' THEN 12 WHEN _s.code = 'SPO-01' THEN 13 "
+            . "WHEN _s.name LIKE '%ខ្មែរ%' OR _s.name LIKE '%អក្សរសាស្ត្រ%' THEN 2 "
+            . "WHEN _s.name LIKE '%គណិត%' THEN 3 WHEN _s.name LIKE '%រូប%' THEN 4 WHEN _s.name LIKE '%គីមី%' THEN 5 "
+            . "WHEN _s.name LIKE '%ជីវ%' THEN 6 WHEN _s.name LIKE '%ផែនដី%' THEN 7 WHEN _s.name LIKE '%ប្រវត្តិ%' THEN 8 "
+            . "WHEN _s.name LIKE '%ភូមិ%' THEN 9 WHEN _s.name LIKE '%សីលធម៌%' OR _s.name LIKE '%សេដ្ឋកិច្ច%' THEN 10 "
+            . "WHEN _s.name LIKE '%អង់គ្លេស%' OR LOWER(_s.name) LIKE '%english%' THEN 11 "
+            . "WHEN _s.name LIKE '%ព័ត៌មានវិទ្យា%' OR LOWER(_s.name) LIKE '%ict%' THEN 12 "
+            . "WHEN _s.name LIKE '%អប់រំកាយ%' OR _s.name LIKE '%កីឡា%' THEN 13 ELSE 99 END";
+
+        if ($subject) {
+            $query->orderByRaw($gradeCase)->orderBy('books.title');
+        } else {
+            $query->orderByRaw($subjectCase)->orderByRaw($gradeCase)->orderBy('books.title');
+        }
+
+        $paginator = $query->paginate($perPage, ['books.*'], 'page', $page);
+        $items = $paginator->getCollection()->map(fn ($b) => $this->formatLibraryBook($b))->values();
+
+        // Facets for grade/subject pill counts over ALL digital books (one slim query).
+        $facets = ['by_grade' => [], 'by_subject' => [], 'by_grade_subject' => [], 'lit_count' => 0, 'total' => 0];
+        $facetBooks = Book::with('subject:id,name,code')
+            ->whereNotNull('external_pdf_url')->where('external_pdf_url', '!=', '')
+            ->get(['id', 'grade', 'level', 'course_subject_id', 'external_pdf_url']);
+        $subjectsList = $cachedLibrary['subjects'];
+        foreach ($facetBooks as $b) {
+            $rawGrade = trim((string) ($b->grade ?? ''));
+            $subjName = $b->subject?->name;
+            $subjCode = $b->subject?->code ?? '';
+            if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $subjName === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
+                $g = 'ទូទៅ';
+            } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+                $g = 'បាក់ឌុប';
+            } else {
+                $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
+            }
+            $g = $khmerToArabic[$g] ?? $g;
+            $isLit = ($g === 'ទូទៅ') || $b->level === 'អក្សរសិល្ប៍' || ($subjName && str_contains($subjName, 'អក្សរសិល្ប៍')) || $subjCode === 'LIT-01';
+            if ($isLit) {
+                $facets['lit_count']++;
+            }
+            $facets['total']++;
+            $facets['by_grade'][$g] = ($facets['by_grade'][$g] ?? 0) + 1;
+            foreach ($subjectsList as $s) {
+                $matches = (string) $b->course_subject_id === (string) $s['id']
+                    || ($subjName !== null && $subjName === ($s['name'] ?? null))
+                    || ((int) $b->id === 997 && (str_contains($s['name'] ?? '', 'ជីវ') || str_contains($s['name'] ?? '', 'រូប') || str_contains($s['name'] ?? '', 'ប្រវត្តិ')));
+                if ($matches) {
+                    $facets['by_subject'][$s['id']] = ($facets['by_subject'][$s['id']] ?? 0) + 1;
+                    $key = $g . '|' . $s['id'];
+                    $facets['by_grade_subject'][$key] = ($facets['by_grade_subject'][$key] ?? 0) + 1;
+                }
+            }
+        }
+
+        $borrows = [];
+        $students = [];
+        $activeBorrows = 0;
+        $overdueBorrows = 0;
+        if ($wantManage && $canManage) {
+            [$borrows, $students, $activeBorrows, $overdueBorrows] = $this->loadLibraryBorrowsAndStudents(true);
+        } elseif ($canManage) {
+            $activeBorrows = BookBorrow::where('status', 'borrowed')->count();
+            $overdueBorrows = BookBorrow::where('status', 'borrowed')->whereDate('due_date', '<', Carbon::today())->count();
+        }
+
+        $stats = array_merge($cachedLibrary['stats_base'], [
+            'borrows' => $activeBorrows,
+            'overdue' => $overdueBorrows,
+        ]);
+
+        $nextPage = $paginator->currentPage() < $paginator->lastPage() ? $paginator->currentPage() + 1 : null;
+        $nextUrl = $nextPage ? url('/api/library?' . http_build_query(array_merge($request->query(), ['page' => $nextPage]))) : null;
+
+        return response()->json([
+            'user' => [
+                'id' => $authUser?->id,
+                'name' => $authUser?->name,
+                'role' => $userRole,
+                'is_admin' => $userRole === 'admin',
+                'is_teacher' => $userRole === 'teacher',
+                'is_student' => $userRole === 'student',
+                'can_manage_library' => $userRole === 'admin',
+                'can_edit_books' => $userRole === 'admin',
+                'can_manage_subjects' => $userRole === 'admin',
+                'can_borrow' => $canManage,
+            ],
+            'stats' => $stats,
+            'books' => $items,
+            'data' => $items,
+            'subjects' => $cachedLibrary['subjects'],
+            'borrows' => $borrows,
+            'categories' => $cachedLibrary['categories'],
+            'students' => $students,
+            'facets' => $facets,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+                'next_page_url' => $nextUrl,
+            ],
         ]);
     }
 

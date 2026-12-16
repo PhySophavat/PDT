@@ -88,7 +88,7 @@
               >
                 <span>ទាំងអស់</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="subFilter === 'all' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
-                  {{ eLibraryBooks.length }}
+                  {{ stats.digital_books || eLibraryBooks.length }}
                 </span>
               </button>
 
@@ -129,7 +129,7 @@
 
             <!-- Total Count (Right) -->
             <span class="text-xs font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap shrink-0">
-              {{ filteredELibraryBooks.length }} ក្បាល
+              {{ paginationTotal }} ក្បាល
             </span>
           </div>
 
@@ -228,7 +228,7 @@
       </div>
 
       <!-- Empty State -->
-      <div v-if="filteredELibraryBooks.length === 0" class="py-12 px-4 text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
+      <div v-if="!isLoadingElibrary && !elibraryError && filteredELibraryBooks.length === 0" class="py-12 px-4 text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
         <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400 border border-amber-100 dark:border-amber-800/50 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
           <i class="fa-solid fa-book-open-reader"></i>
         </div>
@@ -277,11 +277,43 @@
         </div>
       </div>
 
+      <!-- Skeleton while first page loads and nothing is cached -->
+      <div v-if="isLoadingElibrary && filteredELibraryBooks.length === 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5 pb-24 md:pb-8" aria-label="កំពុងទាញយកសៀវភៅ">
+        <div v-for="n in 10" :key="n" class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 overflow-hidden animate-pulse">
+          <div class="aspect-[3/4] w-full bg-slate-200 dark:bg-slate-700/70"></div>
+          <div class="p-3 space-y-2">
+            <div class="h-3 w-1/3 rounded bg-slate-200 dark:bg-slate-700/70"></div>
+            <div class="h-3.5 w-4/5 rounded bg-slate-200 dark:bg-slate-700/70"></div>
+            <div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700/70"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error state: first page failed and nothing cached -->
+      <div v-if="!isLoadingElibrary && elibraryError && filteredELibraryBooks.length === 0" class="py-12 px-4 text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 border border-rose-100 dark:border-rose-800/50 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">មិនអាចទាញយកសៀវភៅបានទេ</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។</p>
+        <button
+          type="button"
+          @click="retryElibraryFetch"
+          class="mt-4 px-5 py-2 bg-[#0071E3] hover:bg-blue-600 active:scale-95 text-white rounded-full text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-rotate-right text-[10px]"></i>
+          <span>ព្យាយាមម្តងទៀត</span>
+        </button>
+      </div>
+
       <!-- APPLE BOOKS GRID: Edge-to-Edge Cover Cards -->
-      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5 pb-24 md:pb-8">
+      <div v-if="filteredELibraryBooks.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5 pb-24 md:pb-8">
         <div 
           v-for="b in filteredELibraryBooks" 
           :key="b.id"
+          @mouseenter="warmReaderHosts"
+          @touchstart.passive="warmReaderHosts"
+          @focusin="warmReaderHosts"
           class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 hover:border-[#0071E3]/40 dark:hover:border-[#0071E3]/40 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col group relative overflow-hidden"
         >
           <!-- 1. Book Cover - Edge-to-Edge, Aspect 3:4, Rounded Top -->
@@ -430,13 +462,31 @@
           </div>
         </div>
       </div>
+
+      <!-- Infinite scroll sentinel + load-more / end states -->
+      <div ref="elibrarySentinelRef" class="h-2"></div>
+      <div v-if="isLoadingMore" class="flex items-center justify-center gap-2.5 py-4 text-slate-500 dark:text-zinc-400">
+        <span class="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-zinc-600 border-t-[#0071E3] animate-spin shrink-0"></span>
+        <span class="text-xs font-medium">កំពុងទាញយកសៀវភៅបន្ថែម...</span>
+      </div>
+      <div v-else-if="elibraryError && filteredELibraryBooks.length > 0" class="flex justify-center py-4">
+        <button
+          type="button"
+          @click="retryElibraryFetch"
+          class="px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition active:scale-95 cursor-pointer inline-flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-rotate-right text-[10px]"></i>
+          <span>ផ្ទុកបន្ថែមមិនបាន — ព្យាយាមម្តងទៀត</span>
+        </button>
+      </div>
+      <p v-else-if="!hasMoreElibrary && filteredELibraryBooks.length > 0" class="text-center text-[11px] text-slate-400 dark:text-zinc-500 py-4">បានបង្ហាញសៀវភៅទាំងអស់ចំនួន {{ paginationTotal }} ក្បាល</p>
     </div>
 
     <!-- TAB 2: Analytics & Admin Dashboard -->
     <div v-else-if="activeTab === 'analytics'" class="space-y-6">
       <!-- 4 Stats Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="សៀវភៅ PDF ឌីជីថល" :value="eLibraryBooks.length" />
+        <StatCard title="សៀវភៅ PDF ឌីជីថល" :value="stats.digital_books || eLibraryBooks.length" />
         <StatCard title="មុខវិជ្ជាជាតិសរុគ" :value="subjectsList.length" />
         <StatCard title="សៀវភៅក្នុងស្តុកសរុគ" :value="stats.total || booksList.length" />
         <StatCard title="តំណភ្ជាប់មានបញ្ហា (Broken)" :value="stats.broken_links || brokenBooks.length" />
@@ -1056,6 +1106,61 @@
           v-if="showPdfReaderModal" 
           class="fixed inset-0 z-[9999] w-screen h-[100dvh] overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E] flex flex-col select-none"
         >
+        <!-- Unified reader loading overlay (PDF.js / Google Viewer) -->
+        <div
+          v-if="readerLoading || readerError"
+          class="absolute inset-0 z-[25] flex flex-col items-center justify-center gap-3 bg-[#F5F5F7]/85 dark:bg-[#1C1C1E]/85 backdrop-blur-sm px-6 text-center"
+        >
+          <template v-if="!readerError">
+            <div class="w-10 h-10 rounded-full border-[3px] border-slate-300 dark:border-zinc-700 border-t-[#0071E3] animate-spin"></div>
+            <p class="font-semibold text-zinc-900 dark:text-white text-sm leading-relaxed">កំពុងទាញយកសៀវភៅ...</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs">សូមរង់ចាំបន្តិច សៀវភៅកំពុងរៀបចំសម្រាប់អ្នក<span v-if="pdfJsProgress > 0 && pdfJsProgress < 100"> ({{ pdfJsProgress }}%)</span></p>
+          </template>
+          <template v-else>
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <p class="font-semibold text-zinc-900 dark:text-white text-sm leading-relaxed">មិនអាចផ្ទុកសៀវភៅបានទេ</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs">សូមព្យាយាមម្តងទៀត ឬបើកសៀវភៅក្នុង Browser ថ្មី។</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+              <button
+                type="button"
+                @click.stop="retryReader"
+                class="px-4 py-2 bg-[#0071E3] hover:bg-blue-600 active:scale-95 text-white rounded-full text-xs font-semibold transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-rotate-right text-[10px]"></i>
+                <span>ព្យាយាមម្តងទៀត</span>
+              </button>
+              <a
+                :href="currentPdfViewUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click.stop
+                class="px-4 py-2 bg-zinc-900 dark:bg-white hover:opacity-90 active:scale-95 text-white dark:text-zinc-900 rounded-full text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                <span>បើកក្នុង Browser ថ្មី</span>
+              </a>
+            </div>
+          </template>
+        </div>
+
+        <!-- Slow-load hint card (overlay hidden after timeout; reader may still appear) -->
+        <div
+          v-if="readerTimedOut && !readerLoading && !readerError"
+          class="absolute left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-[26] w-[min(92vw,420px)] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-2xl shadow-2xl px-4 py-3 flex items-start gap-3"
+          @click.stop
+        >
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold text-zinc-900 dark:text-white leading-relaxed">កំពុងផ្ទុកយឺតជាងធម្មតា</p>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed mt-0.5">សៀវភៅអាចនឹងបង្ហាញបន្តិចទៀត។ បើនៅតែមិនបង្ហាញ សូមព្យាយាមម្តងទៀត ឬបើកក្នុង Browser ថ្មី។</p>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button type="button" @click.stop="retryReader" class="px-3 py-1.5 bg-[#0071E3] hover:bg-blue-600 active:scale-95 text-white rounded-full text-[11px] font-semibold transition cursor-pointer">ព្យាយាមម្តងទៀត</button>
+              <a :href="currentPdfViewUrl" target="_blank" rel="noopener noreferrer" @click.stop class="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 active:scale-95 text-zinc-800 dark:text-zinc-100 rounded-full text-[11px] font-semibold transition cursor-pointer">បើកក្នុង Browser ថ្មី</a>
+            </div>
+          </div>
+          <button type="button" @click.stop="readerTimedOut = false" class="w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center text-xs shrink-0 cursor-pointer" title="បិទ">✕</button>
+        </div>
         <!-- Translucent Apple-Style Floating Header -->
         <Transition name="apple-controls">
           <header 
@@ -1223,24 +1328,53 @@
             </div>
           </div>
 
-          <!-- 2. Standard Embeddable PDF/Google Drive viewer (Full-bleed, explicit 100% viewport sizing) -->
+          <!-- 2. PDF.js Viewer (Direct PDF / same-origin, progressive rendering) -->
+          <div
+            v-else-if="usePdfJsViewer"
+            class="flex-1 w-full h-full relative overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E]"
+            :class="showControls ? 'pt-[calc(60px+env(safe-area-inset-top))]' : 'pt-[env(safe-area-inset-top)]'"
+            style="width: 100%; height: 100%;"
+          >
+            <div ref="pdfJsScrollRef" class="h-full w-full overflow-y-auto overflow-x-hidden py-4" style="-webkit-overflow-scrolling: touch;">
+              <div class="flex flex-col items-center gap-4 px-2 sm:px-4">
+                <div
+                  v-for="pg in pdfJsPages"
+                  :key="pg.num"
+                  class="flex justify-center"
+                  :style="{ width: pdfZoom + '%' }"
+                >
+                  <div
+                    :ref="(el) => setPdfCanvasRef(pg.num, el)"
+                    class="pdfjs-page relative w-full bg-white shadow-sm overflow-hidden"
+                    :style="{ aspectRatio: pg.aspect || '1 / 1.414', maxWidth: pdfZoom > 100 ? 'none' : '920px' }"
+                  >
+                    <canvas class="absolute inset-0 block h-full w-full"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Standard Embeddable PDF/Google Drive viewer (Full-bleed, explicit 100% viewport sizing) -->
           <div 
-            v-else-if="readerIframeUrl" 
+            v-else-if="readerIframeUrl && !pdfJsAttempting" 
             class="flex-1 w-full h-full relative overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E]"
             :class="showControls ? 'pt-[calc(60px+env(safe-area-inset-top))]' : 'pt-[env(safe-area-inset-top)]'"
             style="width: 100%; height: 100%;"
           >
             <iframe 
+              :key="'reader-' + readerNonce"
               :src="readerIframeUrl" 
+              @load="onReaderIframeLoad"
               class="w-full h-full flex-1 block border-0 bg-[#F5F5F7] dark:bg-[#1C1C1E]" 
               allow="autoplay; fullscreen"
               style="width: 100vw; height: 100%; max-width: 100%; border: none; display: block; -webkit-overflow-scrolling: touch; touch-action: auto;"
             ></iframe>
           </div>
 
-          <!-- 3. External webpage / non-embeddable URL fallback -->
+          <!-- 4. External webpage / non-embeddable URL fallback -->
           <div 
-            v-else-if="currentPdfUrl"
+            v-else-if="currentPdfUrl && !pdfJsAttempting"
             class="w-full h-full flex flex-col items-center justify-center gap-6 p-8 text-center bg-[#F5F5F7] dark:bg-[#1C1C1E]"
             @click.stop
           >
@@ -1278,14 +1412,14 @@
         <!-- Minimal Floating Bottom Pill (Only for non-Google-Drive readers where page count is known) -->
         <Transition name="apple-controls">
           <div 
-            v-if="isSeavphevBook || currentBook?.total_pages"
+            v-if="isSeavphevBook || usePdfJsViewer || currentBook?.total_pages"
             v-show="showControls"
             @click.stop
             class="fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30 backdrop-blur-xl bg-zinc-900/75 text-white rounded-full px-4 py-1.5 shadow-lg flex items-center gap-3 text-xs font-medium whitespace-nowrap"
           >
             <button 
               type="button" 
-              @click="isSeavphevBook ? prevLesson() : (currentPageInput = Math.max(1, currentPageInput - 1))"
+              @click="onReaderPrevPage"
               :disabled="isSeavphevBook ? selectedLessonIndex === 0 : currentPageInput <= 1"
               class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
               title="មុន"
@@ -1298,14 +1432,34 @@
                 មេរៀន {{ selectedLessonIndex + 1 }} / {{ math11Lessons.length }}
               </template>
               <template v-else>
-                Page {{ currentPageInput }} / {{ currentBook?.total_pages || '—' }}
+                Page {{ currentPageInput }} / {{ usePdfJsViewer ? pdfJsNumPages : (currentBook?.total_pages || '—') }}
               </template>
             </span>
 
+            <template v-if="usePdfJsViewer">
+              <button
+                type="button"
+                @click.stop="pdfZoom = Math.max(60, pdfZoom - 15)"
+                class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 flex items-center justify-center transition active:scale-90 cursor-pointer"
+                title="បង្រួម"
+              >
+                <i class="fa-solid fa-minus text-[10px]"></i>
+              </button>
+              <span class="tabular-nums">{{ pdfZoom }}%</span>
+              <button
+                type="button"
+                @click.stop="pdfZoom = Math.min(200, pdfZoom + 15)"
+                class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 flex items-center justify-center transition active:scale-90 cursor-pointer"
+                title="ពង្រីក"
+              >
+                <i class="fa-solid fa-plus text-[10px]"></i>
+              </button>
+            </template>
+
             <button 
               type="button" 
-              @click="isSeavphevBook ? nextLesson() : (currentPageInput = currentPageInput + 1)"
-              :disabled="isSeavphevBook ? selectedLessonIndex >= math11Lessons.length - 1 : false"
+              @click="onReaderNextPage"
+              :disabled="isSeavphevBook ? selectedLessonIndex >= math11Lessons.length - 1 : (usePdfJsViewer ? currentPageInput >= pdfJsNumPages : false)"
               class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
               title="បន្ទាប់"
             >
@@ -1320,7 +1474,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onActivated, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onActivated, onUnmounted, nextTick, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
@@ -1352,7 +1506,7 @@ const activeTab = ref('elibrary');
 
 const availableTabs = computed(() => {
   const tabs = [
-    { id: 'elibrary', label: `📖 បណ្ណាល័យឌីជីថល ថ្នាក់ទី៧-១២ (${eLibraryBooks.value.length})` }
+    { id: 'elibrary', label: `📖 បណ្ណាល័យឌីជីថល ថ្នាក់ទី៧-១២ (${stats.value.digital_books || eLibraryBooks.value.length})` }
   ];
   if (isAdmin.value) {
     tabs.push({ id: 'analytics', label: `📊 ស្ថិតិ & ផ្ទាំងគ្រប់គ្រង (${stats.value.digital_books || eLibraryBooks.value.length})` });
@@ -1422,7 +1576,7 @@ try {
 } catch (e) {}
 
 const hasInstantCache = Boolean(initialCachedLib?.books && initialCachedLib.books.length > 0);
-const isLoading = ref(!hasInstantCache);
+const isLoading = ref(false); // manage-data (physical books / borrows tabs) loading flag
 
 const stats = ref(initialCachedLib?.stats || {
   total: 0,
@@ -1441,6 +1595,73 @@ const borrowsList = ref([]);
 const categoriesList = ref(initialCachedLib?.categories || []);
 const studentsList = ref([]);
 
+// --- Paginated E-Library: server-side search/filter + infinite scroll + SWR page cache ---
+const ELIB_PER_PAGE = 30;
+const elibraryBooks = ref([]);
+const elibraryPagination = ref(null);
+const elibraryFacets = ref(null);
+const isLoadingElibrary = ref(false);
+const isLoadingMore = ref(false);
+const elibraryError = ref(false);
+const manageLoaded = ref(false);
+const debouncedSearch = ref('');
+const elibrarySentinelRef = ref(null);
+const paginationTotal = computed(() => elibraryPagination.value?.total ?? elibraryBooks.value.length);
+const hasMoreElibrary = computed(() => !!elibraryPagination.value && elibraryPagination.value.current_page < elibraryPagination.value.last_page);
+let elibrarySeq = 0;
+const elibraryLoadedKey = ref('');
+let elibraryErrorStage = '';
+let elibraryAbortCtrl = null;
+let searchDebounceTimer = null;
+let sentinelObserver = null;
+
+const PAGE_CACHE_KEY = 'pdt_library_pagecache_v6';
+const PAGE_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+const elibraryFilterKey = () => JSON.stringify({
+  g: normalizeGrade(selectedGrade.value),
+  s: String(selectedSubjectId.value || ''),
+  l: selectedLevel.value || '',
+  sf: subFilter.value,
+  q: debouncedSearch.value.trim(),
+  ids: subFilter.value === 'bookmarks' ? bookmarkedIds.value.join(',')
+    : (subFilter.value === 'recent' ? recentlyViewedIds.value.join(',') : ''),
+});
+
+const readElibraryPageCache = (key) => {
+  try {
+    const raw = localStorage.getItem(PAGE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.key !== key || !Array.isArray(parsed.books)) return null;
+    if (Date.now() - (Number(parsed.savedAt) || 0) > PAGE_CACHE_MAX_AGE) {
+      localStorage.removeItem(PAGE_CACHE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch (e) {
+    try { localStorage.removeItem(PAGE_CACHE_KEY); } catch (_) {}
+    return null;
+  }
+};
+
+const writeElibraryPageCache = () => {
+  try {
+    localStorage.setItem(PAGE_CACHE_KEY, JSON.stringify({
+      key: elibraryFilterKey(),
+      books: elibraryBooks.value,
+      pagination: elibraryPagination.value,
+      facets: elibraryFacets.value,
+      subjects: subjectsList.value,
+      categories: categoriesList.value,
+      stats: stats.value,
+      savedAt: Date.now(),
+    }));
+  } catch (e) {
+    try { localStorage.removeItem(PAGE_CACHE_KEY); } catch (_) {}
+  }
+};
+
 // LocalStorage Reading Memory
 const bookmarkedIds = ref([]);
 const recentlyViewedIds = ref([]);
@@ -1458,17 +1679,21 @@ const loadLocalStorageData = () => {
     const savedPages = localStorage.getItem('pdt_library_pages');
     if (savedPages) readingPagesMap.value = JSON.parse(savedPages);
 
-    // Instant SWR Cache: Render books and subjects in 0.001s without any waiting!
-    const cachedLib = localStorage.getItem('pdt_library_cache_v5');
-    if (cachedLib) {
-      const parsed = JSON.parse(cachedLib);
-      if (parsed.books && parsed.books.length > 0) {
-        booksList.value = parsed.books;
-        if (parsed.subjects) subjectsList.value = parsed.subjects;
-        if (parsed.categories) categoriesList.value = parsed.categories;
-        if (parsed.stats) stats.value = { ...stats.value, ...parsed.stats };
-        isLoading.value = false; // Show immediately!
-      }
+    // Instant paint: SWR page cache (v6) for current filters; background fetch revalidates.
+    const cachedPage = readElibraryPageCache(elibraryFilterKey());
+    if (cachedPage && cachedPage.books.length > 0) {
+      elibraryBooks.value = cachedPage.books;
+      elibraryPagination.value = cachedPage.pagination || null;
+      elibraryFacets.value = cachedPage.facets || null;
+      if (cachedPage.subjects && cachedPage.subjects.length > 0) subjectsList.value = cachedPage.subjects;
+      if (cachedPage.categories && cachedPage.categories.length > 0) categoriesList.value = cachedPage.categories;
+      if (cachedPage.stats) stats.value = { ...stats.value, ...cachedPage.stats };
+    } else if (initialCachedLib && initialCachedLib.books && initialCachedLib.books.length > 0) {
+      // Legacy v5 cache: seed subjects/categories/stats already done at ref init;
+      // seed first page of digital books so first paint is instant, then revalidate.
+      elibraryBooks.value = initialCachedLib.books
+        .filter(b => b.external_pdf_url && String(b.external_pdf_url).trim() !== '')
+        .slice(0, ELIB_PER_PAGE);
     }
   } catch (e) {
     console.error('Failed to load localStorage data:', e);
@@ -1506,6 +1731,27 @@ const showManageSubjectsModal = ref(false);
 const showBorrowModal = ref(false);
 const showEditBorrowModal = ref(false);
 const showPdfReaderModal = ref(false);
+const readerLoading = ref(false);
+const readerError = ref(false);
+const readerTimedOut = ref(false);
+const readerNonce = ref(0);
+const pdfJsAttempting = ref(false);
+const usePdfJsViewer = ref(false);
+const pdfJsScrollRef = ref(null);
+const pdfJsPages = ref([]);
+const pdfJsNumPages = ref(0);
+const pdfJsProgress = ref(0);
+const pdfZoom = ref(100);
+let readerOpenedAt = 0;
+let readerTimeoutId = null;
+let pdfJsLoadId = 0;
+let pdfJsDoc = null;
+let pdfJsLib = null;
+let pdfJsObserver = null;
+let pdfJsFailedForUrl = '';
+const pdfCanvasEls = new Map();
+const pdfRenderedPages = new Set();
+let readerHostsWarmed = false;
 const showControls = ref(true);
 const currentBook = ref(null);
 const currentPdfUrl = ref('');
@@ -1650,10 +1896,7 @@ const sortBooksCanonically = (books) => {
   });
 };
 
-const eLibraryBooks = computed(() => {
-  const valid = booksList.value.filter(b => b.external_pdf_url && b.external_pdf_url.trim() !== '');
-  return sortBooksCanonically(valid);
-});
+const eLibraryBooks = computed(() => elibraryBooks.value); // paginated (server-filtered) digital books
 
 const brokenBooks = computed(() => {
   return booksList.value.filter(b => b.is_broken_link || !b.external_pdf_url);
@@ -1679,11 +1922,18 @@ const isLiteratureSubject = (subjId) => {
 
 const countForGrade = (grade) => {
   const target = normalizeGrade(grade);
+  const f = elibraryFacets.value;
+  if (f && f.by_grade) {
+    if (selectedSubjectId.value && !isLiteratureSubject(selectedSubjectId.value)) {
+      return f.by_grade_subject?.[`${target}|${selectedSubjectId.value}`] ?? 0;
+    }
+    return f.by_grade[target] ?? 0;
+  }
   if (selectedSubjectId.value && !isLiteratureSubject(selectedSubjectId.value)) {
     const subName = getSubjectName(selectedSubjectId.value);
-    return eLibraryBooks.value.filter(b => 
-      normalizeGrade(b.grade) === target && 
-      (String(b.course_subject_id) === String(selectedSubjectId.value) || 
+    return eLibraryBooks.value.filter(b =>
+      normalizeGrade(b.grade) === target &&
+      (String(b.course_subject_id) === String(selectedSubjectId.value) ||
        (subName && b.subject_name === subName) ||
        (b.id === 997 && (subName.includes('ជីវ') || subName.includes('រូប') || subName.includes('ប្រវត្តិ'))))
     ).length;
@@ -1692,12 +1942,18 @@ const countForGrade = (grade) => {
 };
 
 const countForSubject = (subjectId) => {
+  const f = elibraryFacets.value;
+  if (f && (f.by_subject || f.lit_count !== undefined)) {
+    if (isLiteratureSubject(subjectId)) return f.lit_count ?? 0;
+    if (selectedGrade.value) return f.by_grade_subject?.[`${normalizeGrade(selectedGrade.value)}|${subjectId}`] ?? 0;
+    return f.by_subject?.[subjectId] ?? 0;
+  }
   if (isLiteratureSubject(subjectId)) {
     return eLibraryBooks.value.filter(b => isLitBook(b)).length;
   }
   const subName = getSubjectName(subjectId);
   const matchesSub = (b) => (
-    String(b.course_subject_id) === String(subjectId) || 
+    String(b.course_subject_id) === String(subjectId) ||
     (subName && b.subject_name === subName) ||
     (b.id === 997 && (subName.includes('ជីវ') || subName.includes('រូប') || subName.includes('ប្រវត្តិ')))
   );
@@ -1707,6 +1963,7 @@ const countForSubject = (subjectId) => {
   }
   return eLibraryBooks.value.filter(matchesSub).length;
 };
+
 
 // Sort subjects according to MoEYS national curriculum canonical order
 const sortedSubjectsList = computed(() => {
@@ -1857,55 +2114,12 @@ const resetFilters = () => {
 };
 
 const filteredELibraryBooks = computed(() => {
-  let list = eLibraryBooks.value;
-
-  // Sub filter
-  if (subFilter.value === 'bookmarks') {
-    list = list.filter(b => bookmarkedIds.value.includes(b.id));
-  } else if (subFilter.value === 'recent') {
-    list = list.filter(b => recentlyViewedIds.value.includes(b.id));
+  // Server already filters (grade/subject/level/search/ids) and orders canonically.
+  if (subFilter.value === 'recent') {
+    const order = recentlyViewedIds.value;
+    return [...elibraryBooks.value].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   }
-
-  // Subject filter
-  if (selectedSubjectId.value) {
-    if (isLiteratureSubject(selectedSubjectId.value)) {
-      list = list.filter(b => isLitBook(b));
-    } else {
-      const subName = getSubjectName(selectedSubjectId.value);
-      list = list.filter(b => 
-        String(b.course_subject_id) === String(selectedSubjectId.value) || 
-        (subName && b.subject_name === subName) ||
-        (b.id === 997 && (subName.includes('ជីវ') || subName.includes('រូប') || subName.includes('ប្រវត្តិ')))
-      );
-    }
-  }
-
-  // Grade filter (handles both Khmer digits and standard digits; grade-independent for literature)
-  if (selectedGrade.value) {
-    const target = normalizeGrade(selectedGrade.value);
-    const isViewingLit = selectedSubjectId.value && isLiteratureSubject(selectedSubjectId.value);
-    if (!isViewingLit) {
-      list = list.filter(b => normalizeGrade(b.grade) === target);
-    }
-  }
-
-  // Level filter
-  if (selectedLevel.value) {
-    list = list.filter(b => b.level === selectedLevel.value);
-  }
-
-  // Search query
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase().trim();
-    list = list.filter(b => 
-      (b.title && b.title.toLowerCase().includes(q)) || 
-      (b.author && b.author.toLowerCase().includes(q)) || 
-      (b.subject_name && b.subject_name.toLowerCase().includes(q)) || 
-      (b.isbn && b.isbn.toLowerCase().includes(q))
-    );
-  }
-
-  return sortBooksCanonically(list);
+  return elibraryBooks.value;
 });
 
 const filteredBooks = computed(() => {
@@ -2161,48 +2375,180 @@ const onSubjectWheel = (e) => {
   }
 };
 
-// Fetch Library Data (Stale-While-Revalidate)
-const fetchLibraryData = async () => {
-  if (booksList.value.length === 0) {
-    isLoading.value = true;
+const buildElibraryParams = (pageNum) => {
+  const params = { paginate: 1, per_page: ELIB_PER_PAGE, page: pageNum, digital_only: 1 };
+  const q = debouncedSearch.value.trim();
+  if (q) params.search = q;
+  if (selectedGrade.value) params.grade = normalizeGrade(selectedGrade.value);
+  if (selectedSubjectId.value) params.subject_id = selectedSubjectId.value;
+  if (selectedLevel.value) params.level = selectedLevel.value;
+  if (subFilter.value === 'bookmarks' && bookmarkedIds.value.length > 0) params.ids = bookmarkedIds.value.join(',');
+  if (subFilter.value === 'recent' && recentlyViewedIds.value.length > 0) params.ids = recentlyViewedIds.value.join(',');
+  return params;
+};
+
+const applyLibraryMeta = (data) => {
+  if (!data) return;
+  if (data.user) {
+    currentUser.value = { ...currentUser.value, ...data.user };
+  }
+  if (Array.isArray(data.subjects) && data.subjects.length > 0) subjectsList.value = data.subjects;
+  if (Array.isArray(data.categories) && data.categories.length > 0) categoriesList.value = data.categories;
+  if (data.stats) stats.value = { ...stats.value, ...data.stats };
+  if (!availableTabs.value.some(t => t.id === activeTab.value)) {
+    activeTab.value = 'elibrary';
+  }
+};
+
+const fetchElibraryPage = async (pageNum, { reset = false } = {}) => {
+  if (!reset && (isLoadingElibrary.value || isLoadingMore.value)) return;
+  const seq = ++elibrarySeq;
+  if (elibraryAbortCtrl) { try { elibraryAbortCtrl.abort(); } catch (_) {} }
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  elibraryAbortCtrl = ctrl;
+  if (reset) isLoadingElibrary.value = true;
+  else isLoadingMore.value = true;
+  const requestKey = elibraryFilterKey();
+  if (reset && elibraryLoadedKey.value && elibraryLoadedKey.value !== requestKey) {
+    // Filter changed: drop previous filter's books so stale results never mix with new ones.
+    elibraryBooks.value = [];
+    elibraryPagination.value = null;
   }
   try {
-    const res = await axios.get('/api/library');
-    if (res.data) {
-      if (res.data.user) {
-        currentUser.value = { ...currentUser.value, ...res.data.user };
+    const res = await axios.get('/api/library', {
+      params: buildElibraryParams(pageNum),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (seq !== elibrarySeq) return; // stale response (filters changed) — ignore
+    const items = res.data.books || res.data.data || [];
+    elibraryError.value = false;
+    elibraryErrorStage = '';
+    elibraryLoadedKey.value = requestKey;
+    if (reset) {
+      const prevBooks = elibraryBooks.value;
+      const prevPagination = elibraryPagination.value;
+      const samePrefix = prevBooks.length > items.length
+        && prevPagination && prevPagination.current_page > 1
+        && prevPagination.total === res.data.pagination?.total
+        && items.every((b, i) => prevBooks[i]?.id === b.id);
+      if (samePrefix) {
+        // Cached deeper pages still valid — keep scroll depth, refresh page-1 objects.
+        elibraryBooks.value = [...items, ...prevBooks.slice(items.length)];
+        elibraryPagination.value = { ...res.data.pagination, current_page: prevPagination.current_page };
+      } else {
+        elibraryBooks.value = items;
+        elibraryPagination.value = res.data.pagination || null;
       }
-      stats.value = res.data.stats || stats.value;
-      booksList.value = res.data.books || [];
-      subjectsList.value = res.data.subjects || [];
-      borrowsList.value = res.data.borrows || [];
-      categoriesList.value = res.data.categories || [];
-      studentsList.value = [...(res.data.students || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'km'));
+    } else {
+      const seen = new Set(elibraryBooks.value.map(b => b.id));
+      const fresh = items.filter(b => !seen.has(b.id));
+      if (fresh.length > 0) elibraryBooks.value = [...elibraryBooks.value, ...fresh];
+      elibraryPagination.value = res.data.pagination || elibraryPagination.value;
+    }
+    if (res.data.facets) elibraryFacets.value = res.data.facets;
+    applyLibraryMeta(res.data);
+    writeElibraryPageCache();
+  } catch (err) {
+    if (seq !== elibrarySeq || err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+    console.error('Failed to fetch library page:', err);
+    elibraryError.value = true;
+    elibraryErrorStage = reset ? 'reset' : 'more';
+  } finally {
+    if (seq === elibrarySeq) {
+      isLoadingElibrary.value = false;
+      isLoadingMore.value = false;
+    }
+  }
+};
 
-      // Save to localStorage SWR cache so future page visits render instantly
+const resetElibrary = () => fetchElibraryPage(1, { reset: true });
+
+const loadMoreElibrary = () => {
+  if (!hasMoreElibrary.value || isLoadingElibrary.value || isLoadingMore.value) return;
+  fetchElibraryPage((elibraryPagination.value?.current_page || 1) + 1);
+};
+
+const retryElibraryFetch = () => {
+  elibraryError.value = false;
+  if (elibraryErrorStage === 'reset' || elibraryBooks.value.length === 0) resetElibrary();
+  else loadMoreElibrary();
+};
+
+const fetchManageData = async (force = false) => {
+  if (manageLoaded.value && !force) return;
+  isLoading.value = true;
+  try {
+    const res = await axios.get('/api/library', { params: { _t: Date.now() } });
+    if (res.data) {
+      booksList.value = res.data.books || [];
+      borrowsList.value = res.data.borrows || [];
+      studentsList.value = [...(res.data.students || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'km'));
       try {
         localStorage.removeItem('pdt_library_cache_v4');
         localStorage.removeItem('pdt_library_cache_v3');
-        localStorage.setItem('pdt_library_cache_v5', JSON.stringify({
-          books: booksList.value,
-          subjects: subjectsList.value,
-          categories: categoriesList.value,
-          stats: stats.value,
-          _cachedAt: Date.now()
-        }));
       } catch (e) {}
-
-      // If current activeTab is not permitted for this role, default to elibrary
-      if (!availableTabs.value.some(t => t.id === activeTab.value)) {
-        activeTab.value = 'elibrary';
-      }
+      manageLoaded.value = true;
+      applyLibraryMeta(res.data);
     }
   } catch (err) {
-    console.error('Failed to fetch library:', err);
+    console.error('Failed to fetch manage library data:', err);
   } finally {
     isLoading.value = false;
   }
 };
+
+// Orchestrator kept for existing call sites (mutations / activation):
+// always revalidate e-library page 1; refresh manage data only if already loaded.
+const fetchLibraryData = async () => {
+  const tasks = [resetElibrary()];
+  if (manageLoaded.value) tasks.push(fetchManageData(true));
+  await Promise.allSettled(tasks);
+};
+
+const setupElibrarySentinel = () => {
+  if (sentinelObserver) { sentinelObserver.disconnect(); sentinelObserver = null; }
+  if (!elibrarySentinelRef.value) return;
+  sentinelObserver = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) loadMoreElibrary();
+  }, { rootMargin: '600px 0px 600px 0px', threshold: 0 });
+  sentinelObserver.observe(elibrarySentinelRef.value);
+};
+
+watch([selectedGrade, selectedSubjectId, selectedLevel], () => {
+  if (activeTab.value === 'elibrary') resetElibrary();
+});
+
+watch(subFilter, () => {
+  if (activeTab.value === 'elibrary') resetElibrary();
+});
+
+watch(bookmarkedIds, () => {
+  if (activeTab.value === 'elibrary' && subFilter.value === 'bookmarks') resetElibrary();
+}, { deep: true });
+
+watch(recentlyViewedIds, () => {
+  if (activeTab.value === 'elibrary' && subFilter.value === 'recent') resetElibrary();
+}, { deep: true });
+
+watch(searchQuery, (q) => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    debouncedSearch.value = q.trim();
+    if (activeTab.value === 'elibrary') resetElibrary();
+  }, 400);
+});
+
+watch(activeTab, (tab) => {
+  if (tab === 'books' || tab === 'borrows' || tab === 'analytics') {
+    fetchManageData();
+  } else if (tab === 'elibrary') {
+    if (searchQuery.value.trim() !== debouncedSearch.value) {
+      debouncedSearch.value = searchQuery.value.trim();
+      resetElibrary();
+    } else if (elibraryBooks.value.length === 0 && !isLoadingElibrary.value) resetElibrary();
+    nextTick(() => setupElibrarySentinel());
+  }
+});
 
 // Auto-hide Header on Scroll (Mobile-First Scroll Direction Detection)
 const headerRef = ref(null);
@@ -2271,14 +2617,19 @@ onMounted(() => {
     selectedGrade.value = String(route.query.grade);
   }
   loadLocalStorageData();
-  fetchLibraryData();
+  resetElibrary();
   nextTick(() => {
     setupScrollListeners();
+    setupElibrarySentinel();
   });
 });
 
 onUnmounted(() => {
   cleanupScrollListeners();
+  if (sentinelObserver) { sentinelObserver.disconnect(); sentinelObserver = null; }
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+  teardownPdfJs();
+  clearReaderTimeout();
 });
 
 onActivated(() => {
@@ -2286,16 +2637,259 @@ onActivated(() => {
   isHeaderHidden.value = false;
 });
 
+// --- Smart PDF Reader: PDF.js for direct PDFs (with Google Viewer fallback) + unified loading overlay ---
+const warmReaderHosts = () => {
+  if (readerHostsWarmed || typeof document === 'undefined') return;
+  readerHostsWarmed = true;
+  ['https://docs.google.com', 'https://drive.google.com'].forEach((href) => {
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = href;
+    link.crossOrigin = 'anonymous';
+    document.head.appendChild(link);
+  });
+};
+
+const shouldTryPdfJs = (url) => {
+  if (!url) return false;
+  if (url.includes('drive.google.com')) return false;
+  if (url.startsWith('/') || url.includes('localhost') || url.includes('127.0.0.1')) return true;
+  return isDirectPdf(url);
+};
+
+const clearReaderTimeout = () => {
+  if (readerTimeoutId) { clearTimeout(readerTimeoutId); readerTimeoutId = null; }
+};
+
+const hideReaderLoading = () => {
+  readerLoading.value = false;
+  readerTimedOut.value = false;
+  clearReaderTimeout();
+};
+
+const startReaderTimeout = () => {
+  clearReaderTimeout();
+  readerTimeoutId = setTimeout(() => {
+    if (readerLoading.value) {
+      readerLoading.value = false;
+      readerTimedOut.value = true;
+    }
+  }, 15000);
+};
+
+const onReaderIframeLoad = () => {
+  // NOTE: iframe load only means the viewer shell loaded — not that PDF pages are ready.
+  // We use it with a minimum display time as a reasonable readiness signal, plus the timeout fallback.
+  if (!readerLoading.value || usePdfJsViewer.value) return;
+  const token = readerOpenedAt;
+  const wait = Math.max(0, 900 - (Date.now() - token));
+  setTimeout(() => {
+    if (readerOpenedAt === token && readerLoading.value) hideReaderLoading();
+  }, wait);
+};
+
+const setPdfCanvasRef = (num, el) => {
+  if (el) {
+    pdfCanvasEls.set(num, el);
+    el.dataset.pdfPage = String(num);
+  } else {
+    pdfCanvasEls.delete(num);
+  }
+};
+
+const renderPdfPage = async (num) => {
+  const doc = pdfJsDoc;
+  if (!doc || pdfRenderedPages.has(num)) return;
+  const wrap = pdfCanvasEls.get(num);
+  if (!wrap) return;
+  const canvas = wrap.querySelector('canvas');
+  if (!canvas) return;
+  pdfRenderedPages.add(num);
+  try {
+    const page = await doc.getPage(num);
+    const baseVp = page.getViewport({ scale: 1 });
+    const cssW = wrap.clientWidth || 800;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vp = page.getViewport({ scale: (cssW * dpr) / baseVp.width });
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  } catch (e) {
+    pdfRenderedPages.delete(num);
+    console.warn('PDF.js page render failed:', num, e);
+  }
+};
+
+const setupPdfJsObserver = () => {
+  if (pdfJsObserver) { pdfJsObserver.disconnect(); pdfJsObserver = null; }
+  const rootEl = pdfJsScrollRef.value;
+  if (!rootEl) return;
+  pdfJsObserver = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      const num = Number(en.target.dataset?.pdfPage || 0);
+      if (!num) return;
+      if (en.isIntersecting) {
+        currentPageInput.value = num;
+        renderPdfPage(num);
+      }
+    });
+  }, { root: rootEl, rootMargin: '800px 0px 800px 0px', threshold: 0 });
+  pdfCanvasEls.forEach((el) => pdfJsObserver.observe(el));
+};
+
+const scrollPdfToPage = (num) => {
+  const el = pdfCanvasEls.get(num);
+  const container = pdfJsScrollRef.value;
+  if (!el || !container) return;
+  const r = el.getBoundingClientRect();
+  const cr = container.getBoundingClientRect();
+  const top = container.scrollTop + (r.top - cr.top) - (showControls.value ? 76 : 12);
+  container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  currentPageInput.value = num;
+};
+
+const teardownPdfJs = () => {
+  pdfJsLoadId++;
+  pdfJsAttempting.value = false;
+  usePdfJsViewer.value = false;
+  pdfJsPages.value = [];
+  pdfRenderedPages.clear();
+  pdfCanvasEls.clear();
+  if (pdfJsObserver) { pdfJsObserver.disconnect(); pdfJsObserver = null; }
+  if (pdfJsDoc) {
+    try { pdfJsDoc.destroy(); } catch (_) {}
+    pdfJsDoc = null;
+  }
+  pdfJsNumPages.value = 0;
+  pdfJsProgress.value = 0;
+};
+
+const loadPdfJsViewer = async (url) => {
+  const loadId = ++pdfJsLoadId;
+  startReaderTimeout(); // hang guard: getDocument must never leave infinite loading
+  pdfJsAttempting.value = true;
+  usePdfJsViewer.value = false;
+  pdfJsPages.value = [];
+  pdfRenderedPages.clear();
+  pdfCanvasEls.clear();
+  pdfJsProgress.value = 0;
+  try {
+    if (!pdfJsLib) {
+      pdfJsLib = await import('pdfjs-dist');
+      const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+      pdfJsLib.GlobalWorkerOptions.workerSrc = worker.default;
+    }
+    if (loadId !== pdfJsLoadId) return;
+    const task = pdfJsLib.getDocument({ url, disableStream: false, disableRange: false });
+    task.onProgress = ({ loaded, total }) => {
+      if (loadId === pdfJsLoadId && total > 0) pdfJsProgress.value = Math.round((loaded / total) * 100);
+    };
+    const doc = await task.promise;
+    if (loadId !== pdfJsLoadId) { try { doc.destroy(); } catch (_) {} return; }
+    pdfJsDoc = doc;
+    pdfJsNumPages.value = doc.numPages;
+    const firstPage = await doc.getPage(1);
+    const vp1 = firstPage.getViewport({ scale: 1 });
+    pdfJsPages.value = Array.from({ length: doc.numPages }, (_, i) => ({
+      num: i + 1,
+      aspect: `${Math.round(vp1.width)} / ${Math.round(vp1.height)}`,
+    }));
+    usePdfJsViewer.value = true;
+    pdfJsAttempting.value = false;
+    await nextTick();
+    setupPdfJsObserver();
+    await renderPdfPage(1);
+    pdfJsProgress.value = 100;
+    hideReaderLoading();
+    const lastPage = getLastPage(currentBook.value?.id);
+    if (lastPage && lastPage > 1) setTimeout(() => scrollPdfToPage(lastPage), 60);
+  } catch (e) {
+    if (loadId !== pdfJsLoadId) return;
+    console.warn('PDF.js failed — falling back to Google Viewer:', e);
+    pdfJsFailedForUrl = url;
+    pdfJsAttempting.value = false;
+    usePdfJsViewer.value = false;
+    startReaderTimeout();
+  }
+};
+
+const retryReader = () => {
+  readerError.value = false;
+  readerTimedOut.value = false;
+  readerLoading.value = true;
+  readerOpenedAt = Date.now();
+  readerNonce.value++;
+  if (isSeavphevBook.value) { readerLoading.value = false; return; }
+  if (usePdfJsViewer.value || (shouldTryPdfJs(currentPdfUrl.value) && pdfJsFailedForUrl !== currentPdfUrl.value)) {
+    loadPdfJsViewer(currentPdfUrl.value);
+  } else {
+    startReaderTimeout();
+  }
+};
+
+const onReaderPrevPage = () => {
+  if (isSeavphevBook.value) { prevLesson(); return; }
+  if (usePdfJsViewer.value) {
+    const t = Math.max(1, (currentPageInput.value || 1) - 1);
+    scrollPdfToPage(t);
+    return;
+  }
+  currentPageInput.value = Math.max(1, currentPageInput.value - 1);
+};
+
+const onReaderNextPage = () => {
+  if (isSeavphevBook.value) { nextLesson(); return; }
+  if (usePdfJsViewer.value) {
+    const t = Math.min(pdfJsNumPages.value || 1, (currentPageInput.value || 1) + 1);
+    scrollPdfToPage(t);
+    return;
+  }
+  currentPageInput.value = currentPageInput.value + 1;
+};
+
+watch(pdfZoom, async () => {
+  if (!usePdfJsViewer.value) return;
+  const rendered = [...pdfRenderedPages];
+  pdfRenderedPages.clear();
+  await nextTick();
+  rendered.forEach((n) => renderPdfPage(n));
+});
+
+watch(showPdfReaderModal, (open) => {
+  if (!open) {
+    teardownPdfJs();
+    readerLoading.value = false;
+    readerError.value = false;
+    readerTimedOut.value = false;
+    clearReaderTimeout();
+  }
+});
+
 // PDF Reader Actions
 const openPdfReader = async (book) => {
   if (!book?.external_pdf_url) return;
+  teardownPdfJs();
   currentBook.value = book;
   currentPdfUrl.value = book.external_pdf_url;
   currentPdfTitle.value = book.title;
   currentPageInput.value = getLastPage(book.id) || 1;
   pageSavedMessage.value = '';
   showControls.value = true;
+  readerError.value = false;
+  readerTimedOut.value = false;
+  readerLoading.value = true;
+  pdfJsProgress.value = 0;
+  pdfZoom.value = 100;
+  readerOpenedAt = Date.now();
   showPdfReaderModal.value = true;
+  warmReaderHosts();
+  if (isSeavphevBook.value) {
+    readerLoading.value = false;
+  } else if (shouldTryPdfJs(currentPdfUrl.value)) {
+    loadPdfJsViewer(currentPdfUrl.value);
+  } else {
+    startReaderTimeout();
+  }
 
   recordRecentlyViewed(book.id);
 
