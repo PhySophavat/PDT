@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 leading-relaxed">
     <!-- Header -->
     <PageHeader 
       :title="$t('examinations.title')" 
@@ -17,12 +17,12 @@
     <!-- 4 Statistics Summary Cards (Compact 2-col on mobile, refined badges) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <!-- 1. Exam List -->
-      <div class="bg-white rounded-2xl py-3 px-3.5 sm:px-4 border border-slate-100 shadow-sm flex items-center justify-between hover:border-slate-200 transition-all">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl py-3 px-3.5 sm:px-4 border border-black/5 dark:border-white/10 shadow-xs flex items-center justify-between hover:border-black/10 dark:hover:border-white/20 transition-all">
         <div class="min-w-0 pr-2">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{{ $t('examinations.examList') }}</p>
-          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight">{{ examsList.length }}</h3>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 truncate">{{ $t('examinations.examList') }}</p>
+          <h3 class="text-xl sm:text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50 mt-0.5 tracking-tight">{{ examsList.length }}</h3>
         </div>
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100/60 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
@@ -30,12 +30,12 @@
       </div>
 
       <!-- 2. Exam Scores -->
-      <div class="bg-white rounded-2xl py-3 px-3.5 sm:px-4 border border-slate-100 shadow-sm flex items-center justify-between hover:border-slate-200 transition-all">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl py-3 px-3.5 sm:px-4 border border-black/5 dark:border-white/10 shadow-xs flex items-center justify-between hover:border-black/10 dark:hover:border-white/20 transition-all">
         <div class="min-w-0 pr-2">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{{ $t('examinations.scores') }}</p>
-          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight">{{ totalScoresCount }}</h3>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 truncate">{{ $t('examinations.scores') }}</p>
+          <h3 class="text-xl sm:text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50 mt-0.5 tracking-tight">{{ totalScoresCount }}</h3>
         </div>
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-100/60 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
           </svg>
@@ -43,12 +43,12 @@
       </div>
 
       <!-- 3. Pass Rate -->
-      <div class="bg-white rounded-2xl py-3 px-3.5 sm:px-4 border border-slate-100 shadow-sm flex items-center justify-between hover:border-slate-200 transition-all">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl py-3 px-3.5 sm:px-4 border border-black/5 dark:border-white/10 shadow-xs flex items-center justify-between hover:border-black/10 dark:hover:border-white/20 transition-all">
         <div class="min-w-0 pr-2">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{{ $t('examinations.passRate') }}</p>
-          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight">{{ computedPassRate }}</h3>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 truncate">{{ $t('examinations.passRate') }}</p>
+          <h3 class="text-xl sm:text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50 mt-0.5 tracking-tight">{{ computedPassRate }}</h3>
         </div>
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100/60 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
           </svg>
@@ -56,12 +56,12 @@
       </div>
 
       <!-- 4. Total Classes -->
-      <div class="bg-white rounded-2xl py-3 px-3.5 sm:px-4 border border-slate-100 shadow-sm flex items-center justify-between hover:border-slate-200 transition-all">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl py-3 px-3.5 sm:px-4 border border-black/5 dark:border-white/10 shadow-xs flex items-center justify-between hover:border-black/10 dark:hover:border-white/20 transition-all">
         <div class="min-w-0 pr-2">
-          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{{ $t('classes.totalClasses') }}</p>
-          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight">{{ classesList.length }}</h3>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 truncate">{{ $t('classes.totalClasses') }}</p>
+          <h3 class="text-xl sm:text-2xl font-bold tabular-nums text-slate-900 dark:text-zinc-50 mt-0.5 tracking-tight">{{ classesList.length }}</h3>
         </div>
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100/60 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-400 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"/>
           </svg>
@@ -75,17 +75,17 @@
       <FilterBar>
         <template #left>
           <div class="flex items-center gap-2 text-xs">
-            <span class="font-medium text-slate-700">កម្រិតនិទ្ទេស:</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">A: 90-100</span>
-            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">B: 80-89</span>
-            <span class="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 font-bold">C: 70-79</span>
-            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold">D: 60-69</span>
-            <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">F: &lt;50</span>
+            <span class="font-medium text-slate-700 dark:text-zinc-200">កម្រិតនិទ្ទេស:</span>
+            <span class="whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-400 dark:border-emerald-400/20">A: 90-100</span>
+            <span class="whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border bg-blue-500/10 text-blue-700 border-blue-500/20 dark:bg-blue-400/15 dark:text-blue-400 dark:border-blue-400/20">B: 80-89</span>
+            <span class="whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border bg-cyan-500/10 text-cyan-700 border-cyan-500/20 dark:bg-cyan-400/15 dark:text-cyan-400 dark:border-cyan-400/20">C: 70-79</span>
+            <span class="whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border bg-amber-500/10 text-amber-700 border-amber-500/20 dark:bg-amber-400/15 dark:text-amber-400 dark:border-amber-400/20">D: 60-69</span>
+            <span class="whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border bg-rose-500/10 text-rose-700 border-rose-500/20 dark:bg-rose-400/15 dark:text-rose-400 dark:border-rose-400/20">F: &lt;50</span>
           </div>
         </template>
 
         <template #right>
-          <select v-model="examTypeFilter" class="px-3.5 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-medium focus:outline-none">
+          <select v-model="examTypeFilter" class="px-3.5 py-1.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-200 rounded-xl text-xs font-medium focus:outline-none">
             <option value="">{{ $t('common.all') }} ប្រភេទប្រឡង</option>
             <option value="ឆមាស">ប្រឡងឆមាស</option>
             <option value="ប្រចាំខែ">ប្រឡងប្រចាំខែ</option>
@@ -98,45 +98,45 @@
       <DataTable :loading="isLoadingExams" :empty="filteredExams.length === 0" :colSpan="7" loadingText="កំពុងទាញយកទិន្នន័យការប្រឡង...">
         <template #header>
           <tr>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('examinations.examName') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('examinations.examType') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.academicYear') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('examinations.examDate') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('examinations.semester') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('common.status') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-right">{{ $t('common.actions') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('examinations.examName') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('examinations.examType') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.academicYear') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('examinations.examDate') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('examinations.semester') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('common.status') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-right">{{ $t('common.actions') }}</th>
           </tr>
         </template>
 
         <template #body>
           <tr v-if="filteredExams.length === 0">
-            <td colspan="7" class="py-10 text-center text-slate-400">{{ $t('common.noData') }}</td>
+            <td colspan="7" class="py-10 text-center text-slate-400 dark:text-zinc-500">{{ $t('common.noData') }}</td>
           </tr>
-          <tr v-for="ex in filteredExams" :key="ex.id" class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 px-4 font-bold text-slate-800">
-              <span class="text-blue-600 block">{{ ex.title }}</span>
-              <span class="text-xs text-slate-400 font-normal">បញ្ចូលពិន្ទុបាន: {{ ex.scores_count || 0 }} កំណត់ត្រា</span>
+          <tr v-for="ex in filteredExams" :key="ex.id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition-colors">
+            <td class="py-3 px-4 font-bold text-slate-800 dark:text-zinc-100">
+              <span class="text-blue-600 dark:text-blue-400 block">{{ ex.title }}</span>
+              <span class="text-xs text-slate-400 dark:text-zinc-500 font-normal">បញ្ចូលពិន្ទុបាន: {{ ex.scores_count || 0 }} កំណត់ត្រា</span>
             </td>
-            <td class="py-3 px-4 text-slate-600 font-medium">{{ ex.exam_type }}</td>
-            <td class="py-3 px-4 font-mono text-slate-600 text-xs">{{ ex.academic_year }}</td>
-            <td class="py-3 px-4 text-slate-600 text-xs">{{ ex.start_date || 'N/A' }} ដល់ {{ ex.end_date || 'N/A' }}</td>
-            <td class="py-3 px-4 text-center font-semibold text-slate-700">{{ ex.term || `ឆមាសទី ${ex.semester}` }}</td>
+            <td class="py-3 px-4"><span :class="examTypeClass(ex.exam_type)">{{ examTypeLabel(ex.exam_type) }}</span></td>
+            <td class="py-3 px-4 font-mono text-slate-600 dark:text-zinc-400 text-xs whitespace-nowrap">{{ ex.academic_year }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400 text-xs">{{ ex.start_date || 'N/A' }} ដល់ {{ ex.end_date || 'N/A' }}</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">{{ ex.term || `ឆមាសទី ${ex.semester}` }}</td>
             <td class="py-3 px-4 text-center">
               <span :class="[
-                'px-2.5 py-1 rounded-full text-[11px] font-bold',
-                ex.status === 'active' || ex.status === 'published' || ex.is_published ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap',
+                ex.status === 'active' || ex.status === 'published' || ex.is_published ? 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400'
               ]">
                 {{ ex.status === 'active' || ex.is_published ? 'ផ្សាយជាផ្លូវការ' : 'សេចក្តីព្រាង' }}
               </span>
             </td>
             <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-              <button v-if="canEnterScores" @click="openScoresForExam(ex)" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-semibold hover:bg-blue-100 transition">
+              <button v-if="canEnterScores" @click="openScoresForExam(ex)" class="px-2.5 py-1 bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-400 rounded-lg text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-400/20 transition whitespace-nowrap">
                 បញ្ចូលពិន្ទុ &rarr;
               </button>
-              <button v-if="canManageExams" @click="openEditModal(ex)" class="px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition">
+              <button v-if="canManageExams" @click="openEditModal(ex)" class="px-2 py-1 bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-zinc-200 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/15 transition whitespace-nowrap">
                 {{ $t('common.edit') }}
               </button>
-              <button v-if="canManageExams" @click="handleDelete(ex)" class="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold hover:bg-rose-100 transition">
+              <button v-if="canManageExams" @click="handleDelete(ex)" class="px-2 py-1 bg-rose-50 text-rose-600 dark:bg-rose-400/10 dark:text-rose-400 rounded-lg text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-400/20 transition whitespace-nowrap">
                 {{ $t('common.delete') }}
               </button>
             </td>
@@ -146,17 +146,17 @@
     </div>
 
     <!-- TAB 2: Enter Scores Interactive Workspace (Teachers & Admins Only) -->
-    <div v-else-if="activeTab === 'scores' && canEnterScores" class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+    <div v-else-if="activeTab === 'scores' && canEnterScores" class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-6 shadow-xs space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/10">
         <div>
-          <h3 class="font-bold text-slate-800 text-base">បញ្ចូលពិន្ទុប្រឡងសិស្ស</h3>
-          <p class="text-xs text-slate-500">ជ្រើសរើសសម័យប្រឡង ថ្នាក់រៀន និងមុខវិជ្ជាដើម្បីកត់ត្រាពិន្ទុ</p>
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base">បញ្ចូលពិន្ទុប្រឡងសិស្ស</h3>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">ជ្រើសរើសសម័យប្រឡង ថ្នាក់រៀន និងមុខវិជ្ជាដើម្បីកត់ត្រាពិន្ទុ</p>
         </div>
         <div v-if="scoreSheetStudents.length > 0" class="flex items-center gap-2">
           <button 
             type="button"
             @click="exportSingleSubjectExcel" 
-            class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400 dark:hover:bg-emerald-400/20 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
             title="ទាញយកពិន្ទុមុខវិជ្ជានេះជា Excel"
           >
             <span>📊 ទាញយក Excel</span>
@@ -173,18 +173,18 @@
       </div>
 
       <!-- Selectors Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 dark:bg-white/[0.03] p-4 rounded-xl border border-slate-200/70 dark:border-white/10">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">១. សម័យប្រឡង *</label>
-          <select v-model="selectedExamId" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">១. សម័យប្រឡង *</label>
+          <select v-model="selectedExamId" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             <option value="">-- ជ្រើសរើសការប្រឡង --</option>
             <option v-for="ex in examsList" :key="ex.id" :value="ex.id">{{ ex.title }}</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">២. ថ្នាក់រៀន *</label>
-          <select v-model="selectedClassForScores" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">២. ថ្នាក់រៀន *</label>
+          <select v-model="selectedClassForScores" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             <option value="">-- ជ្រើសរើសថ្នាក់ --</option>
             <optgroup v-for="(gClasses, gKey) in groupedClasses" :key="gKey" :label="`-- កម្រិតថ្នាក់ទី ${gKey} --`">
               <option v-for="c in gClasses" :key="c" :value="c">ថ្នាក់ {{ c }}</option>
@@ -193,8 +193,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">៣. មុខវិជ្ជាប្រឡង *</label>
-          <select v-model="selectedSubjectForScores" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">៣. មុខវិជ្ជាប្រឡង *</label>
+          <select v-model="selectedSubjectForScores" @change="loadScoreSheet" class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             <option value="">-- ជ្រើសរើសមុខវិជ្ជា --</option>
             <option v-for="s in subjectsList" :key="s.id" :value="s.id">{{ s.name }} ({{ s.code }})</option>
           </select>
@@ -202,16 +202,16 @@
       </div>
 
       <!-- Student Scores Input Sheet -->
-      <div v-if="isLoadingScores" class="py-12 text-center text-slate-400">
+      <div v-if="isLoadingScores" class="py-12 text-center text-slate-400 dark:text-zinc-500">
         កំពុងផ្ទុកបញ្ជីសិស្ស...
       </div>
-      <div v-else-if="scoreSheetStudents.length === 0" class="py-12 text-center text-slate-400">
+      <div v-else-if="scoreSheetStudents.length === 0" class="py-12 text-center text-slate-400 dark:text-zinc-500">
         សូមជ្រើសរើស សម័យប្រឡង ថ្នាក់រៀន និងមុខវិជ្ជា ដើម្បីបង្ហាញបញ្ជីសិស្សសម្រាប់បញ្ចូលពិន្ទុ។
       </div>
       <div v-else class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-slate-100/80 text-slate-700 uppercase font-bold border-b border-slate-200">
+            <tr class="bg-slate-100/80 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 uppercase font-bold border-b border-slate-200 dark:border-white/10">
               <th class="py-3 px-3 text-center w-12">ល.រ</th>
               <th class="py-3 px-4">អត្តលេខ</th>
               <th class="py-3 px-4">ឈ្មោះសិស្ស</th>
@@ -220,12 +220,12 @@
               <th class="py-3 px-4 text-center">និទ្ទេស</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="(st, idx) in scoreSheetStudents" :key="st.student_id" class="hover:bg-slate-50">
-              <td class="py-3 px-3 text-center font-bold text-slate-500">{{ idx + 1 }}</td>
-              <td class="py-3 px-4 font-mono font-bold text-slate-600">{{ st.student_id_card || 'STU-00' }}</td>
-              <td class="py-3 px-4 font-bold text-slate-800">{{ st.name }}</td>
-              <td class="py-3 px-4 text-slate-600">{{ st.gender === 'female' ? 'ស្រី' : 'ប្រុស' }}</td>
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <tr v-for="(st, idx) in scoreSheetStudents" :key="st.student_id" class="hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+              <td class="py-3 px-3 text-center font-bold text-slate-500 dark:text-zinc-400">{{ idx + 1 }}</td>
+              <td class="py-3 px-4 font-mono font-bold text-slate-600 dark:text-zinc-400">{{ st.student_id_card || 'STU-00' }}</td>
+              <td class="py-3 px-4 font-bold text-slate-800 dark:text-zinc-100">{{ st.name }}</td>
+              <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ st.gender === 'female' ? 'ស្រី' : 'ប្រុស' }}</td>
               <td class="py-3 px-4">
                 <input 
                   type="number" 
@@ -234,19 +234,19 @@
                   step="0.5"
                   v-model="scoresMap[st.student_id]"
                   :placeholder="'0 - ' + currentSubjectMaxScore" 
-                  class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  class="w-full px-3 py-1.5 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-lg text-xs font-bold text-blue-600 dark:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
               </td>
               <td class="py-3 px-4 text-center">
                 <span :class="[
-                  'px-2 py-0.5 rounded font-bold text-xs',
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'A' ? 'bg-emerald-100 text-emerald-700' :
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'B' ? 'bg-blue-100 text-blue-700' :
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'C' ? 'bg-cyan-100 text-cyan-700' :
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'D' ? 'bg-amber-100 text-amber-700' :
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'E' ? 'bg-orange-100 text-orange-700' :
-                  gradeLetterForSubject(scoresMap[st.student_id]) === 'F' ? 'bg-rose-100 text-rose-700' :
-                  'text-slate-400'
+                  'px-2 py-0.5 rounded-lg border font-bold text-xs whitespace-nowrap',
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'A' ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-400 dark:border-emerald-400/20' :
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'B' ? 'bg-blue-500/10 text-blue-700 border-blue-500/20 dark:bg-blue-400/15 dark:text-blue-400 dark:border-blue-400/20' :
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'C' ? 'bg-cyan-500/10 text-cyan-700 border-cyan-500/20 dark:bg-cyan-400/15 dark:text-cyan-400 dark:border-cyan-400/20' :
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'D' ? 'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:bg-amber-400/15 dark:text-amber-400 dark:border-amber-400/20' :
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'E' ? 'bg-orange-500/10 text-orange-700 border-orange-500/20 dark:bg-orange-400/15 dark:text-orange-400 dark:border-orange-400/20' :
+                  gradeLetterForSubject(scoresMap[st.student_id]) === 'F' ? 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:bg-rose-400/15 dark:text-rose-400 dark:border-rose-400/20' :
+                  'text-slate-400 dark:text-zinc-500'
                 ]">
                   {{ gradeLetterForSubject(scoresMap[st.student_id]) }}
                 </span>
@@ -258,15 +258,15 @@
     </div>
 
     <!-- TAB 3: Matrix Master Sheet for Homeroom Teachers & Admins -->
-    <div v-else-if="activeTab === 'matrix'" class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+    <div v-else-if="activeTab === 'matrix'" class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-6 shadow-xs space-y-6">
       <!-- Matrix Top Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/10">
         <div>
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span>📊</span>
             តារាងពិន្ទុរួមប្រចាំថ្នាក់
           </h3>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-500 dark:text-zinc-400">
             សម្រាប់គ្រូបន្ទុកថ្នាក់ និងរដ្ឋបាល - បង្ហាញគ្រប់មុខវិជ្ជា សរុប មធ្យមភាគ និទ្ទេស និងចំណាត់ថ្នាក់
           </p>
         </div>
@@ -278,7 +278,7 @@
             type="button"
             @click="downloadMatrixTemplate"
             :disabled="!selectedMatrixClass"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition disabled:opacity-50"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15 rounded-xl text-xs font-bold transition disabled:opacity-50"
             title="ទាញយកទម្រង់គំរូ Excel សម្រាប់វាយពិន្ទុក្រៅបណ្តាញ"
           >
             📥 គំរូ Excel
@@ -289,7 +289,7 @@
             v-if="canEnterScores"
             type="button"
             @click="openImportModal"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-bold transition"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-400 dark:hover:bg-blue-400/20 rounded-xl text-xs font-bold transition"
             title="បញ្ចូលទិន្នន័យពី File Excel ឬ CSV"
           >
             📤 បញ្ចូល Excel/CSV
@@ -300,7 +300,7 @@
             type="button"
             @click="exportMatrixToExcel"
             :disabled="matrixStudents.length === 0"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition disabled:opacity-50"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400 dark:hover:bg-emerald-400/20 rounded-xl text-xs font-bold transition disabled:opacity-50"
             title="ទាញយកតារាងពិន្ទុបច្ចុប្បន្នជា Excel/CSV"
           >
             📊 ទាញយក Excel
@@ -311,7 +311,7 @@
             :href="`/examinations/${selectedMatrixExamId || (examsList[0]?.id || 1)}/ranking-sheet?class=${selectedMatrixClass || '7A'}`" 
             target="_blank"
             :class="[
-              'inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition shadow-sm',
+              'inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-400 dark:hover:bg-indigo-400/20 rounded-xl text-xs font-bold transition shadow-sm',
               matrixStudents.length === 0 ? 'pointer-events-none opacity-50' : ''
             ]"
             title="មើល និងបោះពុម្ពតារាងចំណាត់ថ្នាក់ប្រចាំខែផ្លូវការ (ទម្រង់ក្រសួង A4)"
@@ -324,7 +324,7 @@
             type="button"
             @click="printMatrixSheet"
             :disabled="matrixStudents.length === 0"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold transition disabled:opacity-50"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-400/10 dark:text-purple-400 dark:hover:bg-purple-400/20 rounded-xl text-xs font-bold transition disabled:opacity-50"
           >
             🖨️ បោះពុម្ព
           </button>
@@ -344,13 +344,13 @@
       </div>
 
       <!-- Selectors & Filter Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70 items-end">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-white/[0.03] p-4 rounded-xl border border-slate-200/70 dark:border-white/10 items-end">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">១. សម័យប្រឡង *</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">១. សម័យប្រឡង *</label>
           <select 
             v-model="selectedMatrixExamId" 
             @change="loadMatrixSheet" 
-            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="">-- ជ្រើសរើសការប្រឡង --</option>
             <option v-for="ex in examsList" :key="ex.id" :value="ex.id">{{ ex.title }}</option>
@@ -358,12 +358,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">២. ថ្នាក់រៀន *</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">២. ថ្នាក់រៀន *</label>
           <select 
             v-model="selectedMatrixClass" 
             @change="loadMatrixSheet" 
             :disabled="isStudent"
-            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 disabled:cursor-not-allowed"
+            class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 dark:disabled:bg-white/10 disabled:cursor-not-allowed"
           >
             <option value="">-- ជ្រើសរើសថ្នាក់ --</option>
             <optgroup v-for="(gClasses, gKey) in groupedClasses" :key="gKey" :label="`-- កម្រិតថ្នាក់ទី ${gKey} --`">
@@ -373,17 +373,17 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ស្វែងរកសិស្ស</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ស្វែងរកសិស្ស</label>
           <input 
             v-model="matrixSearch" 
             type="text" 
             placeholder="ស្វែងរកតាមឈ្មោះសិស្ស..." 
-            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="w-full px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ជួរឈរអត្តលេខ</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ជួរឈរអត្តលេខ</label>
           <button 
             type="button"
             @click="showStudentIdInMatrix = !showStudentIdInMatrix"
@@ -391,7 +391,7 @@
               'w-full px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border',
               showStudentIdInMatrix 
                 ? 'bg-blue-50 text-blue-700 border-blue-200' 
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                : 'bg-white dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10'
             ]"
             title="ចុចដើម្បីបិទ/បើកជួរឈរអត្តលេខ"
           >
@@ -402,62 +402,62 @@
 
       <!-- Summary Statistics for Class -->
       <div v-if="matrixStats && matrixStudents.length > 0" class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="p-3 bg-blue-50/60 border border-blue-100 rounded-xl">
-          <span class="text-[11px] font-bold text-blue-700">ចំនួនសិស្សបានវាយពិន្ទុ</span>
-          <div class="text-base font-extrabold text-blue-900 mt-0.5">
+        <div class="p-3 bg-blue-50/60 dark:bg-blue-400/10 border border-blue-100 dark:border-blue-400/20 rounded-xl">
+          <span class="text-[11px] font-bold text-blue-700 dark:text-blue-400">ចំនួនសិស្សបានវាយពិន្ទុ</span>
+          <div class="text-base font-extrabold text-blue-900 dark:text-blue-300 mt-0.5">
             {{ matrixStats.evaluated_count }} / {{ matrixStats.total_students }} នាក់
           </div>
         </div>
-        <div class="p-3 bg-purple-50/60 border border-purple-100 rounded-xl">
-          <span class="text-[11px] font-bold text-purple-700">មធ្យមភាគប្រចាំថ្នាក់</span>
-          <div class="text-base font-extrabold text-purple-900 mt-0.5">
+        <div class="p-3 bg-purple-50/60 dark:bg-purple-400/10 border border-purple-100 dark:border-purple-400/20 rounded-xl">
+          <span class="text-[11px] font-bold text-purple-700 dark:text-purple-400">មធ្យមភាគប្រចាំថ្នាក់</span>
+          <div class="text-base font-extrabold text-purple-900 dark:text-purple-300 mt-0.5">
             {{ matrixStats.class_average }} / {{ matrixStats.scale_max || 50 }}
           </div>
         </div>
-        <div class="p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl">
-          <span class="text-[11px] font-bold text-emerald-700">អត្រាជាប់</span>
-          <div class="text-base font-extrabold text-emerald-900 mt-0.5">
+        <div class="p-3 bg-emerald-50/60 dark:bg-emerald-400/10 border border-emerald-100 dark:border-emerald-400/20 rounded-xl">
+          <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">អត្រាជាប់</span>
+          <div class="text-base font-extrabold text-emerald-900 dark:text-emerald-300 mt-0.5">
             {{ matrixStats.pass_rate }}% ({{ matrixStats.passed_count }} នាក់)
           </div>
         </div>
-        <div class="p-3 bg-amber-50/60 border border-amber-100 rounded-xl">
-          <span class="text-[11px] font-bold text-amber-700">ពិន្ទុខ្ពស់បំផុត / ទាបបំផុត</span>
-          <div class="text-base font-extrabold text-amber-900 mt-0.5">
+        <div class="p-3 bg-amber-50/60 dark:bg-amber-400/10 border border-amber-100 dark:border-amber-400/20 rounded-xl">
+          <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400">ពិន្ទុខ្ពស់បំផុត / ទាបបំផុត</span>
+          <div class="text-base font-extrabold text-amber-900 dark:text-amber-300 mt-0.5">
             {{ matrixStats.highest_average }} / {{ matrixStats.lowest_average }}
           </div>
         </div>
       </div>
 
       <!-- Interactive Matrix Table -->
-      <div v-if="isLoadingMatrix" class="py-12 text-center text-slate-400">
+      <div v-if="isLoadingMatrix" class="py-12 text-center text-slate-400 dark:text-zinc-500">
         កំពុងផ្ទុកតារាងពិន្ទុរួម...
       </div>
-      <div v-else-if="matrixStudents.length === 0" class="py-10 text-center space-y-3 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-        <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl">👥</div>
+      <div v-else-if="matrixStudents.length === 0" class="py-10 text-center space-y-3 bg-slate-50/50 dark:bg-white/[0.03] rounded-2xl border border-dashed border-slate-200 dark:border-white/10">
+        <div class="w-12 h-12 mx-auto rounded-full bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center text-xl">👥</div>
         <div>
-          <p class="font-bold text-slate-800 text-sm">មិនទាន់មានទិន្នន័យសិស្សនៅក្នុងថ្នាក់ {{ selectedMatrixClass }} នៅឡើយទេ</p>
-          <p class="text-xs text-slate-500 mt-1">សូមជ្រើសរើសថ្នាក់ដែលមានទិន្នន័យស្រាប់ ឬចុចប៊ូតុងខាងក្រោមដើម្បីបង្ហាញតារាងពិន្ទុពេញ៖</p>
+          <p class="font-bold text-slate-800 dark:text-zinc-100 text-sm">មិនទាន់មានទិន្នន័យសិស្សនៅក្នុងថ្នាក់ {{ selectedMatrixClass }} នៅឡើយទេ</p>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">សូមជ្រើសរើសថ្នាក់ដែលមានទិន្នន័យស្រាប់ ឬចុចប៊ូតុងខាងក្រោមដើម្បីបង្ហាញតារាងពិន្ទុពេញ៖</p>
         </div>
        
       </div>
-      <div v-else class="overflow-x-auto border border-slate-200 rounded-xl shadow-inner max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto">
+      <div v-else class="overflow-x-auto border border-slate-200 dark:border-white/10 rounded-xl shadow-inner max-h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto">
         <table class="w-full text-left text-xs whitespace-nowrap">
-          <thead class="sticky top-0 bg-slate-100 z-20 shadow-sm">
-            <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 text-center">
-              <th class="py-3 px-3 text-left w-12 sticky left-0 bg-slate-100 z-30">ល.រ</th>
-              <th v-if="showStudentIdInMatrix" class="py-3 px-3 text-left sticky left-12 bg-slate-100 z-30">អត្តលេខ</th>
-              <th class="py-3 px-4 text-left bg-slate-100 z-30 min-w-36" :class="showStudentIdInMatrix ? 'sticky left-32' : 'sticky left-12'">ឈ្មោះសិស្ស</th>
+          <thead class="sticky top-0 bg-slate-100 dark:bg-zinc-800/90 z-20 shadow-sm">
+            <tr class="bg-slate-100 dark:bg-zinc-800/90 text-slate-700 dark:text-zinc-300 font-bold border-b border-slate-200 dark:border-white/10 text-center">
+              <th class="py-3 px-3 text-left w-12 sticky left-0 bg-slate-100 dark:bg-zinc-800/90 z-30">ល.រ</th>
+              <th v-if="showStudentIdInMatrix" class="py-3 px-3 text-left sticky left-12 bg-slate-100 dark:bg-zinc-800/90 z-30">អត្តលេខ</th>
+              <th class="py-3 px-4 text-left bg-slate-100 dark:bg-zinc-800/90 z-30 min-w-36" :class="showStudentIdInMatrix ? 'sticky left-32' : 'sticky left-12'">ឈ្មោះសិស្ស</th>
               <th class="py-3 px-2 w-12">ភេទ</th>
               
               <!-- Dynamic Subjects Header -->
               <th 
                 v-for="sub in matrixSubjects" 
                 :key="sub.id" 
-                class="py-3 px-2 text-center border-l border-slate-200 min-w-24 bg-blue-50/40"
+                class="py-3 px-2 text-center border-l border-slate-200 dark:border-white/10 min-w-24 bg-blue-50/40 dark:bg-blue-400/[0.07]"
               >
-                <div class="font-bold text-slate-800">{{ sub.name }}</div>
+                <div class="font-bold text-slate-800 dark:text-zinc-100">{{ sub.name }}</div>
                 <div class="flex items-center justify-center gap-1 mt-0.5">
-                  <span class="text-[10px] text-slate-500 font-mono font-normal">{{ sub.code }}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-zinc-400 font-mono font-normal">{{ sub.code }}</span>
                   <span v-if="sub.max_score" class="px-1 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700" title="ពិន្ទុអតិប្បរមា និងក្រេឌីតសម្រាប់ចែក">
                     {{ sub.max_score }}pt ({{ sub.credit }}cr)
                   </span>
@@ -465,28 +465,28 @@
               </th>
 
               <!-- Total, Average, Grade, Rank -->
-              <th class="py-3 px-3 text-center bg-emerald-50 text-emerald-800 border-l border-slate-200 min-w-20">សរុប</th>
-              <th class="py-3 px-3 text-center bg-blue-50 text-blue-800 border-l border-slate-200 min-w-20">មធ្យមភាគ</th>
-              <th class="py-3 px-3 text-center bg-purple-50 text-purple-800 border-l border-slate-200 min-w-16">និទ្ទេស</th>
-              <th class="py-3 px-3 text-center bg-amber-50 text-amber-800 border-l border-slate-200 min-w-24">ចំណាត់ថ្នាក់</th>
+              <th class="py-3 px-3 text-center bg-emerald-50 dark:bg-emerald-400/10 text-emerald-800 dark:text-emerald-300 border-l border-slate-200 dark:border-white/10 min-w-20">សរុប</th>
+              <th class="py-3 px-3 text-center bg-blue-50 dark:bg-blue-400/10 text-blue-800 dark:text-blue-300 border-l border-slate-200 dark:border-white/10 min-w-20">មធ្យមភាគ</th>
+              <th class="py-3 px-3 text-center bg-purple-50 dark:bg-purple-400/10 text-purple-800 dark:text-purple-300 border-l border-slate-200 dark:border-white/10 min-w-16">និទ្ទេស</th>
+              <th class="py-3 px-3 text-center bg-amber-50 dark:bg-amber-400/10 text-amber-800 dark:text-amber-300 border-l border-slate-200 dark:border-white/10 min-w-24">ចំណាត់ថ្នាក់</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
             <tr 
               v-for="(st, idx) in filteredMatrixStudents" 
               :key="st.student_id" 
-              class="hover:bg-slate-50/80 transition-colors"
+              class="hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors"
             >
-              <td class="py-2 px-3 font-semibold text-slate-500 text-center sticky left-0 bg-white z-10">{{ idx + 1 }}</td>
-              <td v-if="showStudentIdInMatrix" class="py-2 px-3 font-mono font-bold text-slate-600 sticky left-12 bg-white z-10">{{ st.student_id_card }}</td>
-              <td class="py-2 px-4 font-bold text-slate-800 bg-white z-10" :class="showStudentIdInMatrix ? 'sticky left-32' : 'sticky left-12'">{{ st.name }}</td>
-              <td class="py-2 px-2 text-center text-slate-600">{{ st.gender }}</td>
+              <td class="py-2 px-3 font-semibold text-slate-500 dark:text-zinc-400 text-center sticky left-0 bg-white dark:bg-zinc-900 z-10">{{ idx + 1 }}</td>
+              <td v-if="showStudentIdInMatrix" class="py-2 px-3 font-mono font-bold text-slate-600 dark:text-zinc-400 sticky left-12 bg-white dark:bg-zinc-900 z-10">{{ st.student_id_card }}</td>
+              <td class="py-2 px-4 font-bold text-slate-800 dark:text-zinc-100 bg-white dark:bg-zinc-900 z-10" :class="showStudentIdInMatrix ? 'sticky left-32' : 'sticky left-12'">{{ st.name }}</td>
+              <td class="py-2 px-2 text-center text-slate-600 dark:text-zinc-400">{{ st.gender }}</td>
 
               <!-- Subject Input Cells -->
               <td 
                 v-for="sub in matrixSubjects" 
                 :key="sub.id" 
-                class="py-1.5 px-2 text-center border-l border-slate-100"
+                class="py-1.5 px-2 text-center border-l border-slate-100 dark:border-white/[0.06]"
               >
                 <input 
                   v-if="canEnterScores"
@@ -498,22 +498,22 @@
                   placeholder="-"
                   :class="[
                     'w-16 px-1.5 py-1 text-center font-bold text-xs rounded-lg border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20',
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.8 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.65 ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.5 ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                    matrixData[st.student_id]?.[sub.id] !== undefined && matrixData[st.student_id]?.[sub.id] !== null && matrixData[st.student_id]?.[sub.id] !== '' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                    'bg-slate-50 text-slate-500 border-slate-200'
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.8 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-400 dark:border-emerald-400/20' :
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.65 ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-400/15 dark:text-blue-400 dark:border-blue-400/20' :
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.5 ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-400/10 dark:text-amber-400 dark:border-amber-400/20' :
+                    matrixData[st.student_id]?.[sub.id] !== undefined && matrixData[st.student_id]?.[sub.id] !== null && matrixData[st.student_id]?.[sub.id] !== '' ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-400/10 dark:text-rose-400 dark:border-rose-400/20' :
+                    'bg-slate-50 text-slate-500 dark:text-zinc-400 border-slate-200 dark:bg-white/5 dark:text-zinc-400 dark:border-white/10'
                   ]"
                 />
                 <span 
                   v-else 
                   :class="[
                     'font-bold text-xs block py-1 font-mono',
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.8 ? 'text-emerald-700 font-extrabold' :
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.65 ? 'text-blue-700' :
-                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.5 ? 'text-amber-700' :
-                    matrixData[st.student_id]?.[sub.id] !== undefined && matrixData[st.student_id]?.[sub.id] !== null && matrixData[st.student_id]?.[sub.id] !== '' ? 'text-rose-700' :
-                    'text-slate-400'
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.8 ? 'text-emerald-700 dark:text-emerald-400 font-extrabold' :
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.65 ? 'text-blue-700 dark:text-blue-400' :
+                    (matrixData[st.student_id]?.[sub.id] / (sub.max_score || 50)) >= 0.5 ? 'text-amber-700 dark:text-amber-400' :
+                    matrixData[st.student_id]?.[sub.id] !== undefined && matrixData[st.student_id]?.[sub.id] !== null && matrixData[st.student_id]?.[sub.id] !== '' ? 'text-rose-700 dark:text-rose-400' :
+                    'text-slate-400 dark:text-zinc-500'
                   ]"
                 >
                   {{ matrixData[st.student_id]?.[sub.id] !== undefined && matrixData[st.student_id]?.[sub.id] !== null && matrixData[st.student_id]?.[sub.id] !== '' ? matrixData[st.student_id]?.[sub.id] : '-' }}
@@ -521,67 +521,67 @@
               </td>
 
               <!-- Total -->
-              <td class="py-2 px-3 text-center font-bold text-emerald-700 border-l border-slate-100 bg-emerald-50/20 font-mono">
+              <td class="py-2 px-3 text-center font-bold text-emerald-700 dark:text-emerald-400 border-l border-slate-100 dark:border-white/[0.06] bg-emerald-50/20 dark:bg-emerald-400/[0.07] font-mono">
                 {{ calculateStudentTotal(st.student_id) }}
               </td>
 
               <!-- Average -->
-              <td class="py-2 px-3 text-center font-extrabold text-blue-700 border-l border-slate-100 bg-blue-50/20 font-mono">
+              <td class="py-2 px-3 text-center font-extrabold text-blue-700 dark:text-blue-400 border-l border-slate-100 dark:border-white/[0.06] bg-blue-50/20 dark:bg-blue-400/[0.07] font-mono">
                 {{ calculateStudentAverage(st.student_id) }}
               </td>
 
               <!-- Grade for Average (out of 50) -->
-              <td class="py-2 px-3 text-center border-l border-slate-100 bg-purple-50/20">
+              <td class="py-2 px-3 text-center border-l border-slate-100 dark:border-white/[0.06] bg-purple-50/20 dark:bg-purple-400/[0.07]">
                 <span :class="[
-                  'px-2 py-0.5 rounded font-bold text-xs inline-block',
-                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'A' ? 'bg-emerald-100 text-emerald-800' :
-                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'B' ? 'bg-blue-100 text-blue-800' :
-                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'C' ? 'bg-cyan-100 text-cyan-800' :
-                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'D' ? 'bg-amber-100 text-amber-800' :
-                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'E' ? 'bg-orange-100 text-orange-800' :
-                  calculateStudentAverage(st.student_id) === '-' ? 'text-slate-400' :
-                  'bg-rose-100 text-rose-800'
+                  'px-2 py-0.5 rounded-lg border font-bold text-xs whitespace-nowrap inline-block',
+                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'A' ? 'bg-emerald-500/10 text-emerald-800 border-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-400 dark:border-emerald-400/20' :
+                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'B' ? 'bg-blue-500/10 text-blue-800 border-blue-500/20 dark:bg-blue-400/15 dark:text-blue-400 dark:border-blue-400/20' :
+                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'C' ? 'bg-cyan-500/10 text-cyan-800 border-cyan-500/20 dark:bg-cyan-400/15 dark:text-cyan-400 dark:border-cyan-400/20' :
+                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'D' ? 'bg-amber-500/10 text-amber-800 border-amber-500/20 dark:bg-amber-400/15 dark:text-amber-400 dark:border-amber-400/20' :
+                  gradeLetterForAverage(calculateStudentAverage(st.student_id)) === 'E' ? 'bg-orange-500/10 text-orange-800 border-orange-500/20 dark:bg-orange-400/15 dark:text-orange-400 dark:border-orange-400/20' :
+                  calculateStudentAverage(st.student_id) === '-' ? 'text-slate-400 dark:text-zinc-500' :
+                  'bg-rose-500/10 text-rose-800 border-rose-500/20 dark:bg-rose-400/15 dark:text-rose-400 dark:border-rose-400/20'
                 ]">
                   {{ gradeLetterForAverage(calculateStudentAverage(st.student_id)) }}
                 </span>
               </td>
 
               <!-- Rank -->
-              <td class="py-2 px-3 text-center font-bold border-l border-slate-100 bg-amber-50/20">
-                <span v-if="calculateStudentRank(st.student_id) === 1" class="text-amber-600 font-extrabold">🥇 លេខ ១</span>
-                <span v-else-if="calculateStudentRank(st.student_id) === 2" class="text-slate-600 font-extrabold">🥈 លេខ ២</span>
-                <span v-else-if="calculateStudentRank(st.student_id) === 3" class="text-amber-800 font-extrabold">🥉 លេខ ៣</span>
-                <span v-else-if="calculateStudentRank(st.student_id) !== '-'" class="text-slate-700 font-bold">លេខ {{ calculateStudentRank(st.student_id) }}</span>
-                <span v-else class="text-slate-400 font-normal">-</span>
+              <td class="py-2 px-3 text-center font-bold border-l border-slate-100 dark:border-white/[0.06] bg-amber-50/20 dark:bg-amber-400/[0.07]">
+                <span v-if="calculateStudentRank(st.student_id) === 1" class="text-amber-600 dark:text-amber-400 font-extrabold">🥇 លេខ ១</span>
+                <span v-else-if="calculateStudentRank(st.student_id) === 2" class="text-slate-600 dark:text-zinc-400 font-extrabold">🥈 លេខ ២</span>
+                <span v-else-if="calculateStudentRank(st.student_id) === 3" class="text-amber-800 dark:text-amber-300 font-extrabold">🥉 លេខ ៣</span>
+                <span v-else-if="calculateStudentRank(st.student_id) !== '-'" class="text-slate-700 dark:text-zinc-300 font-bold">លេខ {{ calculateStudentRank(st.student_id) }}</span>
+                <span v-else class="text-slate-400 dark:text-zinc-500 font-normal">-</span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-    <div v-else-if="activeTab === 'report_cards'" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 font-sans">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+    <div v-else-if="activeTab === 'report_cards'" class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 font-sans">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
         <div>
-          <h3 class="font-bold text-slate-900 text-sm sm:text-base">ព្រឹត្តិបត្រពិន្ទុ និងចំណាត់ថ្នាក់សិស្ស</h3>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">បោះពុម្ពសៀវភៅតាមដានការសិក្សា និងព្រឹត្តិបត្រពិន្ទុផ្លូវការ</p>
+          <h3 class="font-bold text-slate-900 dark:text-zinc-50 text-sm sm:text-base">ព្រឹត្តិបត្រពិន្ទុ និងចំណាត់ថ្នាក់សិស្ស</h3>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">បោះពុម្ពសៀវភៅតាមដានការសិក្សា និងព្រឹត្តិបត្រពិន្ទុផ្លូវការ</p>
         </div>
       </div>
 
       <!-- Exam Selector (Full Width, Class dropdown removed) -->
       <div>
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+        <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">
           ជ្រើសរើសការប្រឡង
         </label>
         <div class="relative">
           <select 
             v-model="selectedExamId" 
             @change="loadScoreSheet"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all appearance-none pr-10 cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs transition-all appearance-none pr-10 cursor-pointer"
           >
             <option value="" disabled>-- ជ្រើសរើសសម័យប្រឡង --</option>
             <option v-for="ex in examsList" :key="ex.id" :value="ex.id">{{ ex.title }}</option>
           </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-zinc-500">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
@@ -590,19 +590,19 @@
       </div>
 
       <!-- Quick Action: Official Class Ranking Sheet (Clean Responsive Callout Card) -->
-      <div v-if="selectedExamId && selectedClassForScores" class="p-3.5 sm:p-4 bg-gradient-to-r from-blue-50/70 to-indigo-50/40 border border-blue-100/80 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4 transition-all shadow-2xs">
+      <div v-if="selectedExamId && selectedClassForScores" class="p-3.5 sm:p-4 bg-gradient-to-r from-blue-50/70 to-indigo-50/40 dark:from-blue-400/10 dark:to-indigo-400/10 border border-blue-100/80 dark:border-blue-400/20 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4 transition-all shadow-2xs">
         <div class="flex items-start sm:items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0 shadow-2xs">
+          <div class="w-10 h-10 rounded-xl bg-blue-100/80 dark:bg-blue-400/15 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-2xs">
             <span class="text-lg">📜</span>
           </div>
           <div>
-            <h4 class="font-bold text-xs sm:text-sm text-slate-900 flex items-center gap-2">
+            <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-zinc-50 flex items-center gap-2">
               តារាងចំណាត់ថ្នាក់ប្រចាំខែផ្លូវការ
-              <span class="px-2 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-400/15 text-blue-700 dark:text-blue-400 text-[10px] font-bold">
                 ថ្នាក់ {{ selectedClassForScores }}
               </span>
             </h4>
-            <p class="text-xs text-slate-600 font-medium leading-relaxed mt-0.5">
+            <p class="text-xs text-slate-600 dark:text-zinc-400 font-medium leading-relaxed mt-0.5">
               បោះពុម្ពតារាងចំណាត់ថ្នាក់សិស្សទាំងអស់ក្នុងថ្នាក់ {{ selectedClassForScores }} ជាទម្រង់ ២ ជួរឈរ (A4 Portrait ដូចទម្រង់ក្រសួង)
             </p>
           </div>
@@ -622,23 +622,23 @@
       <div v-if="scoreSheetStudents.length > 0" class="overflow-x-auto pt-1">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-slate-50 text-slate-600 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200">
+            <tr class="bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-zinc-400 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">
               <th class="py-3 px-3.5 sm:px-4">អត្តលេខ</th>
               <th class="py-3 px-3.5 sm:px-4">ឈ្មោះសិស្ស</th>
               <th class="py-3 px-3.5 sm:px-4">ថ្នាក់</th>
               <th class="py-3 px-3.5 sm:px-4 text-right">សកម្មភាព</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="st in displayedReportCardStudents" :key="st.student_id" class="hover:bg-slate-50/70 transition-colors">
-              <td class="py-3 px-3.5 sm:px-4 font-mono font-bold text-slate-600">{{ st.student_id_card }}</td>
-              <td class="py-3 px-3.5 sm:px-4 font-bold text-slate-800">{{ st.name }}</td>
-              <td class="py-3 px-3.5 sm:px-4 font-bold text-blue-600">ថ្នាក់ {{ selectedClassForScores }}</td>
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <tr v-for="st in displayedReportCardStudents" :key="st.student_id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition-colors">
+              <td class="py-3 px-3.5 sm:px-4 font-mono font-bold text-slate-600 dark:text-zinc-400">{{ st.student_id_card }}</td>
+              <td class="py-3 px-3.5 sm:px-4 font-bold text-slate-800 dark:text-zinc-100">{{ st.name }}</td>
+              <td class="py-3 px-3.5 sm:px-4 font-bold text-blue-600 dark:text-blue-400">ថ្នាក់ {{ selectedClassForScores }}</td>
               <td class="py-3 px-3.5 sm:px-4 text-right">
                 <a 
                   :href="`/examinations/${selectedExamId}/report-card/${st.student_id}`" 
                   target="_blank" 
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold hover:bg-blue-100 transition"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-400 rounded-lg text-xs font-bold hover:bg-blue-100 dark:hover:bg-blue-400/20 transition whitespace-nowrap"
                 >
                   🖨️ បោះពុម្ពព្រឹត្តិបត្រពិន្ទុ
                 </a>
@@ -647,40 +647,40 @@
           </tbody>
         </table>
       </div>
-      <div v-else class="py-8 text-center text-slate-400">
+      <div v-else class="py-8 text-center text-slate-400 dark:text-zinc-500">
         សូមជ្រើសរើសការប្រឡង ដើម្បីបោះពុម្ពព្រឹត្តិបត្រពិន្ទុ។
       </div>
     </div>
 
     <!-- Modal: Create Exam Modal -->
     <div v-if="showCreateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             + បង្កើតសម័យប្រឡងថ្មី
           </h3>
-          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <button @click="showCreateModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-lg">&times;</button>
         </div>
 
         <form @submit.prevent="submitCreateExam" class="p-6 space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ចំណងជើងការប្រឡង *</label>
-            <input v-model="createForm.title" type="text" required placeholder="ឧ. ការប្រឡងឆមាសទី ១ ឆ្នាំ២០២៥-២០២៦" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ចំណងជើងការប្រឡង *</label>
+            <input v-model="createForm.title" type="text" required placeholder="ឧ. ការប្រឡងឆមាសទី ១ ឆ្នាំ២០២៥-២០២៦" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ប្រភេទប្រឡង *</label>
-              <select v-model="createForm.exam_type" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ប្រភេទប្រឡង *</label>
+              <select v-model="createForm.exam_type" required class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option value="ឆមាស">ប្រឡងឆមាស</option>
                 <option value="ប្រចាំខែ">ប្រឡងប្រចាំខែ</option>
                 <option value="ប្រចាំឆ្នាំ">ប្រឡងប្រចាំឆ្នាំ</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ឆមាស *</label>
-              <select v-model.number="createForm.semester" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ឆមាស *</label>
+              <select v-model.number="createForm.semester" required class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option :value="1">ឆមាសទី ១</option>
                 <option :value="2">ឆមាសទី ២</option>
               </select>
@@ -688,8 +688,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ឆ្នាំសិក្សា</label>
-            <select v-model="createForm.academic_year_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ឆ្នាំសិក្សា</label>
+            <select v-model="createForm.academic_year_id" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
               <option :value="null">-- ជ្រើសរើសឆ្នាំសិក្សា --</option>
               <option v-for="y in academicYearsList" :key="y.id" :value="y.id">{{ y.name }}</option>
             </select>
@@ -697,24 +697,24 @@
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កាលបរិច្ឆេទចាប់ផ្តើម</label>
-              <input v-model="createForm.start_date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កាលបរិច្ឆេទចាប់ផ្តើម</label>
+              <input v-model="createForm.start_date" type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កាលបរិច្ឆេទបញ្ចប់</label>
-              <input v-model="createForm.end_date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កាលបរិច្ឆេទបញ្ចប់</label>
+              <input v-model="createForm.end_date" type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <div class="pt-2">
-            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-zinc-300">
               <input type="checkbox" v-model="createForm.is_published" class="w-4 h-4 text-blue-600 rounded">
               <span>ផ្សាយលទ្ធផលជាសាធារណៈ</span>
             </label>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-            <button type="button" @click="showCreateModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-200">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
+            <button type="button" @click="showCreateModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-zinc-300 rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/15">
               បោះបង់
             </button>
             <button type="submit" :disabled="isSubmitting" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition disabled:opacity-50">
@@ -728,33 +728,33 @@
 
     <!-- Modal: Edit Exam Modal -->
     <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
             កែប្រែសម័យប្រឡង
           </h3>
-          <button @click="showEditModal = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <button @click="showEditModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-lg">&times;</button>
         </div>
 
         <form @submit.prevent="submitUpdateExam" class="p-6 space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ចំណងជើងការប្រឡង *</label>
-            <input v-model="editForm.title" type="text" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ចំណងជើងការប្រឡង *</label>
+            <input v-model="editForm.title" type="text" required class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ប្រភេទប្រឡង *</label>
-              <select v-model="editForm.exam_type" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ប្រភេទប្រឡង *</label>
+              <select v-model="editForm.exam_type" required class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option value="ឆមាស">ប្រឡងឆមាស</option>
                 <option value="ប្រចាំខែ">ប្រឡងប្រចាំខែ</option>
                 <option value="ប្រចាំឆ្នាំ">ប្រឡងប្រចាំឆ្នាំ</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ឆមាស *</label>
-              <select v-model.number="editForm.semester" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ឆមាស *</label>
+              <select v-model.number="editForm.semester" required class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option :value="1">ឆមាសទី ១</option>
                 <option :value="2">ឆមាសទី ២</option>
               </select>
@@ -763,24 +763,24 @@
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កាលបរិច្ឆេទចាប់ផ្តើម</label>
-              <input v-model="editForm.start_date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កាលបរិច្ឆេទចាប់ផ្តើម</label>
+              <input v-model="editForm.start_date" type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កាលបរិច្ឆេទបញ្ចប់</label>
-              <input v-model="editForm.end_date" type="date" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កាលបរិច្ឆេទបញ្ចប់</label>
+              <input v-model="editForm.end_date" type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <div class="pt-2">
-            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-zinc-300">
               <input type="checkbox" v-model="editForm.is_published" class="w-4 h-4 text-blue-600 rounded">
               <span>ផ្សាយលទ្ធផលជាសាធារណៈ</span>
             </label>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-            <button type="button" @click="showEditModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-200">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
+            <button type="button" @click="showEditModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-zinc-300 rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/15">
               បោះបង់
             </button>
             <button type="submit" :disabled="isSubmitting" class="px-5 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition disabled:opacity-50">
@@ -793,17 +793,17 @@
     </div>
     <!-- Modal: Import Excel / CSV Modal -->
     <div v-if="showImportModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span>📤</span>
             បញ្ចូលពិន្ទុតាម File (Import Scores from Excel / CSV)
           </h3>
-          <button @click="showImportModal = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <button @click="showImportModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-lg">&times;</button>
         </div>
 
         <div class="p-6 space-y-4">
-          <div class="p-3 bg-blue-50 border border-blue-200/60 rounded-xl text-xs text-blue-800 space-y-1">
+          <div class="p-3 bg-blue-50 dark:bg-blue-400/10 border border-blue-200/60 dark:border-blue-400/20 rounded-xl text-xs text-blue-800 dark:text-blue-300 space-y-1">
             <p class="font-bold">💡 របៀបប្រើប្រាស់៖</p>
             <p>១. ទាញយក <strong>«គំរូ Excel»</strong> ដោយចុចប៊ូតុង "📥 គំរូ Excel" ជាមុនសិន។</p>
             <p>២. បំពេញពិន្ទុតាមមុខវិជ្ជានីមួយៗក្នុងកុំព្យូទ័ររបស់អ្នក រួចរក្សាទុកជា File CSV ឬ Excel។</p>
@@ -811,58 +811,58 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ជ្រើសរើស File CSV / Text</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ជ្រើសរើស File CSV / Text</label>
             <input 
               type="file" 
               accept=".csv, .txt" 
               @change="handleFileUpload" 
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"
+              class="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 dark:text-zinc-100 rounded-xl text-xs focus:outline-none"
             />
           </div>
 
           <!-- Preview of parsed records -->
           <div v-if="importPreviewRows.length > 0" class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-emerald-700">✓ បានរកឃើញ {{ importPreviewRows.length }} ជួរសិស្ស</span>
-              <span class="text-slate-500 font-mono text-[11px]">{{ importPreviewColumns.length }} ជួរឈរមុខវិជ្ជា</span>
+              <span class="font-bold text-emerald-700 dark:text-emerald-400">✓ បានរកឃើញ {{ importPreviewRows.length }} ជួរសិស្ស</span>
+              <span class="text-slate-500 dark:text-zinc-400 font-mono text-[11px]">{{ importPreviewColumns.length }} ជួរឈរមុខវិជ្ជា</span>
             </div>
 
-            <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl">
+            <div class="max-h-56 overflow-y-auto border border-slate-200 dark:border-white/10 rounded-xl">
               <table class="w-full text-left text-xs whitespace-nowrap">
-                <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <thead class="bg-slate-50 dark:bg-zinc-800/90 text-slate-600 dark:text-zinc-400 sticky top-0">
                   <tr>
                     <th class="py-2 px-3">អត្តលេខ</th>
                     <th class="py-2 px-3">ឈ្មោះ</th>
                     <th v-for="col in importPreviewColumns.slice(0, 4)" :key="col" class="py-2 px-2 text-center">{{ col }}</th>
-                    <th v-if="importPreviewColumns.length > 4" class="py-2 px-2 text-center text-slate-400">...</th>
+                    <th v-if="importPreviewColumns.length > 4" class="py-2 px-2 text-center text-slate-400 dark:text-zinc-500">...</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                  <tr v-for="(row, idx) in importPreviewRows.slice(0, 10)" :key="idx" class="hover:bg-slate-50">
-                    <td class="py-1.5 px-3 font-mono font-bold text-slate-700">{{ row.student_id_card }}</td>
-                    <td class="py-1.5 px-3 text-slate-800">{{ row.name || '-' }}</td>
-                    <td v-for="col in importPreviewColumns.slice(0, 4)" :key="col" class="py-1.5 px-2 text-center font-mono font-bold text-blue-600">
+                <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                  <tr v-for="(row, idx) in importPreviewRows.slice(0, 10)" :key="idx" class="hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                    <td class="py-1.5 px-3 font-mono font-bold text-slate-700 dark:text-zinc-300">{{ row.student_id_card }}</td>
+                    <td class="py-1.5 px-3 text-slate-800 dark:text-zinc-100">{{ row.name || '-' }}</td>
+                    <td v-for="col in importPreviewColumns.slice(0, 4)" :key="col" class="py-1.5 px-2 text-center font-mono font-bold text-blue-600 dark:text-blue-400">
                       {{ row.scores[col] !== undefined ? row.scores[col] : '-' }}
                     </td>
-                    <td v-if="importPreviewColumns.length > 4" class="py-1.5 px-2 text-center text-slate-400">...</td>
+                    <td v-if="importPreviewColumns.length > 4" class="py-1.5 px-2 text-center text-slate-400 dark:text-zinc-500">...</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p v-if="importPreviewRows.length > 10" class="text-[11px] text-slate-400 text-center italic">
+            <p v-if="importPreviewRows.length > 10" class="text-[11px] text-slate-400 dark:text-zinc-500 text-center italic">
               បង្ហាញតែ ១០ ជួរគំរូប៉ុណ្ណោះ (សរុប {{ importPreviewRows.length }} ជួរ)
             </p>
           </div>
 
-          <div v-if="importError" class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
+          <div v-if="importError" class="p-3 bg-rose-50 dark:bg-rose-400/10 border border-rose-200 dark:border-rose-400/20 text-rose-700 dark:text-rose-300 text-xs rounded-xl font-medium">
             {{ importError }}
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
             <button 
               type="button" 
               @click="showImportModal = false" 
-              class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-200"
+              class="px-4 py-2 bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-zinc-300 rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/15"
             >
               បោះបង់
             </button>
@@ -916,24 +916,24 @@ const canEnterScores = computed(() => isAdmin.value || isTeacher.value);
 const availableTabs = computed(() => {
   if (isStudent.value) {
     return [
-      { id: 'report_cards', label: 'បណ្ណសម្គាល់លទ្ធផលសិក្សា (Report Card)' },
-      { id: 'exams', label: 'កាលវិភាគសម័យប្រឡង' },
-      { id: 'matrix', label: '📊 តារាងចំណាត់ថ្នាក់រួម' }
+      { id: 'report_cards', label: 'បណ្ណសម្គាល់លទ្ធផលសិក្សា (Report Card)', icon: 'fa-solid fa-id-card' },
+      { id: 'exams', label: 'កាលវិភាគសម័យប្រឡង', icon: 'fa-solid fa-clipboard-list' },
+      { id: 'matrix', label: 'តារាងចំណាត់ថ្នាក់រួម', icon: 'fa-solid fa-table-cells-large' }
     ];
   }
   if (isTeacher.value) {
     return [
-      { id: 'scores', label: t('examinations.enterScores') },
-      { id: 'exams', label: t('examinations.examList') },
-      { id: 'matrix', label: '📊 តារាងពិន្ទុរួម' },
-      { id: 'report_cards', label: t('examinations.reportCard') }
+      { id: 'scores', label: t('examinations.enterScores'), icon: 'fa-solid fa-pen-to-square' },
+      { id: 'exams', label: t('examinations.examList'), icon: 'fa-solid fa-clipboard-list' },
+      { id: 'matrix', label: 'តារាងពិន្ទុរួម', icon: 'fa-solid fa-table-cells-large' },
+      { id: 'report_cards', label: t('examinations.reportCard'), icon: 'fa-solid fa-id-card' }
     ];
   }
   return [
-    { id: 'exams', label: t('examinations.examList') },
-    { id: 'scores', label: t('examinations.enterScores') },
-    { id: 'matrix', label: '📊 តារាងពិន្ទុរួម' },
-    { id: 'report_cards', label: t('examinations.reportCard') }
+    { id: 'exams', label: t('examinations.examList'), icon: 'fa-solid fa-clipboard-list' },
+    { id: 'scores', label: t('examinations.enterScores'), icon: 'fa-solid fa-pen-to-square' },
+    { id: 'matrix', label: 'តារាងពិន្ទុរួម', icon: 'fa-solid fa-table-cells-large' },
+    { id: 'report_cards', label: t('examinations.reportCard'), icon: 'fa-solid fa-id-card' }
   ];
 });
 
@@ -1136,6 +1136,23 @@ const currentSubjectMaxScore = computed(() => {
   }
   return sub.max_score ? Number(sub.max_score) : (sub.credit ? Number(sub.credit) * 50 : 50);
 });
+
+const examTypeLabel = (type) => {
+  const v = String(type || '').trim();
+  if (['monthly', 'ប្រចាំខែ'].includes(v)) return 'ប្រឡងប្រចាំខែ';
+  if (['semester', 'ឆមាស'].includes(v)) return 'ប្រឡងឆមាស';
+  if (['final', 'annual', 'ប្រចាំឆ្នាំ'].includes(v)) return 'ប្រឡងប្រចាំឆ្នាំ';
+  return v || '-';
+};
+
+const examTypeClass = (type) => {
+  const base = 'whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg border inline-block ';
+  const v = String(type || '').trim();
+  if (['monthly', 'ប្រចាំខែ'].includes(v)) return base + 'bg-blue-500/10 text-blue-700 border-blue-500/20 dark:bg-blue-400/15 dark:text-blue-400 dark:border-blue-400/20';
+  if (['semester', 'ឆមាស'].includes(v)) return base + 'bg-indigo-500/10 text-indigo-700 border-indigo-500/20 dark:bg-indigo-400/15 dark:text-indigo-400 dark:border-indigo-400/20';
+  if (['final', 'annual', 'ប្រចាំឆ្នាំ'].includes(v)) return base + 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-400 dark:border-emerald-400/20';
+  return base + 'bg-zinc-500/10 text-zinc-600 border-zinc-500/20 dark:bg-white/10 dark:text-zinc-300 dark:border-white/10';
+};
 
 // 1. និទ្ទេសតាមមុខវិជ្ជា (Subject Score Grade based on % of max_score)
 // MoEYS Standard: A: 90-100%, B: 80-89.99%, C: 70-79.99%, D: 60-69.99%, E: 50-59.99%, F: <50%

@@ -116,7 +116,7 @@ const getTextClasses = (type) => {
       return 'text-amber-950';
     case 'info':
     default:
-      return 'text-slate-800';
+      return 'text-slate-800 dark:text-zinc-100';
   }
 };
 

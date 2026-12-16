@@ -17,7 +17,7 @@
       </div>
       <router-view v-else v-slot="{ Component }">
         <keep-alive>
-          <component :is="Component" />
+          <component :is="Component" :key="`${route.fullPath}:${reloadNonce}`" />
         </keep-alive>
       </router-view>
     </AdminLayout>
@@ -58,12 +58,29 @@
 
 <script setup>
 import { ref, onErrorCaptured, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import AdminLayout from './components/AdminLayout.vue';
 import ToastContainer from './components/ToastContainer.vue';
 import { isUpdateAvailable, isUpdatingNow, applyUpdateNow } from './services/autoUpdater';
 
 const error = ref(null);
 const isDark = ref(false);
+const route = useRoute();
+const reloadNonce = ref(0);
+const reloadAttempts = ref(0);
+
+// Reset the error boundary whenever the route changes so sidebar /
+// in-app navigation immediately renders the new page instead of
+// staying frozen on the error screen.
+watch(
+  () => route.fullPath,
+  () => {
+    if (error.value) {
+      error.value = null;
+    }
+    reloadAttempts.value = 0;
+  }
+);
 
 onMounted(() => {
   // Check for dark mode preference
@@ -89,7 +106,15 @@ onErrorCaptured((err) => {
 });
 
 const reloadPage = () => {
+  // First attempt: reset error state and remount the current route
+  // component so it re-fetches and re-renders cleanly.
+  // If the same route crashes again, fall back to a hard reload.
+  if (reloadAttempts.value >= 1) {
+    window.location.reload();
+    return;
+  }
+  reloadAttempts.value += 1;
   error.value = null;
-  window.location.reload();
+  reloadNonce.value += 1;
 };
 </script>

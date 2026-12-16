@@ -39,7 +39,11 @@ class SystemSetting extends Model
     public static function get($key, $default = null)
     {
         $settings = static::allSettings();
-        return array_key_exists($key, $settings) ? $settings[$key] : $default;
+        if (!array_key_exists($key, $settings)) {
+            return $default;
+        }
+        $value = $settings[$key];
+        return ($value === null || $value === '') ? $default : $value;
     }
 
     public static function set($key, $value)

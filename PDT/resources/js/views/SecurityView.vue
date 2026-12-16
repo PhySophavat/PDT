@@ -36,7 +36,7 @@
         <div class="flex-1 text-xs sm:text-sm font-medium leading-relaxed">
           {{ toast.message }}
         </div>
-        <button type="button" @click="toast.show = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5">
+        <button type="button" @click="toast.show = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-slate-300 p-0.5">
           <X class="w-4 h-4" />
         </button>
       </div>

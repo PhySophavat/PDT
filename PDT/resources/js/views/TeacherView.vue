@@ -90,7 +90,7 @@
     <FilterBar>
       <template #left>
         <div class="relative w-full sm:w-96">
-          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
           <input 
@@ -139,7 +139,7 @@
 
       <template #body>
         <tr v-if="filteredTeachers.length === 0">
-          <td colspan="7" class="py-12 text-center text-slate-400 font-khmer">
+          <td colspan="7" class="py-12 text-center text-slate-400 dark:text-zinc-500 font-khmer">
             <div class="flex flex-col items-center justify-center gap-2">
               <i class="fa-solid fa-chalkboard-user text-3xl text-slate-300"></i>
               <span>{{ t('common.noData') }}</span>
@@ -267,7 +267,7 @@
           </div>
           <button 
             @click="showQrModal = false" 
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition"
           >
             ✕
           </button>
@@ -335,7 +335,7 @@
             <button 
               @click="showQrModal = false" 
               type="button"
-              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition"
+              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 dark:hover:bg-white/[0.04] text-white text-xs font-semibold rounded-xl transition"
             >
               បិទផ្ទាំង
             </button>
@@ -363,7 +363,7 @@
               <p class="text-xs text-blue-100">បញ្ចូលព័ត៌មានគ្រូផ្ទាល់ និងបង្កើតគណនីស្វ័យប្រវត្តិ</p>
             </div>
           </div>
-          <button @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <form @submit.prevent="submitCreateTeacher" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">
@@ -447,7 +447,7 @@
               <p class="text-xs text-emerald-100">ពិនិត្យព័ត៌មាន បញ្ជាក់ជំនាញ និងផ្ដល់អត្តលេខគ្រូផ្លូវការ</p>
             </div>
           </div>
-          <button @click="showApproveModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showApproveModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <!-- Approve Body -->
@@ -533,7 +533,7 @@
               <p class="text-xs text-blue-100">ព័ត៌មានលម្អិត និងកាលវិភាគបង្រៀន</p>
             </div>
           </div>
-          <button @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <div class="p-6 space-y-5 text-xs text-slate-700 dark:text-slate-300">
@@ -618,7 +618,7 @@
               <p class="text-xs text-blue-100">{{ selectedTeacher.name }} ({{ selectedTeacher.idCard }})</p>
             </div>
           </div>
-          <button @click="showEditModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showEditModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <form @submit.prevent="submitEditTeacher" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">

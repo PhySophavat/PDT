@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm rounded-2xl p-3 sm:p-5 border border-slate-200/60 dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none hover:border-slate-300/60 dark:hover:border-white/[0.12] transition-colors min-w-0">
+  <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-3 sm:p-5 border border-black/5 dark:border-white/10 shadow-xs hover:border-black/10 dark:hover:border-white/20 transition-colors min-w-0 flex items-center justify-between gap-3">
     <div class="min-w-0 flex-1 pr-1.5 sm:pr-2">
       <p class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">{{ title }}</p>
-      <h3 class="text-sm sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white mt-0.5 sm:mt-1 tracking-tight truncate">{{ value }}</h3>
+      <h3 class="text-2xl font-bold tabular-nums text-slate-900 dark:text-white mt-0.5 sm:mt-1 tracking-tight leading-tight">{{ value }}</h3>
       <p v-if="subtitle" class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium truncate">{{ subtitle }}</p>
     </div>
     
     <div 
       :class="[
-        'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center border text-base shadow-xs transition-colors shrink-0',
+        'w-9 h-9 rounded-xl flex items-center justify-center border text-base shadow-xs transition-colors shrink-0',
         bgColor || 'bg-slate-100/80 dark:bg-white/[0.06]',
         borderColor || 'border-slate-200/80 dark:border-white/[0.08]',
         iconColor || 'text-slate-700 dark:text-slate-300'

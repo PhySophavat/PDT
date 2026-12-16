@@ -47,20 +47,20 @@
     <!-- TAB 1: Monthly Teacher Attendance Sheet (Days 1 to 28/29/30/31) -->
     <div v-if="activeTab === 'matrix'" class="space-y-4">
       <!-- Advanced Filter Bar -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+      <div class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 shadow-xs space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
           <!-- Legend -->
           <div class="flex flex-wrap items-center gap-3">
-            <span class="font-medium text-slate-700">វត្តមាន: <span class="font-bold text-emerald-600 text-sm">✓</span></span>
-            <span class="font-medium text-slate-700">ច្បាប់: <span class="font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">H</span></span>
-            <span class="font-medium text-slate-700">អវត្តមាន: <span class="font-bold text-rose-600 bg-rose-100 px-1.5 py-0.5 rounded">A</span></span>
-            <span class="font-medium text-slate-700">មកយឺត: <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">L</span></span>
-            <span class="font-medium text-slate-400">ថ្ងៃអាទិត្យ: <span class="font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">-</span></span>
+            <span class="font-medium text-slate-700 dark:text-zinc-300">វត្តមាន: <span class="font-bold text-emerald-600 text-sm">✓</span></span>
+            <span class="font-medium text-slate-700 dark:text-zinc-300">ច្បាប់: <span class="font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">H</span></span>
+            <span class="font-medium text-slate-700 dark:text-zinc-300">អវត្តមាន: <span class="font-bold text-rose-600 bg-rose-100 px-1.5 py-0.5 rounded">A</span></span>
+            <span class="font-medium text-slate-700 dark:text-zinc-300">មកយឺត: <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">L</span></span>
+            <span class="font-medium text-slate-400 dark:text-zinc-500">ថ្ងៃអាទិត្យ: <span class="font-bold text-slate-400 dark:text-zinc-500 bg-slate-100 dark:bg-white/[0.08] px-1.5 py-0.5 rounded">-</span></span>
           </div>
 
           <!-- Quick Toggle & Search -->
           <div class="flex items-center gap-2 flex-wrap">
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer transition">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:hover:bg-white/[0.04] border border-slate-200 rounded-xl text-xs font-bold text-slate-700 dark:text-zinc-300 cursor-pointer transition">
               <input type="checkbox" v-model="onlyShowAbsentTeachers" class="rounded text-indigo-600 focus:ring-0">
               <span>បង្ហាញតែអ្នកមានឈប់/ច្បាប់</span>
             </label>
@@ -81,21 +81,21 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-xs">
           <!-- 1. Search Teacher -->
           <div>
-            <label class="block font-bold text-slate-600 mb-1">ស្វែងរកគ្រូបង្រៀន:</label>
+            <label class="block font-bold text-slate-600 dark:text-zinc-400 mb-1">ស្វែងរកគ្រូបង្រៀន:</label>
             <input 
               v-model="searchQuery" 
               type="text" 
               placeholder="ឈ្មោះគ្រូ ឬលេខទូរស័ព្ទ..." 
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
           <!-- 2. Academic Year Dropdown -->
           <div>
-            <label class="block font-bold text-slate-600 mb-1">ឆ្នាំសិក្សា:</label>
+            <label class="block font-bold text-slate-600 dark:text-zinc-400 mb-1">ឆ្នាំសិក្សា:</label>
             <select 
               v-model="selectedAcademicYear" 
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               <option v-for="y in academicYearsList" :key="y" :value="y">{{ y }}</option>
             </select>
@@ -103,12 +103,12 @@
 
           <!-- 3. Month Dropdown (Determines 28, 29, 30, or 31 days) -->
           <div>
-            <label class="block font-bold text-slate-600 mb-1">
+            <label class="block font-bold text-slate-600 dark:text-zinc-400 mb-1">
               ខែសិក្សា ({{ daysInActiveMonth }} ថ្ងៃ):
             </label>
             <select 
               v-model="selectedMonth" 
-              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 text-slate-800 font-bold rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 text-slate-800 dark:text-zinc-100 font-bold rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               <option v-for="m in monthOptions" :key="m.key" :value="m.key">{{ m.label }}</option>
             </select>
@@ -117,21 +117,21 @@
       </div>
 
       <!-- Master Monthly Teacher Attendance Table -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50/80 dark:bg-white/[0.03] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <h4 class="font-bold text-slate-800 dark:text-zinc-100 text-sm flex items-center gap-2">
               <span>បញ្ជីវត្តមានលោកគ្រូ-អ្នកគ្រូប្រចាំខែ {{ getMonthKhmerLabel(activeMonthKey) }}</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
                 សរុប {{ displayedTeachersList.length }} នាក់
               </span>
             </h4>
-            <p class="text-[11px] text-slate-500 mt-0.5">
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
               គណនាពីថ្ងៃទី ១ ដល់ថ្ងៃទី {{ daysInActiveMonth }} • វត្តមាន «✓» • ច្បាប់ «H» • អវត្តមាន «A» • យឺត «L»
             </p>
           </div>
 
-          <div class="text-[11px] text-slate-500">
+          <div class="text-[11px] text-slate-500 dark:text-zinc-400">
             <span v-if="onlyShowAbsentTeachers" class="text-rose-600 font-bold">
               កំពុងបង្ហាញតែគ្រូដែលមានច្បាប់/អវត្តមាន
             </span>
@@ -141,7 +141,7 @@
           </div>
         </div>
 
-        <div v-if="displayedTeachersList.length === 0" class="py-16 text-center text-slate-400 text-xs">
+        <div v-if="displayedTeachersList.length === 0" class="py-16 text-center text-slate-400 dark:text-zinc-500 text-xs">
           <div class="flex flex-col items-center justify-center gap-2">
             <span class="text-3xl">🎉</span>
             <span class="font-bold text-emerald-600 text-sm">ពុំមានគ្រូណាមានអវត្តមាន ឬសុំច្បាប់ក្នុងខែនេះឡើយ (វត្តមាន ១០០%)</span>
@@ -153,12 +153,12 @@
 
         <div v-else class="overflow-x-auto max-h-[70vh]">
           <table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-20 border-b border-slate-200">
+            <thead class="bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold sticky top-0 z-20 border-b border-slate-200">
               <tr>
-                <th class="py-2.5 px-3 w-10 text-center sticky left-0 bg-slate-100 z-30 shadow-xs border-r border-slate-200">#</th>
-                <th class="py-2.5 px-3 min-w-[150px] sticky left-10 bg-slate-100 z-30 shadow-xs border-r border-slate-200">ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th>
-                <th class="py-2.5 px-2.5 w-14 text-center sticky left-[190px] bg-slate-100 z-30 shadow-xs border-r border-slate-200">ភេទ</th>
-                <th class="py-2.5 px-2.5 min-w-[110px] sticky left-[246px] bg-slate-100 z-30 shadow-xs border-r border-slate-200">ឯកទេស</th>
+                <th class="py-2.5 px-3 w-10 text-center sticky left-0 bg-slate-100 dark:bg-white/[0.08] z-30 shadow-xs border-r border-slate-200">#</th>
+                <th class="py-2.5 px-3 min-w-[150px] sticky left-10 bg-slate-100 dark:bg-white/[0.08] z-30 shadow-xs border-r border-slate-200">ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th>
+                <th class="py-2.5 px-2.5 w-14 text-center sticky left-[190px] bg-slate-100 dark:bg-white/[0.08] z-30 shadow-xs border-r border-slate-200">ភេទ</th>
+                <th class="py-2.5 px-2.5 min-w-[110px] sticky left-[246px] bg-slate-100 dark:bg-white/[0.08] z-30 shadow-xs border-r border-slate-200">ឯកទេស</th>
 
                 <!-- Dynamic Days Columns -->
                 <th 
@@ -182,25 +182,25 @@
               </tr>
             </thead>
 
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
               <tr 
                 v-for="(tc, idx) in displayedTeachersList" 
                 :key="tc.teacher_id" 
-                class="hover:bg-slate-50/80 transition-colors"
+                class="hover:bg-slate-50/80 dark:hover:bg-white/[0.04] transition-colors"
               >
                 <!-- Sticky Info Columns -->
-                <td class="py-2 px-3 text-center font-mono font-bold text-slate-400 sticky left-0 bg-white z-10 border-r border-slate-100">
+                <td class="py-2 px-3 text-center font-mono font-bold text-slate-400 dark:text-zinc-500 sticky left-0 bg-white dark:bg-zinc-900 z-10 border-r border-slate-100">
                   {{ idx + 1 }}
                 </td>
-                <td class="py-2 px-3 font-bold text-slate-800 sticky left-10 bg-white z-10 border-r border-slate-100 whitespace-nowrap">
+                <td class="py-2 px-3 font-bold text-slate-800 dark:text-zinc-100 sticky left-10 bg-white dark:bg-zinc-900 z-10 border-r border-slate-100 whitespace-nowrap">
                   <div>{{ tc.name }}</div>
-                  <div class="text-[10px] font-mono text-slate-400 font-normal">{{ tc.teacher_id_card }}</div>
+                  <div class="text-[10px] font-mono text-slate-400 dark:text-zinc-500 font-normal">{{ tc.teacher_id_card }}</div>
                 </td>
-                <td class="py-2 px-2.5 text-center text-slate-600 sticky left-[190px] bg-white z-10 border-r border-slate-100 text-[11px]">
+                <td class="py-2 px-2.5 text-center text-slate-600 dark:text-zinc-400 sticky left-[190px] bg-white dark:bg-zinc-900 z-10 border-r border-slate-100 text-[11px]">
                   {{ tc.gender === 'female' ? 'ស្រី' : 'ប្រុស' }}
                 </td>
-                <td class="py-2 px-2.5 text-slate-600 sticky left-[246px] bg-white z-10 border-r border-slate-100 text-[11px] truncate max-w-[120px]">
-                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                <td class="py-2 px-2.5 text-slate-600 dark:text-zinc-400 sticky left-[246px] bg-white dark:bg-zinc-900 z-10 border-r border-slate-100 text-[11px] truncate max-w-[120px]">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300 font-medium">
                     {{ tc.specialization || 'ទូទៅ' }}
                   </span>
                 </td>
@@ -211,7 +211,7 @@
                   :key="d.day" 
                   class="py-2 px-1 text-center border-r border-slate-100 text-xs font-mono"
                   :class="[
-                    d.isSunday ? 'bg-slate-100/60' : '',
+                    d.isSunday ? 'bg-slate-100/60 dark:bg-white/[0.08]' : '',
                     d.dateStr === selectedDate ? 'bg-indigo-50/50' : ''
                   ]"
                 >
@@ -253,11 +253,11 @@
     </div>
 
     <!-- TAB 2: Daily Teacher Attendance Sheet -->
-    <div v-else-if="activeTab === 'daily'" class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+    <div v-else-if="activeTab === 'daily'" class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-6 shadow-sm space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
-          <h3 class="font-bold text-slate-800 text-base">បញ្ជីវត្តមានលោកគ្រូ-អ្នកគ្រូប្រចាំថ្ងៃ</h3>
-          <p class="text-xs text-slate-500">ស្រង់វត្តមានជាក់ស្តែងប្រចាំថ្ងៃទី {{ selectedDate }}</p>
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base">បញ្ជីវត្តមានលោកគ្រូ-អ្នកគ្រូប្រចាំថ្ងៃ</h3>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">ស្រង់វត្តមានជាក់ស្តែងប្រចាំថ្ងៃទី {{ selectedDate }}</p>
         </div>
         <div class="flex items-center gap-2">
           <button @click="markAllTeachers('present')" type="button" class="px-3.5 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold hover:bg-emerald-100 transition cursor-pointer">
@@ -271,13 +271,13 @@
       </div>
 
       <!-- Date selector row -->
-      <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70 text-xs">
-        <label class="font-bold text-slate-700">កាលបរិច្ឆេទ:</label>
+      <div class="flex items-center gap-3 bg-slate-50 dark:bg-white/[0.03] p-4 rounded-xl border border-slate-200/70 text-xs">
+        <label class="font-bold text-slate-700 dark:text-zinc-300">កាលបរិច្ឆេទ:</label>
         <input 
           type="date" 
           v-model="selectedDate" 
           @change="fetchTeacherAttendance" 
-          class="px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          class="px-3 py-2 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         />
       </div>
 
@@ -285,7 +285,7 @@
       <div class="overflow-x-auto border border-slate-200/80 rounded-2xl">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-slate-100/90 text-slate-700 font-bold border-b border-slate-200">
+            <tr class="bg-slate-100/90 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold border-b border-slate-200">
               <th class="py-3 px-3 w-10 text-center">#</th>
               <th class="py-3 px-4 min-w-[160px]">ឈ្មោះគ្រូបង្រៀន</th>
               <th class="py-3 px-3 w-16 text-center">ភេទ</th>
@@ -295,30 +295,30 @@
               <th class="py-3 px-4 min-w-[200px]">សម្គាល់</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="(tc, idx) in teachersList" :key="tc.teacher_id" class="hover:bg-slate-50 transition-colors">
-              <td class="py-3 px-3 text-center font-mono font-bold text-slate-400">{{ idx + 1 }}</td>
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <tr v-for="(tc, idx) in teachersList" :key="tc.teacher_id" class="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
+              <td class="py-3 px-3 text-center font-mono font-bold text-slate-400 dark:text-zinc-500">{{ idx + 1 }}</td>
               <td class="py-3 px-4">
-                <div class="font-bold text-slate-800">{{ tc.name }}</div>
-                <div class="text-[11px] font-mono text-slate-400">{{ tc.teacher_id_card }}</div>
+                <div class="font-bold text-slate-800 dark:text-zinc-100">{{ tc.name }}</div>
+                <div class="text-[11px] font-mono text-slate-400 dark:text-zinc-500">{{ tc.teacher_id_card }}</div>
               </td>
-              <td class="py-3 px-3 text-center text-slate-600">
+              <td class="py-3 px-3 text-center text-slate-600 dark:text-zinc-400">
                 {{ tc.gender === 'female' ? 'ស្រី' : 'ប្រុស' }}
               </td>
               <td class="py-3 px-4">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300">
                   {{ tc.specialization || 'ទូទៅ' }}
                 </span>
               </td>
-              <td class="py-3 px-3 font-mono text-slate-600">{{ tc.phone || '-' }}</td>
+              <td class="py-3 px-3 font-mono text-slate-600 dark:text-zinc-400">{{ tc.phone || '-' }}</td>
               <td class="py-3 px-4">
-                <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1 text-[11px]">
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-white/[0.08] p-1 gap-1 text-[11px]">
                   <button 
                     type="button" 
                     @click="attendanceMap[tc.teacher_id] = 'present'"
                     :class="[
                       'px-2.5 py-1 rounded-lg font-bold transition cursor-pointer',
-                      attendanceMap[tc.teacher_id] === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      attendanceMap[tc.teacher_id] === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-zinc-50'
                     ]"
                   >
                     ✓ វត្តមាន
@@ -328,7 +328,7 @@
                     @click="attendanceMap[tc.teacher_id] = 'late'"
                     :class="[
                       'px-2.5 py-1 rounded-lg font-bold transition cursor-pointer',
-                      attendanceMap[tc.teacher_id] === 'late' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      attendanceMap[tc.teacher_id] === 'late' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-zinc-50'
                     ]"
                   >
                     L យឺត
@@ -338,7 +338,7 @@
                     @click="attendanceMap[tc.teacher_id] = 'excused'"
                     :class="[
                       'px-2.5 py-1 rounded-lg font-bold transition cursor-pointer',
-                      attendanceMap[tc.teacher_id] === 'excused' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      attendanceMap[tc.teacher_id] === 'excused' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-zinc-50'
                     ]"
                   >
                     H ច្បាប់
@@ -348,7 +348,7 @@
                     @click="attendanceMap[tc.teacher_id] = 'absent'"
                     :class="[
                       'px-2.5 py-1 rounded-lg font-bold transition cursor-pointer',
-                      attendanceMap[tc.teacher_id] === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                      attendanceMap[tc.teacher_id] === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:text-zinc-50'
                     ]"
                   >
                     A អវត្តមាន
@@ -360,7 +360,7 @@
                   type="text" 
                   v-model="remarksMap[tc.teacher_id]" 
                   placeholder="សម្គាល់ (បើមាន)..." 
-                  class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </td>
             </tr>
@@ -371,15 +371,15 @@
 
     <!-- TAB 3: Teacher Leave Requests Management -->
     <div v-else-if="activeTab === 'leaves'" class="space-y-4">
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span>បញ្ជីសំណើសុំច្បាប់របស់លោកគ្រូ-អ្នកគ្រូ</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">
               រង់ចាំអនុម័ត {{ pendingLeavesCount }} នាក់
             </span>
           </h3>
-          <p class="text-xs text-slate-500 mt-1">
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">
             ពិនិត្យ និងអនុម័តសំណើសុំច្បាប់ឈប់សម្រាកដែលគ្រូបានស្នើតាមទម្រង់អនឡាញ
           </p>
         </div>
@@ -396,7 +396,7 @@
           <button 
             @click="fetchTeacherLeaves" 
             type="button" 
-            class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+            class="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             title="ទាញយកទិន្នន័យថ្មី"
           >
             <i class="fa-solid fa-rotate-right" :class="{ 'animate-spin': isLoadingLeaves }"></i>
@@ -406,13 +406,13 @@
       </div>
 
       <!-- Filters Bar for Leaves -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2">
-          <span class="font-bold text-slate-600">ស្ថានភាពសំណើ:</span>
+          <span class="font-bold text-slate-600 dark:text-zinc-400">ស្ថានភាពសំណើ:</span>
           <select 
             v-model="leaveFilterStatus" 
             @change="fetchTeacherLeaves" 
-            class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            class="px-3 py-1.5 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl font-bold text-slate-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           >
             <option value="all">ទាំងអស់</option>
             <option value="pending">រង់ចាំអនុម័ត</option>
@@ -421,25 +421,25 @@
           </select>
         </div>
 
-        <div class="text-xs text-slate-500">
+        <div class="text-xs text-slate-500 dark:text-zinc-400">
           បង្ហាញសំណើសរុប {{ teacherLeavesList.length }} កំណត់ត្រា
         </div>
       </div>
 
       <!-- Leaves Table -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div v-if="isLoadingLeaves" class="py-12 text-center text-slate-400 text-xs">
+      <div class="bg-white dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xs overflow-hidden">
+        <div v-if="isLoadingLeaves" class="py-12 text-center text-slate-400 dark:text-zinc-500 text-xs">
           កំពុងទាញយកទិន្នន័យសំណើសុំច្បាប់...
         </div>
-        <div v-else-if="teacherLeavesList.length === 0" class="py-16 text-center text-slate-400 text-xs">
+        <div v-else-if="teacherLeavesList.length === 0" class="py-16 text-center text-slate-400 dark:text-zinc-500 text-xs">
           <div class="flex flex-col items-center justify-center gap-2">
             <span class="text-3xl">📋</span>
-            <span class="font-medium text-slate-600">ពុំមានសំណើសុំច្បាប់របស់លោកគ្រូ-អ្នកគ្រូនៅក្នុងបញ្ជីនេះទេ</span>
+            <span class="font-medium text-slate-600 dark:text-zinc-400">ពុំមានសំណើសុំច្បាប់របស់លោកគ្រូ-អ្នកគ្រូនៅក្នុងបញ្ជីនេះទេ</span>
           </div>
         </div>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+            <thead class="bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold border-b border-slate-200">
               <tr>
                 <th class="py-3 px-3 w-12 text-center">#</th>
                 <th class="py-3 px-4 min-w-[170px]">ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th>
@@ -453,15 +453,15 @@
                 <th class="py-3 px-4 min-w-[150px] text-center">សកម្មភាព</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="(req, idx) in teacherLeavesList" :key="req.id" class="hover:bg-slate-50 transition-colors">
-                <td class="py-3 px-3 text-center font-mono font-bold text-slate-400">{{ idx + 1 }}</td>
+            <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+              <tr v-for="(req, idx) in teacherLeavesList" :key="req.id" class="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
+                <td class="py-3 px-3 text-center font-mono font-bold text-slate-400 dark:text-zinc-500">{{ idx + 1 }}</td>
                 <td class="py-3 px-4">
-                  <div class="font-bold text-slate-800">{{ req.teacher_name }}</div>
-                  <div class="text-[11px] font-mono text-slate-400">{{ req.teacher_code || 'គ្មានអត្តលេខ' }}</div>
+                  <div class="font-bold text-slate-800 dark:text-zinc-100">{{ req.teacher_name }}</div>
+                  <div class="text-[11px] font-mono text-slate-400 dark:text-zinc-500">{{ req.teacher_code || 'គ្មានអត្តលេខ' }}</div>
                 </td>
-                <td class="py-3 px-3 text-slate-700">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                <td class="py-3 px-3 text-slate-700 dark:text-zinc-300">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300">
                     {{ req.specialization || 'ទូទៅ' }}
                   </span>
                 </td>
@@ -471,21 +471,21 @@
                   </span>
                 </td>
                 <td class="py-3 px-3">
-                  <div class="font-medium text-slate-800">
-                    {{ formatDateKm(req.start_date) }} <span class="text-slate-400">→</span> {{ formatDateKm(req.end_date) }}
+                  <div class="font-medium text-slate-800 dark:text-zinc-100">
+                    {{ formatDateKm(req.start_date) }} <span class="text-slate-400 dark:text-zinc-500">→</span> {{ formatDateKm(req.end_date) }}
                   </div>
                   <div class="text-[11px] text-teal-700 font-bold mt-0.5">
                     សរុប {{ req.days_count }} ថ្ងៃ
                   </div>
                 </td>
-                <td class="py-3 px-4 text-slate-700 max-w-xs">
+                <td class="py-3 px-4 text-slate-700 dark:text-zinc-300 max-w-xs">
                   <p class="truncate" :title="req.reason">{{ req.reason }}</p>
                 </td>
-                <td class="py-3 px-3 font-mono text-slate-600">
+                <td class="py-3 px-3 font-mono text-slate-600 dark:text-zinc-400">
                   <a v-if="req.phone" :href="'tel:' + req.phone" class="text-indigo-600 hover:underline">
                     {{ req.phone }}
                   </a>
-                  <span v-else class="text-slate-400">-</span>
+                  <span v-else class="text-slate-400 dark:text-zinc-500">-</span>
                 </td>
                 <td class="py-3 px-3 text-center">
                   <a 
@@ -542,7 +542,7 @@
                     </button>
                   </div>
                   <div v-else class="flex items-center justify-center gap-2">
-                    <span class="text-[11px] text-slate-400">
+                    <span class="text-[11px] text-slate-400 dark:text-zinc-500">
                       {{ req.status === 'approved' ? '✓ កត់ត្រារួច' : '✕ បដិសេធរួច' }}
                     </span>
                     <button 
@@ -568,7 +568,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs font-khmer transition-opacity"
       @click.self="showTeacherLinkModal = false"
     >
-      <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="bg-white dark:bg-zinc-900/80 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden transform transition-all">
         
         <!-- Modal Header -->
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-6 text-white flex items-center justify-between">
@@ -583,7 +583,7 @@
           </div>
           <button 
             @click="showTeacherLinkModal = false" 
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition cursor-pointer"
           >
             ✕
           </button>
@@ -592,28 +592,28 @@
         <!-- Modal Body -->
         <div class="p-6 text-center space-y-5">
           <!-- QR Code Display Box -->
-          <div class="p-5 bg-slate-50 border border-slate-200/80 rounded-2xl inline-block mx-auto shadow-inner text-center">
-            <div class="text-xs font-bold text-slate-800 mb-2 uppercase tracking-wide">
+          <div class="p-5 bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 rounded-2xl inline-block mx-auto shadow-inner text-center">
+            <div class="text-xs font-bold text-slate-800 dark:text-zinc-100 mb-2 uppercase tracking-wide">
               ទម្រង់សុំច្បាប់លោកគ្រូ-អ្នកគ្រូ
             </div>
             <div class="w-48 h-48 mx-auto bg-white p-2 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
               <img v-if="qrDataUrl" :src="qrDataUrl" alt="Teacher QR Code" class="w-full h-full object-contain" />
-              <div v-else class="text-xs text-slate-400">កំពុងបង្កើត QR Code...</div>
+              <div v-else class="text-xs text-slate-400 dark:text-zinc-500">កំពុងបង្កើត QR Code...</div>
             </div>
-            <div class="text-[11px] text-slate-500 mt-2">
+            <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-2">
               ស្កេនតាមទូរស័ព្ទដៃដើម្បីបើកទម្រង់សុំច្បាប់ភ្លាមៗ
             </div>
           </div>
 
           <!-- URL and Copy Action -->
           <div class="space-y-2 text-left">
-            <label class="block text-xs font-bold text-slate-700">តំណភ្ជាប់ផ្ទាល់ (Direct Link):</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300">តំណភ្ជាប់ផ្ទាល់ (Direct Link):</label>
             <div class="flex items-center gap-2">
               <input 
                 type="text" 
                 readonly 
                 :value="publicTeacherUrl" 
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 select-all focus:outline-none"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-xs font-mono text-slate-700 dark:text-zinc-300 select-all focus:outline-none"
               />
               <button 
                 @click="copyShareLink" 
@@ -632,7 +632,7 @@
             <a 
               :href="publicTeacherUrl" 
               target="_blank" 
-              class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
+              class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2"
             >
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
               <span>បើកមើលទម្រង់</span>

@@ -13,7 +13,7 @@
             @click="toggleAutoRefresh" 
             :class="[
               'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border cursor-pointer',
-              isAutoRefreshing ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+              isAutoRefreshing ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-600 dark:text-zinc-400 border-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.04]'
             ]"
             :title="isAutoRefreshing ? 'កំពុងបើក Auto-Refresh រៀងរាល់ ៣០ វិនាទី' : 'ចុចដើម្បីបើក Auto-Refresh'"
           >
@@ -44,7 +44,7 @@
           'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
           activeViewMode === 'all' 
             ? 'bg-blue-600 text-white shadow-xs' 
-            : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10'
         ]"
       >
         <i class="fa-solid fa-list-check"></i>
@@ -58,7 +58,7 @@
           'px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
           activeViewMode === 'sessions' 
             ? 'bg-indigo-600 text-white shadow-xs' 
-            : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10'
         ]"
       >
         <i class="fa-solid fa-stopwatch"></i>
@@ -72,11 +72,11 @@
     <!-- 1. Summary Statistics Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
       <!-- Total Logs -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">សកម្មភាពសរុប</p>
-          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 font-mono">{{ stats.total_logs.toLocaleString() }}</h3>
-          <p class="text-[10px] text-slate-400 mt-0.5">កត់ត្រាស្វ័យប្រវត្ត</p>
+          <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">សកម្មភាពសរុប</p>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 mt-1 font-mono">{{ stats.total_logs.toLocaleString() }}</h3>
+          <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-0.5">កត់ត្រាស្វ័យប្រវត្ត</p>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-lg shadow-inner">
           <i class="fa-solid fa-clock-rotate-left"></i>
@@ -84,11 +84,11 @@
       </div>
 
       <!-- Activities Today -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">សកម្មភាពថ្ងៃនេះ</p>
+          <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">សកម្មភាពថ្ងៃនេះ</p>
           <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1 font-mono">{{ stats.today_logs.toLocaleString() }}</h3>
-          <p class="text-[10px] text-slate-400 mt-0.5">អ្នកប្រើសកម្ម: <strong class="text-slate-600">{{ stats.unique_users_today }}</strong> នាក់</p>
+          <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-0.5">អ្នកប្រើសកម្ម: <strong class="text-slate-600 dark:text-zinc-400">{{ stats.unique_users_today }}</strong> នាក់</p>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-inner">
           <i class="fa-solid fa-calendar-day"></i>
@@ -96,11 +96,11 @@
       </div>
 
       <!-- Successful Logins Today -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">Login ចូលថ្ងៃនេះ</p>
+          <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Login ចូលថ្ងៃនេះ</p>
           <h3 class="text-xl sm:text-2xl font-bold text-sky-600 mt-1 font-mono">{{ stats.successful_logins_today.toLocaleString() }}</h3>
-          <p class="text-[10px] text-slate-400 mt-0.5">វត្តមានចូលប្រព័ន្ធ</p>
+          <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-0.5">វត្តមានចូលប្រព័ន្ធ</p>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center text-lg shadow-inner">
           <i class="fa-solid fa-right-to-bracket"></i>
@@ -108,11 +108,11 @@
       </div>
 
       <!-- Logouts Today -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-slate-500">Logout ចេញថ្ងៃនេះ</p>
+          <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Logout ចេញថ្ងៃនេះ</p>
           <h3 class="text-xl sm:text-2xl font-bold text-purple-600 mt-1 font-mono">{{ (stats.logouts_today || 0).toLocaleString() }}</h3>
-          <p class="text-[10px] text-slate-400 mt-0.5">បានកត់ត្រារយៈពេល</p>
+          <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-0.5">បានកត់ត្រារយៈពេល</p>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center text-lg shadow-inner">
           <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -120,13 +120,13 @@
       </div>
 
       <!-- Failed Logins Today -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between sm:col-span-2 lg:col-span-1">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between sm:col-span-2 lg:col-span-1">
         <div>
-          <p class="text-xs font-medium text-slate-500">Login បរាជ័យ</p>
-          <h3 class="text-xl sm:text-2xl font-bold mt-1 font-mono" :class="stats.failed_logins_today > 0 ? 'text-rose-600' : 'text-slate-700'">
+          <p class="text-xs font-medium text-slate-500 dark:text-zinc-400">Login បរាជ័យ</p>
+          <h3 class="text-xl sm:text-2xl font-bold mt-1 font-mono" :class="stats.failed_logins_today > 0 ? 'text-rose-600' : 'text-slate-700 dark:text-zinc-300'">
             {{ stats.failed_logins_today.toLocaleString() }}
           </h3>
-          <p class="text-[10px] mt-0.5" :class="stats.failed_logins_today > 0 ? 'text-rose-500 font-semibold' : 'text-slate-400'">
+          <p class="text-[10px] mt-0.5" :class="stats.failed_logins_today > 0 ? 'text-rose-500 font-semibold' : 'text-slate-400 dark:text-zinc-500'">
             {{ stats.failed_logins_today > 0 ? '⚠️ មានចូលខុស' : 'សុវត្ថិភាពល្អ' }}
           </p>
         </div>
@@ -137,23 +137,23 @@
     </div>
 
     <!-- 2. Search, Filter & Controls Panel -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4.5 space-y-3.5">
+    <div class="bg-white dark:bg-zinc-900/80 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs p-4.5 space-y-3.5">
       <!-- Row 1: Search + Module Dropdown + Date Preset Dropdown -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
         <!-- Search Keyword -->
         <div class="md:col-span-5 relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 text-xs"></i>
           <input 
             v-model="searchQuery" 
             @input="onSearchInput"
             type="text" 
             placeholder="ស្វែងរកតាមឈ្មោះ, IP, ឧបករណ៍, ID ឬការកែប្រែ..." 
-            class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           <button 
             v-if="searchQuery" 
             @click="searchQuery = ''; fetchLogs()" 
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-xs"
           >
             <i class="fa-solid fa-circle-xmark"></i>
           </button>
@@ -164,7 +164,7 @@
           <select 
             v-model="selectedModule" 
             @change="fetchLogs" 
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="">-- គ្រប់ផ្នែកទាំងអស់ (All Modules) --</option>
             <option v-for="m in availableModules" :key="m" :value="m">{{ m }}</option>
@@ -176,7 +176,7 @@
           <select 
             v-model="datePreset" 
             @change="onDatePresetChange" 
-            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 dark:text-zinc-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="all">📅 គ្រប់ពេលវេលា (All Time)</option>
             <option value="today">📅 ថ្ងៃនេះ (Today)</option>
@@ -190,21 +190,21 @@
 
       <!-- Custom Date Range Picker (Only visible when Custom is selected) -->
       <div v-if="datePreset === 'custom'" class="flex items-center gap-3 pt-2 border-t border-slate-100 flex-wrap">
-        <span class="text-xs text-slate-500 font-semibold">ចន្លោះកាលបរិច្ឆេទ៖</span>
+        <span class="text-xs text-slate-500 dark:text-zinc-400 font-semibold">ចន្លោះកាលបរិច្ឆេទ៖</span>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400">ពី:</span>
+          <span class="text-xs text-slate-400 dark:text-zinc-500">ពី:</span>
           <input 
             v-model="customDateFrom" 
             type="date" 
-            class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+            class="px-2.5 py-1 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-lg text-xs"
           />
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400">ដល់:</span>
+          <span class="text-xs text-slate-400 dark:text-zinc-500">ដល់:</span>
           <input 
             v-model="customDateTo" 
             type="date" 
-            class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+            class="px-2.5 py-1 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-lg text-xs"
           />
         </div>
         <button 
@@ -219,13 +219,13 @@
       <!-- Row 2: Action Type Filter Pills -->
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5">
-          <span class="text-[11px] font-bold text-slate-400 mr-1 whitespace-nowrap">សកម្មភាព៖</span>
+          <span class="text-[11px] font-bold text-slate-400 dark:text-zinc-500 mr-1 whitespace-nowrap">សកម្មភាព៖</span>
           <button 
             type="button"
             @click="setActionFilter('')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap',
-              selectedAction === '' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === '' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             ទាំងអស់
@@ -235,7 +235,7 @@
             @click="setActionFilter('SESSIONS')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'SESSIONS' ? 'bg-indigo-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'SESSIONS' ? 'bg-indigo-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-users text-[10px]"></i>
@@ -246,7 +246,7 @@
             @click="setActionFilter('CREATED')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'CREATED' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'CREATED' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-plus text-[10px]"></i>
@@ -257,7 +257,7 @@
             @click="setActionFilter('UPDATED')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'UPDATED' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'UPDATED' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-pen text-[10px]"></i>
@@ -268,7 +268,7 @@
             @click="setActionFilter('DELETED')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'DELETED' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'DELETED' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-trash-can text-[10px]"></i>
@@ -279,7 +279,7 @@
             @click="setActionFilter('LOGIN')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'LOGIN' ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'LOGIN' ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
@@ -290,7 +290,7 @@
             @click="setActionFilter('LOGOUT')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'LOGOUT' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'LOGOUT' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-arrow-right-from-bracket text-[10px]"></i>
@@ -301,7 +301,7 @@
             @click="setActionFilter('FAILED_LOGIN')"
             :class="[
               'px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-xs whitespace-nowrap flex items-center gap-1',
-              selectedAction === 'FAILED_LOGIN' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              selectedAction === 'FAILED_LOGIN' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.04]'
             ]"
           >
             <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
@@ -323,27 +323,27 @@
     </div>
 
     <!-- 3. Logs Data Table -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white dark:bg-zinc-900/80 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
       <!-- Loading State -->
       <div v-if="isLoading" class="py-16 text-center">
         <div class="w-10 h-10 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-        <p class="text-xs text-slate-500 font-medium">កំពុងទាញយកកំណត់ហេតុសកម្មភាព...</p>
+        <p class="text-xs text-slate-500 dark:text-zinc-400 font-medium">កំពុងទាញយកកំណត់ហេតុសកម្មភាព...</p>
       </div>
 
       <!-- Empty State -->
       <div v-else-if="logs.length === 0" class="py-16 text-center">
-        <div class="w-16 h-16 rounded-3xl bg-slate-50 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3 border border-slate-100 shadow-inner">
+        <div class="w-16 h-16 rounded-3xl bg-slate-50 dark:bg-white/[0.03] text-slate-400 dark:text-zinc-500 flex items-center justify-center text-2xl mx-auto mb-3 border border-slate-100 shadow-inner">
           📜
         </div>
-        <h4 class="font-bold text-slate-800 text-sm">មិនមានកំណត់ហេតុសកម្មភាពដែលត្រូវនឹងការស្វែងរកទេ</h4>
-        <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+        <h4 class="font-bold text-slate-800 dark:text-zinc-100 text-sm">មិនមានកំណត់ហេតុសកម្មភាពដែលត្រូវនឹងការស្វែងរកទេ</h4>
+        <p class="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-sm mx-auto">
           សូមសាកល្បងផ្លាស់ប្តូរពាក្យគន្លឹះ កាលបរិច្ឆេទ ឬប្រភេទសកម្មភាពក្នុងការស្វែងរក។
         </p>
         <button 
           v-if="hasActiveFilters" 
           type="button" 
           @click="resetFilters" 
-          class="mt-3 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+          class="mt-3 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 text-xs font-bold rounded-xl transition cursor-pointer"
         >
           សម្អាតការ Filter ទាំងអស់
         </button>
@@ -353,7 +353,7 @@
       <div v-else-if="activeViewMode === 'sessions'" class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-indigo-50/60 border-b border-indigo-100 text-slate-700 font-bold">
+            <tr class="bg-indigo-50/60 border-b border-indigo-100 text-slate-700 dark:text-zinc-300 font-bold">
               <th class="py-3 px-4 whitespace-nowrap">កាលបរិច្ឆេទ</th>
               <th class="py-3 px-4 whitespace-nowrap">អ្នកប្រើប្រាស់ (User)</th>
               <th class="py-3 px-4 whitespace-nowrap">សកម្មភាព</th>
@@ -364,7 +364,7 @@
               <th class="py-3 px-4">សេចក្តីពណ៌នា</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06] text-slate-700 dark:text-zinc-300">
             <tr 
               v-for="log in logs" 
               :key="log.id" 
@@ -372,8 +372,8 @@
             >
               <!-- Date & Timestamp -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <div class="font-mono text-xs font-semibold text-slate-800">{{ formatDateTime(log.created_at) }}</div>
-                <div class="text-[10px] text-slate-400">{{ formatRelativeTime(log.created_at) }}</div>
+                <div class="font-mono text-xs font-semibold text-slate-800 dark:text-zinc-100">{{ formatDateTime(log.created_at) }}</div>
+                <div class="text-[10px] text-slate-400 dark:text-zinc-500">{{ formatRelativeTime(log.created_at) }}</div>
               </td>
 
               <!-- User -->
@@ -383,7 +383,7 @@
                     {{ (log.display_name || log.user_name || 'U').charAt(0).toUpperCase() }}
                   </div>
                   <div>
-                    <div class="font-bold text-slate-900 leading-tight">
+                    <div class="font-bold text-slate-900 dark:text-zinc-50 leading-tight">
                       {{ log.display_name || log.user_name || 'ភ្ញៀវ (Guest)' }}
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
@@ -393,11 +393,11 @@
                       >
                         {{ log.user_role || 'User' }}
                       </span>
-                      <span v-if="log.student_grade" class="text-[10px] text-slate-500 font-medium">
+                      <span v-if="log.student_grade" class="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
                         ថ្នាក់ {{ log.student_grade }}
                       </span>
                     </div>
-                    <div v-if="log.user_email" class="text-[10px] text-slate-400 font-mono mt-0.5">
+                    <div v-if="log.user_email" class="text-[10px] text-slate-400 dark:text-zinc-500 font-mono mt-0.5">
                       {{ log.user_email }}
                     </div>
                   </div>
@@ -433,7 +433,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>កំពុងប្រើប្រាស់</span>
                 </div>
-                <span v-else class="text-slate-400 font-mono">---</span>
+                <span v-else class="text-slate-400 dark:text-zinc-500 font-mono">---</span>
               </td>
 
               <!-- Usage Duration -->
@@ -442,27 +442,27 @@
                   <i class="fa-solid fa-stopwatch text-indigo-600 text-[11px]"></i>
                   <span>{{ log.session_info.duration }}</span>
                 </div>
-                <div v-else-if="log.action === 'LOGIN'" class="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+                <div v-else-if="log.action === 'LOGIN'" class="text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1">
                   <i class="fa-solid fa-hourglass-half text-amber-500 text-[10px]"></i>
                   <span>រាប់ម៉ោងពេល Logout</span>
                 </div>
-                <span v-else class="text-slate-400 font-mono">---</span>
+                <span v-else class="text-slate-400 dark:text-zinc-500 font-mono">---</span>
               </td>
 
               <!-- Device & IP -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <div class="flex items-center gap-1.5 font-medium text-slate-800">
-                  <i :class="getDeviceIcon(log.device_name)" class="text-slate-400 text-xs"></i>
+                <div class="flex items-center gap-1.5 font-medium text-slate-800 dark:text-zinc-100">
+                  <i :class="getDeviceIcon(log.device_name)" class="text-slate-400 dark:text-zinc-500 text-xs"></i>
                   <span>{{ log.device_name || 'Unknown Device' }}</span>
                 </div>
-                <div class="text-[11px] font-mono text-slate-400 mt-0.5 pl-4">
+                <div class="text-[11px] font-mono text-slate-400 dark:text-zinc-500 mt-0.5 pl-4">
                   {{ log.ip_address || '127.0.0.1' }}
                 </div>
               </td>
 
               <!-- Description -->
               <td class="py-3 px-4 max-w-xs">
-                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed" :title="log.description">
+                <p class="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2 leading-relaxed" :title="log.description">
                   {{ log.description || '---' }}
                 </p>
               </td>
@@ -475,7 +475,7 @@
       <div v-else class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-slate-50/80 border-b border-slate-200/70 text-slate-600 font-bold">
+            <tr class="bg-slate-50/80 dark:bg-white/[0.03] border-b border-slate-200/70 text-slate-600 dark:text-zinc-400 font-bold">
               <th class="py-3 px-4 whitespace-nowrap">កាលបរិច្ឆេទ & ម៉ោង</th>
               <th class="py-3 px-4 whitespace-nowrap">អ្នកប្រព្រឹត្ត (Actor)</th>
               <th class="py-3 px-4 whitespace-nowrap">ផ្នែក (Module)</th>
@@ -485,26 +485,26 @@
               <th class="py-3 px-4 text-right whitespace-nowrap">ការកែប្រែ</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06] text-slate-700 dark:text-zinc-300">
             <tr 
               v-for="log in logs" 
               :key="log.id" 
-              class="hover:bg-slate-50/60 transition-colors"
+              class="hover:bg-slate-50/60 dark:hover:bg-white/[0.04] transition-colors"
             >
               <!-- Timestamp -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <div class="font-mono text-xs font-semibold text-slate-800">{{ formatDateTime(log.created_at) }}</div>
-                <div class="text-[10px] text-slate-400">{{ formatRelativeTime(log.created_at) }}</div>
+                <div class="font-mono text-xs font-semibold text-slate-800 dark:text-zinc-100">{{ formatDateTime(log.created_at) }}</div>
+                <div class="text-[10px] text-slate-400 dark:text-zinc-500">{{ formatRelativeTime(log.created_at) }}</div>
               </td>
 
               <!-- Actor -->
               <td class="py-3 px-4 whitespace-nowrap">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700 text-xs shrink-0 shadow-2xs">
+                  <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700 dark:text-zinc-300 text-xs shrink-0 shadow-2xs">
                     {{ (log.display_name || log.user_name || 'U').charAt(0).toUpperCase() }}
                   </div>
                   <div>
-                    <div class="font-bold text-slate-900 leading-tight">
+                    <div class="font-bold text-slate-900 dark:text-zinc-50 leading-tight">
                       {{ log.display_name || log.user_name || 'ភ្ញៀវ (Guest)' }}
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
@@ -514,11 +514,11 @@
                       >
                         {{ log.user_role || 'User' }}
                       </span>
-                      <span v-if="log.student_grade" class="text-[10px] text-slate-500 font-medium">
+                      <span v-if="log.student_grade" class="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
                         ថ្នាក់ {{ log.student_grade }}
                       </span>
                     </div>
-                    <div v-if="log.user_email" class="text-[10px] text-slate-400 font-mono mt-0.5">
+                    <div v-if="log.user_email" class="text-[10px] text-slate-400 dark:text-zinc-500 font-mono mt-0.5">
                       {{ log.user_email }}
                     </div>
                   </div>
@@ -527,11 +527,11 @@
 
               <!-- Module -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <span class="px-2 py-0.8 rounded-lg bg-slate-100 text-slate-800 font-semibold border border-slate-200/60 inline-flex items-center gap-1.5">
-                  <i :class="getModuleIcon(log.module)" class="text-slate-500 text-[11px]"></i>
+                <span class="px-2 py-0.8 rounded-lg bg-slate-100 dark:bg-white/[0.08] text-slate-800 dark:text-zinc-100 font-semibold border border-slate-200/60 inline-flex items-center gap-1.5">
+                  <i :class="getModuleIcon(log.module)" class="text-slate-500 dark:text-zinc-400 text-[11px]"></i>
                   <span>{{ log.module }}</span>
                 </span>
-                <div v-if="log.target_id" class="text-[10px] font-mono text-slate-400 mt-0.5 pl-0.5">
+                <div v-if="log.target_id" class="text-[10px] font-mono text-slate-400 dark:text-zinc-500 mt-0.5 pl-0.5">
                   ID: #{{ log.target_id }}
                 </div>
               </td>
@@ -563,21 +563,21 @@
 
               <!-- Device & IP -->
               <td class="py-3 px-4 whitespace-nowrap">
-                <div class="flex items-center gap-1.5 font-medium text-slate-800">
-                  <i :class="getDeviceIcon(log.device_name)" class="text-slate-400 text-xs"></i>
+                <div class="flex items-center gap-1.5 font-medium text-slate-800 dark:text-zinc-100">
+                  <i :class="getDeviceIcon(log.device_name)" class="text-slate-400 dark:text-zinc-500 text-xs"></i>
                   <span>{{ log.device_name || 'Unknown Device' }}</span>
                 </div>
-                <div class="text-[11px] font-mono text-slate-400 mt-0.5 pl-4">
+                <div class="text-[11px] font-mono text-slate-400 dark:text-zinc-500 mt-0.5 pl-4">
                   {{ log.ip_address || '127.0.0.1' }}
                 </div>
               </td>
 
               <!-- Description -->
               <td class="py-3 px-4 max-w-xs sm:max-w-md">
-                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed" :title="log.description">
+                <p class="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2 leading-relaxed" :title="log.description">
                   {{ log.description || '---' }}
                 </p>
-                <div v-if="log.session_info?.login_time && log.session_info?.logout_time" class="mt-1 text-[11px] text-slate-500 font-medium flex items-center gap-2 flex-wrap">
+                <div v-if="log.session_info?.login_time && log.session_info?.logout_time" class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-2 flex-wrap">
                   <span class="text-emerald-700 font-semibold"><i class="fa-regular fa-clock mr-1"></i>ចូល: {{ log.session_info.login_time }}</span>
                   <span>➔</span>
                   <span class="text-rose-700 font-semibold"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>ចេញ: {{ log.session_info.logout_time }}</span>
@@ -605,9 +605,9 @@
       </div>
 
       <!-- Table Footer / Pagination -->
-      <div v-if="logs.length > 0" class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-200/70 flex items-center justify-between text-xs flex-wrap gap-3">
-        <div class="text-slate-500 font-medium">
-          បង្ហាញពី <strong class="text-slate-800">{{ pagination.from || 0 }}</strong> ដល់ <strong class="text-slate-800">{{ pagination.to || 0 }}</strong> នៃសរុប <strong class="text-slate-800">{{ pagination.total.toLocaleString() }}</strong> សកម្មភាព
+      <div v-if="logs.length > 0" class="px-5 py-3.5 bg-slate-50/70 dark:bg-white/[0.03] border-t border-slate-200/70 flex items-center justify-between text-xs flex-wrap gap-3">
+        <div class="text-slate-500 dark:text-zinc-400 font-medium">
+          បង្ហាញពី <strong class="text-slate-800 dark:text-zinc-100">{{ pagination.from || 0 }}</strong> ដល់ <strong class="text-slate-800 dark:text-zinc-100">{{ pagination.to || 0 }}</strong> នៃសរុប <strong class="text-slate-800 dark:text-zinc-100">{{ pagination.total.toLocaleString() }}</strong> សកម្មភាព
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -615,12 +615,12 @@
             type="button"
             :disabled="pagination.current_page <= 1"
             @click="changePage(pagination.current_page - 1)"
-            class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-100 transition disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+            class="px-2.5 py-1 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-lg text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.04] transition disabled:opacity-40 disabled:cursor-not-allowed font-medium"
           >
             &larr; ថយក្រោយ
           </button>
 
-          <span class="px-3 py-1 bg-white border border-slate-200 rounded-lg font-bold text-slate-800">
+          <span class="px-3 py-1 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-lg font-bold text-slate-800 dark:text-zinc-100">
             ទំព័រ {{ pagination.current_page }} / {{ pagination.last_page }}
           </span>
 
@@ -628,7 +628,7 @@
             type="button"
             :disabled="pagination.current_page >= pagination.last_page"
             @click="changePage(pagination.current_page + 1)"
-            class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-100 transition disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+            class="px-2.5 py-1 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-lg text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.04] transition disabled:opacity-40 disabled:cursor-not-allowed font-medium"
           >
             បន្ទាប់ &rarr;
           </button>
@@ -642,9 +642,9 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto"
       @click.self="showModal = false"
     >
-      <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
         <!-- Modal Header -->
-        <div class="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.03]">
           <div class="flex items-center gap-3">
             <span 
               class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg border shadow-xs"
@@ -654,15 +654,15 @@
             </span>
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base">
+                <h3 class="font-bold text-slate-900 dark:text-zinc-50 text-sm sm:text-base">
                   កំណត់ត្រាការកែប្រែទិន្នន័យ
                 </h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold border" :class="getActionBadgeClass(activeLog.action)">
                   {{ activeLog.action }}
                 </span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">
-                ផ្នែក៖ <strong class="text-slate-700">{{ activeLog.module }}</strong> • កាលបរិច្ឆេទ៖ <span class="font-mono">{{ formatDateTime(activeLog.created_at) }}</span>
+              <p class="text-xs text-slate-400 dark:text-zinc-500 mt-0.5">
+                ផ្នែក៖ <strong class="text-slate-700 dark:text-zinc-300">{{ activeLog.module }}</strong> • កាលបរិច្ឆេទ៖ <span class="font-mono">{{ formatDateTime(activeLog.created_at) }}</span>
               </p>
             </div>
           </div>
@@ -670,21 +670,21 @@
           <button 
             type="button" 
             @click="showModal = false" 
-            class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer text-lg font-bold"
+            class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:text-zinc-100 flex items-center justify-center transition cursor-pointer text-lg font-bold"
           >
             &times;
           </button>
         </div>
 
         <!-- Meta Summary Strip -->
-        <div class="px-6 py-3 bg-slate-50/40 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
+        <div class="px-6 py-3 bg-slate-50/40 dark:bg-white/[0.03] border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 dark:text-zinc-400 flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <i class="fa-solid fa-user-circle text-slate-400"></i>
+            <i class="fa-solid fa-user-circle text-slate-400 dark:text-zinc-500"></i>
             <span>អ្នកប្រព្រឹត្ត៖ <strong>{{ activeLog.display_name || activeLog.user_name }}</strong> ({{ activeLog.user_role }})</span>
           </div>
-          <div class="flex items-center gap-3 font-mono text-[11px] text-slate-500">
-            <span><i class="fa-solid fa-laptop text-slate-400 mr-1"></i>{{ activeLog.device_name }}</span>
-            <span><i class="fa-solid fa-network-wired text-slate-400 mr-1"></i>{{ activeLog.ip_address }}</span>
+          <div class="flex items-center gap-3 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+            <span><i class="fa-solid fa-laptop text-slate-400 dark:text-zinc-500 mr-1"></i>{{ activeLog.device_name }}</span>
+            <span><i class="fa-solid fa-network-wired text-slate-400 dark:text-zinc-500 mr-1"></i>{{ activeLog.ip_address }}</span>
           </div>
         </div>
 
@@ -696,7 +696,7 @@
           </div>
 
           <!-- Empty diff guard -->
-          <div v-if="diffFields.length === 0" class="py-8 text-center text-slate-400 text-xs">
+          <div v-if="diffFields.length === 0" class="py-8 text-center text-slate-400 dark:text-zinc-500 text-xs">
             មិនមានទិន្នន័យវាលដែលត្រូវប្រៀបធៀបឡើយ។
           </div>
 
@@ -708,9 +708,9 @@
               class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs"
             >
               <!-- Field Name Header -->
-              <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <span class="font-mono font-bold text-xs text-slate-800">
-                  <i class="fa-solid fa-tag text-slate-400 mr-1.5 text-[10px]"></i>
+              <div class="px-4 py-2 bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 flex items-center justify-between">
+                <span class="font-mono font-bold text-xs text-slate-800 dark:text-zinc-100">
+                  <i class="fa-solid fa-tag text-slate-400 dark:text-zinc-500 mr-1.5 text-[10px]"></i>
                   {{ field.name }}
                 </span>
                 <span class="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase" :class="field.isNew ? 'bg-emerald-100 text-emerald-800' : (field.isDeleted ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800')">
@@ -719,7 +719,7 @@
               </div>
 
               <!-- Side-by-Side Values -->
-              <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.06] text-xs">
                 <!-- Old Value -->
                 <div class="p-3 bg-rose-50/50">
                   <div class="text-[10px] font-bold text-rose-600 mb-1 flex items-center gap-1">
@@ -743,14 +743,14 @@
         </div>
 
         <!-- Modal Footer -->
-        <div class="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between bg-slate-50/70">
-          <span class="text-xs text-slate-400">
+        <div class="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.03]">
+          <span class="text-xs text-slate-400 dark:text-zinc-500">
             កំណត់ហេតុប្រព័ន្ធជាទិន្នន័យ Read-Only មិនអាចកែប្រែ ឬលុបបានឡើយ
           </span>
           <button 
             type="button" 
             @click="showModal = false" 
-            class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition cursor-pointer"
+            class="px-5 py-2 bg-slate-200 hover:bg-slate-300 dark:hover:bg-white/[0.04] text-slate-800 dark:text-zinc-100 rounded-xl text-xs font-bold transition cursor-pointer"
           >
             បិទផ្ទាំង
           </button>
@@ -995,7 +995,7 @@ const getActionBadgeClass = (action) => {
     case 'LOGOUT':
       return 'bg-purple-50 text-purple-700 border-purple-200';
     default:
-      return 'bg-slate-50 text-slate-700 border-slate-200';
+      return 'bg-slate-50 dark:bg-white/[0.03] text-slate-700 dark:text-zinc-300 border-slate-200';
   }
 };
 
@@ -1024,7 +1024,7 @@ const getRoleBadgeClass = (role) => {
   if (r.includes('admin')) return 'bg-blue-50 text-blue-700 border-blue-200';
   if (r.includes('គ្រូ') || r.includes('teacher')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   if (r.includes('សិស្ស') || r.includes('student')) return 'bg-amber-50 text-amber-700 border-amber-200';
-  return 'bg-slate-50 text-slate-600 border-slate-200';
+  return 'bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-zinc-400 border-slate-200';
 };
 
 const getModuleIcon = (module) => {

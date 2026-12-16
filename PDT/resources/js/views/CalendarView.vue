@@ -206,7 +206,7 @@
 
         <!-- Empty State -->
         <div v-else class="text-center py-10 px-3 flex flex-col items-center justify-center">
-          <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-sm mb-2">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 text-sm mb-2">
             <i class="fa-regular fa-calendar-xmark"></i>
           </div>
           <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">មិនមានថ្ងៃឈប់សម្រាកក្នុងខែនេះទេ</p>
@@ -991,7 +991,7 @@ const getCategoryIcon = (category) => {
     case 'holiday': return 'fa-solid fa-umbrella-beach text-[#FF3B30]';
     case 'exam': return 'fa-solid fa-file-signature text-[#BF5AF2]';
     case 'event': return 'fa-solid fa-star text-[#0071E3]';
-    default: return 'fa-solid fa-calendar text-slate-400';
+    default: return 'fa-solid fa-calendar text-slate-400 dark:text-zinc-500';
   }
 };
 
@@ -1006,7 +1006,7 @@ const getEventBadgeStyle = (category) => {
     case 'event':
       return 'bg-[#0071E3]/15 text-[#0071E3] dark:text-[#4DA3FF] border-[#0071E3]/30';
     default:
-      return 'bg-slate-500/15 text-slate-600 border-slate-500/30';
+      return 'bg-slate-500/15 text-slate-600 dark:text-zinc-400 border-slate-500/30';
   }
 };
 
@@ -1046,7 +1046,7 @@ const getEventCategoryTagStyle = (category) => {
     case 'event':
       return 'bg-[#0071E3]/10 dark:bg-[#0071E3]/15 text-[#0056B3] dark:text-[#4DA3FF] border-[#0071E3]/20 dark:border-[#0071E3]/30';
     default:
-      return 'bg-slate-100 text-slate-600 border-slate-200';
+      return 'bg-slate-100 dark:bg-white/[0.08] text-slate-600 dark:text-zinc-400 border-slate-200';
   }
 };
 </script>

@@ -79,7 +79,7 @@
                     </div>
                     <svg 
                       v-if="sidebarOpen" 
-                      class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 flex-shrink-0"
+                      class="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 transition-transform duration-200 flex-shrink-0"
                       :class="{ 'rotate-180 text-[#0071E3] dark:text-[#0071E3]': openDropdowns.includes(item.id) }"
                       fill="none" 
                       stroke="currentColor" 
@@ -226,7 +226,7 @@
             class="mt-2.5 w-full flex items-center justify-center gap-2.5 rounded-xl text-[13px] font-medium text-slate-600 dark:text-neutral-400 hover:bg-[#FF3B30]/10 dark:hover:bg-[#FF3B30]/20 hover:text-[#FF3B30] dark:hover:text-[#FF3B30] active:bg-[#FF3B30]/20 transition-colors py-2.5 cursor-pointer"
             :title="!sidebarOpen ? t('common.logout') : ''"
           >
-            <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-[#FF3B30] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 flex-shrink-0 text-slate-400 dark:text-zinc-500 group-hover:text-[#FF3B30] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
             </svg>
             <span v-if="sidebarOpen">{{ t('common.logout') }}</span>
@@ -299,39 +299,31 @@
               >
                 <div 
                   v-if="showNotificationDropdown" 
-                  class="absolute right-0 top-11 sm:top-12 z-[999] w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#1C1C1E] shadow-2xl border border-slate-200/70 dark:border-white/[0.08] overflow-hidden font-khmer animate-in fade-in"
+                  class="absolute right-0 top-11 sm:top-12 z-[999] w-80 sm:w-96 rounded-2xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl shadow-2xl border border-black/10 dark:border-white/10 overflow-hidden font-khmer animate-in fade-in"
                   @click.stop
                 >
                   <!-- Header -->
-                  <div class="px-4 py-3 bg-slate-50/70 dark:bg-[#2C2C2E]/70 border-b border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                      <div class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-bell"></i>
-                      </div>
-                      <div>
-                        <h4 class="text-xs font-bold text-slate-900 dark:text-white leading-tight">ការជូនដំណឹង</h4>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400">
-                          {{ isStudentUser ? 'ដំណឹង និងស្ថានភាពសុំច្បាប់' : 'សំណើរង់ចាំការអនុម័ត និងដំណឹង' }}
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <button 
-                        v-if="unreadCount > 0"
-                        type="button" 
-                        @click.stop="markAllAsRead" 
-                        class="text-[10px] text-[#0071E3] hover:text-blue-700 dark:hover:text-[#0A84FF] font-medium hover:underline mr-1 cursor-pointer"
-                        title="កំណត់ថាមើលរួចទាំងអស់"
-                      >
-                        មើលរួចទាំងអស់
-                      </button>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="unreadCount > 0 ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'">
+                  <div class="px-4 py-3 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <h4 class="text-base font-semibold text-zinc-900 dark:text-zinc-50 leading-tight">ការជូនដំណឹង</h4>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0" :class="unreadCount > 0 ? 'bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400' : 'bg-black/5 dark:bg-white/10 text-zinc-500 dark:text-zinc-400'">
                         {{ unreadCount > 0 ? unreadCount + ' ថ្មី' : pendingTotalCount + ' ដំណឹង' }}
                       </span>
-                      <button 
-                        type="button" 
-                        @click="fetchPendingNotifications(true)" 
-                        class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition text-[11px] cursor-pointer" 
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        v-if="unreadCount > 0"
+                        type="button"
+                        @click.stop="markAllAsRead"
+                        class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline mr-1 cursor-pointer"
+                        title="កំណត់ថាមើលរួចទាំងអស់"
+                      >
+                        អានទាំងអស់
+                      </button>
+                      <button
+                        type="button"
+                        @click="fetchPendingNotifications(true)"
+                        class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 transition text-[11px] cursor-pointer"
                         title="ផ្ទុកឡើងវិញ"
                       >
                         <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': isLoadingNotifications }"></i>
@@ -340,13 +332,13 @@
                   </div>
 
                   <!-- Filter Pills -->
-                  <div class="p-2 border-b border-slate-200/60 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#2C2C2E]/50 flex items-center gap-1 overflow-x-auto text-[11px]">
+                  <div class="p-2 border-b border-black/5 dark:border-white/10 flex items-center gap-1 overflow-x-auto no-scrollbar text-[11px]">
                     <button
                       type="button"
                       @click="notificationFilter = 'all'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'all' ? 'bg-white dark:bg-[#1C1C1E] text-[#0071E3] dark:text-[#0A84FF] shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'all' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       ទាំងអស់ ({{ pendingTotalCount }})
@@ -355,8 +347,8 @@
                       type="button"
                       @click="notificationFilter = 'announcement'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'announcement' ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'announcement' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       សេចក្ដីជូនដំណឹង ({{ pendingCounts.announcements || 0 }})
@@ -366,8 +358,8 @@
                       type="button"
                       @click="notificationFilter = 'student'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'student' ? 'bg-white dark:bg-[#1C1C1E] text-emerald-700 dark:text-emerald-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'student' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       សិស្សថ្មី ({{ pendingCounts.students || 0 }})
@@ -377,8 +369,8 @@
                       type="button"
                       @click="notificationFilter = 'teacher'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'teacher' ? 'bg-white dark:bg-[#1C1C1E] text-blue-700 dark:text-blue-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'teacher' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       គ្រូថ្មី ({{ pendingCounts.teachers || 0 }})
@@ -387,8 +379,8 @@
                       type="button"
                       @click="notificationFilter = 'leave'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'leave' ? 'bg-white dark:bg-[#1C1C1E] text-amber-700 dark:text-amber-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'leave' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       សុំច្បាប់ ({{ pendingCounts.leaves || 0 }})
@@ -397,8 +389,8 @@
                       type="button"
                       @click="notificationFilter = 'book_request'"
                       :class="[
-                        'px-2.5 py-1 rounded-lg transition font-medium whitespace-nowrap cursor-pointer',
-                        notificationFilter === 'book_request' ? 'bg-white dark:bg-[#1C1C1E] text-indigo-700 dark:text-indigo-300 shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        'px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer',
+                        notificationFilter === 'book_request' ? 'bg-white dark:bg-zinc-700/80 shadow-xs text-zinc-900 dark:text-white font-medium' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                       ]"
                     >
                       សំណើ/មតិ ({{ pendingCounts.book_requests || 0 }})
@@ -406,7 +398,7 @@
                   </div>
 
                   <!-- Notifications Items List -->
-                  <div class="max-h-80 overflow-y-auto divide-y divide-slate-200/60 dark:divide-white/[0.08]">
+                  <div class="max-h-80 overflow-y-auto no-scrollbar p-1.5 space-y-1">
                     <div v-if="isLoadingNotifications && pendingNotificationItems.length === 0" class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
                       <i class="fa-solid fa-circle-notch fa-spin text-base text-[#0071E3] dark:text-[#0A84FF] mb-2"></i>
                       <p>កំពុងផ្ទុកការជូនដំណឹង...</p>
@@ -428,17 +420,17 @@
                       v-else
                       v-for="item in filteredNotificationItems" 
                       :key="item.id"
-                      class="border-b border-slate-200/60 dark:border-white/[0.08] last:border-0 transition"
-                      :class="{ 'bg-slate-50/60 dark:bg-white/[0.03]': expandedNotificationId === item.id }"
+                      class="rounded-xl transition-colors"
+                      :class="{ 'bg-black/5 dark:bg-white/5': expandedNotificationId === item.id }"
                     >
                       <!-- Main Clickable Header Row (Click to Expand / Read) -->
                       <div 
                         @click="toggleNotificationExpand(item)"
-                        class="p-3 hover:bg-slate-50/80 dark:hover:bg-white/[0.05] transition flex items-start gap-2.5 cursor-pointer group relative select-none"
+                        class="rounded-xl p-2.5 transition-colors hover:bg-black/5 dark:hover:bg-white/5 flex items-start gap-2.5 cursor-pointer group relative select-none"
                       >
                         <!-- Type Icon Badge -->
-                        <div 
-                          class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs border shadow-xs"
+                        <div
+                          class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center shrink-0 text-xs"
                           :class="item.bg_color"
                         >
                           <i :class="item.icon"></i>
@@ -446,41 +438,32 @@
 
                         <!-- Details Summary -->
                         <div class="flex-1 min-w-0 pr-3">
-                          <div class="flex items-center justify-between gap-1 mb-0.5">
-                            <span 
-                              class="text-[9px] font-bold px-1.5 py-0.2 rounded"
-                              :class="[
-                                item.type === 'announcement' ? 'bg-indigo-100 text-indigo-800' :
-                                (item.leave_status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
-                                (item.leave_status === 'rejected' ? 'bg-rose-100 text-rose-800' :
-                                (item.type === 'student' ? 'bg-emerald-100 text-emerald-800' :
-                                (item.type === 'teacher' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'))))
-                              ]"
-                            >
+                          <div class="flex items-center justify-between gap-2 mb-0.5">
+                            <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 truncate">
                               {{ item.type_label }}
                             </span>
-                            <span class="text-[10px] text-slate-400 shrink-0">{{ item.time }}</span>
+                            <span class="text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0 tabular-nums">{{ item.time }}</span>
                           </div>
-                          <h5 class="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition leading-snug truncate">
+                          <h5 class="text-zinc-900 dark:text-zinc-50 font-semibold text-[13px] leading-snug line-clamp-1 transition-colors">
                             {{ item.title }}
                           </h5>
-                          <p class="text-[11px] text-slate-500 truncate mt-0.5" v-if="expandedNotificationId !== item.id">
+                          <p class="text-zinc-500 dark:text-zinc-400 text-xs line-clamp-1 mt-0.5" v-if="expandedNotificationId !== item.id">
                             {{ item.subtitle }}
                           </p>
                         </div>
 
                         <!-- Unread Indicator Dot -->
-                        <span 
-                          v-if="!readNotificationIds.includes(item.id)" 
-                          class="absolute top-3.5 right-7 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white"
+                        <span
+                          v-if="!readNotificationIds.includes(item.id)"
+                          class="absolute top-3.5 right-7 w-2 h-2 rounded-full bg-blue-500"
                           title="មិនទាន់មើល"
                         ></span>
 
                         <!-- Rotating Dropdown / Chevron Indicator -->
-                        <div class="shrink-0 text-slate-300 group-hover:text-blue-500 transition text-xs mt-2">
-                          <i 
-                            class="fa-solid fa-chevron-right transition-transform duration-200"
-                            :class="{ 'rotate-90 text-blue-600 font-bold': expandedNotificationId === item.id }"
+                        <div class="shrink-0 text-zinc-400 dark:text-zinc-500 mt-2">
+                          <i
+                            class="fa-solid fa-chevron-right text-zinc-400 group-hover:translate-x-0.5 transition-transform"
+                            :class="{ 'rotate-90': expandedNotificationId === item.id }"
                           ></i>
                         </div>
                       </div>
@@ -498,18 +481,18 @@
                           v-if="expandedNotificationId === item.id"
                           class="px-3.5 pb-3.5 pt-0.5"
                         >
-                          <div class="p-3 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5 text-xs text-slate-700">
+                          <div class="p-3 rounded-xl bg-white/70 dark:bg-white/[0.04] border border-black/5 dark:border-white/10 shadow-2xs space-y-2.5 text-xs text-zinc-700 dark:text-zinc-200">
                             <!-- 1. Announcement Content -->
                             <template v-if="item.type === 'announcement'">
                               <div class="space-y-1.5">
-                                <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                  <span class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+                                <div class="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500">
+                                  <span class="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-400/15 px-2 py-0.5 rounded-full">
                                     <i class="fa-solid fa-bullhorn mr-1 text-[9px]"></i>
                                     {{ item.target_audience ? 'ជូនចំពោះ៖ ' + item.target_audience : 'ជូនចំពោះ៖ ទាំងអស់គ្នា' }}
                                   </span>
                                   <span>{{ item.time }}</span>
                                 </div>
-                                <div class="text-[12px] text-slate-800 leading-relaxed font-normal whitespace-pre-line bg-slate-50/70 p-2.5 rounded-lg border border-slate-100 select-text">
+                                <div class="text-[12px] text-slate-800 dark:text-zinc-100 leading-relaxed font-normal whitespace-pre-line bg-slate-50/70 dark:bg-white/[0.04] p-2.5 rounded-lg border border-slate-100 dark:border-white/10 select-text">
                                   {{ item.full_content || item.subtitle || item.title }}
                                 </div>
                               </div>
@@ -528,28 +511,28 @@
                             <!-- 2. Leave Request / Status Content -->
                             <template v-else-if="item.type === 'leave'">
                               <div class="space-y-2 text-[11px]">
-                                <div v-if="item.dates_formatted" class="flex items-center justify-between py-0.5 border-b border-slate-100">
-                                  <span class="text-slate-400">កាលបរិច្ឆេទសុំច្បាប់៖</span>
-                                  <span class="font-bold text-slate-800">{{ item.dates_formatted }} ({{ item.days_text || (item.days_count ? item.days_count + ' ថ្ងៃ' : '1 ថ្ងៃ') }})</span>
+                                <div v-if="item.dates_formatted" class="flex items-center justify-between py-0.5 border-b border-slate-100 dark:border-white/10">
+                                  <span class="text-slate-400 dark:text-zinc-500">កាលបរិច្ឆេទសុំច្បាប់៖</span>
+                                  <span class="font-bold text-slate-800 dark:text-zinc-100">{{ item.dates_formatted }} ({{ item.days_text || (item.days_count ? item.days_count + ' ថ្ងៃ' : '1 ថ្ងៃ') }})</span>
                                 </div>
-                                <div v-if="item.class_name" class="flex items-center justify-between py-0.5 border-b border-slate-100">
-                                  <span class="text-slate-400">ថ្នាក់រៀន៖</span>
-                                  <span class="font-bold text-indigo-600">ថ្នាក់ {{ item.class_name }}</span>
+                                <div v-if="item.class_name" class="flex items-center justify-between py-0.5 border-b border-slate-100 dark:border-white/10">
+                                  <span class="text-slate-400 dark:text-zinc-500">ថ្នាក់រៀន៖</span>
+                                  <span class="font-bold text-indigo-600 dark:text-indigo-300">ថ្នាក់ {{ item.class_name }}</span>
                                 </div>
                                 <div v-if="item.reason" class="pt-0.5">
-                                  <span class="text-slate-400 block text-[10px] mb-1">មូលហេតុសុំច្បាប់៖</span>
-                                  <div class="p-2 bg-slate-50 rounded-lg border border-slate-100 text-slate-700 leading-relaxed select-text">
+                                  <span class="text-slate-400 dark:text-zinc-500 block text-[10px] mb-1">មូលហេតុសុំច្បាប់៖</span>
+                                  <div class="p-2 bg-slate-50 dark:bg-white/[0.04] rounded-lg border border-slate-100 dark:border-white/10 text-slate-700 dark:text-zinc-200 leading-relaxed select-text">
                                     {{ item.reason }}
                                   </div>
                                 </div>
                                 <div v-if="item.rejection_reason" class="pt-0.5">
-                                  <span class="text-rose-600 font-bold block text-[10px] mb-1">មូលហេតុនៃការបដិសេធ៖</span>
-                                  <div class="p-2 bg-rose-50 rounded-lg border border-rose-100 text-rose-800 leading-relaxed select-text">
+                                  <span class="text-rose-600 dark:text-rose-300 font-bold block text-[10px] mb-1">មូលហេតុនៃការបដិសេធ៖</span>
+                                  <div class="p-2 bg-rose-50 dark:bg-rose-500/10 rounded-lg border border-rose-100 dark:border-rose-400/20 text-rose-800 dark:text-rose-300 leading-relaxed select-text">
                                     {{ item.rejection_reason }}
                                   </div>
                                 </div>
                               </div>
-                              <div class="flex items-center justify-between pt-2 border-t border-slate-100 mt-2 gap-2">
+                              <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/10 mt-2 gap-2">
                                 <template v-if="!isStudentUser && item.leave_id">
                                   <div class="flex items-center gap-1.5">
                                     <button
@@ -585,7 +568,7 @@
 
                             <!-- 3. Student / Teacher Registration Content -->
                             <template v-else>
-                              <div class="text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed select-text">
+                              <div class="text-[11px] text-slate-700 dark:text-zinc-200 bg-slate-50 dark:bg-white/[0.04] p-2.5 rounded-lg border border-slate-100 dark:border-white/10 leading-relaxed select-text">
                                 {{ item.subtitle }}
                               </div>
                               <div class="flex items-center justify-end pt-1">
@@ -605,66 +588,15 @@
                     </div>
                   </div>
 
-                  <!-- Footer Shortcuts -->
-                  <div class="p-2.5 bg-slate-50/90 dark:bg-[#2C2C2E]/90 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                    <template v-if="isStudentUser">
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/announcements')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        សេចក្ដីជូនដំណឹង
-                      </button>
-                      <span>•</span>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/attendance')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        វត្តមានរបស់ខ្ញុំ
-                      </button>
-                      <span>•</span>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/attendance?tab=leaves')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        សំណើសុំច្បាប់
-                      </button>
-                    </template>
-                    <template v-else>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/announcements')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        សេចក្ដីជូនដំណឹង
-                      </button>
-                      <span>•</span>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/students?tab=pending')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        សិស្សរង់ចាំ
-                      </button>
-                      <span>•</span>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/teachers?tab=pending')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        គ្រូរង់ចាំ
-                      </button>
-                      <span>•</span>
-                      <button 
-                        type="button" 
-                        @click="goToNotificationLink('/attendance?tab=leaves')"
-                        class="hover:text-[#0071E3] dark:hover:text-[#0A84FF] hover:underline cursor-pointer"
-                      >
-                        សុំច្បាប់រង់ចាំ
-                      </button>
-                    </template>
+                  <!-- Footer -->
+                  <div class="border-t border-black/5 dark:border-white/10">
+                    <button
+                      type="button"
+                      @click="goToNotificationLink('/announcements')"
+                      class="w-full text-center text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline py-2.5 cursor-pointer"
+                    >
+                      មើលការជូនដំណឹងទាំងអស់ &rarr;
+                    </button>
                   </div>
                 </div>
               </transition>

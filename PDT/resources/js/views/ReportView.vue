@@ -33,38 +33,38 @@
     <DataTable>
       <template #header>
         <tr v-if="activeReportType === 'students'">
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.studentId') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.studentName') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.gender') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.class') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('students.phone') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('common.status') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.studentId') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.studentName') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.gender') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.class') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('students.phone') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('common.status') }}</th>
         </tr>
         <tr v-else-if="activeReportType === 'teachers'">
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('teachers.teacherId') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('teachers.name') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('teachers.qualification') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700">{{ $t('teachers.specialization') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700 text-right">{{ $t('teachers.salary') }}</th>
-          <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('common.status') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('teachers.teacherId') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('teachers.name') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('teachers.qualification') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('teachers.specialization') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-right">{{ $t('teachers.salary') }}</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('common.status') }}</th>
         </tr>
         <tr v-else>
-          <th class="py-3 px-4 font-bold text-slate-700">Metric / Indicator</th>
-          <th class="py-3 px-4 font-bold text-slate-700">Recorded Period</th>
-          <th class="py-3 px-4 font-bold text-slate-700">Department</th>
-          <th class="py-3 px-4 font-bold text-slate-700 text-right">Result</th>
-          <th class="py-3 px-4 font-bold text-slate-700 text-center">Performance</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">Metric / Indicator</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">Recorded Period</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">Department</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-right">Result</th>
+          <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">Performance</th>
         </tr>
       </template>
 
       <template #body>
         <template v-if="activeReportType === 'students'">
-          <tr v-for="st in students" :key="st.id" class="hover:bg-slate-50/70 transition-colors">
+          <tr v-for="st in students" :key="st.id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
             <td class="py-3 px-4 font-mono font-bold text-blue-600">{{ st.idCard }}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800">{{ st.name }}</td>
-            <td class="py-3 px-4 capitalize text-slate-600">{{ st.gender }}</td>
-            <td class="py-3 px-4 font-bold text-slate-700">ថ្នាក់ {{ st.grade }}</td>
-            <td class="py-3 px-4 text-slate-600">{{ st.phone }}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-100">{{ st.name }}</td>
+            <td class="py-3 px-4 capitalize text-slate-600 dark:text-zinc-400">{{ st.gender }}</td>
+            <td class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">ថ្នាក់ {{ st.grade }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ st.phone }}</td>
             <td class="py-3 px-4 text-center">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                 {{ $t('common.active') }}
@@ -73,11 +73,11 @@
           </tr>
         </template>
         <template v-else-if="activeReportType === 'teachers'">
-          <tr v-for="t in teachers" :key="t.id" class="hover:bg-slate-50/70 transition-colors">
+          <tr v-for="t in teachers" :key="t.id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
             <td class="py-3 px-4 font-mono font-bold text-blue-600">{{ t.idCard }}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800">{{ t.name }}</td>
-            <td class="py-3 px-4 text-slate-600">{{ t.qualification }}</td>
-            <td class="py-3 px-4 font-medium text-slate-700">{{ t.specialization }}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-100">{{ t.name }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ t.qualification }}</td>
+            <td class="py-3 px-4 font-medium text-slate-700 dark:text-zinc-300">{{ t.specialization }}</td>
             <td class="py-3 px-4 text-right font-bold text-emerald-600">${{ t.salary.toFixed(2) }}</td>
             <td class="py-3 px-4 text-center">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
@@ -87,11 +87,11 @@
           </tr>
         </template>
         <template v-else>
-          <tr v-for="item in generalMetrics" :key="item.name" class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 px-4 font-semibold text-slate-800">{{ item.name }}</td>
-            <td class="py-3 px-4 text-slate-600">Semester 1 ({{ currentAcademicYear }})</td>
-            <td class="py-3 px-4 text-slate-600">{{ item.dept }}</td>
-            <td class="py-3 px-4 text-right font-bold text-slate-900">{{ item.value }}</td>
+          <tr v-for="item in generalMetrics" :key="item.name" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-100">{{ item.name }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">Semester 1 ({{ currentAcademicYear }})</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ item.dept }}</td>
+            <td class="py-3 px-4 text-right font-bold text-slate-900 dark:text-zinc-50">{{ item.value }}</td>
             <td class="py-3 px-4 text-center">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                 Optimal

@@ -1,6 +1,6 @@
 <template>
   <div class="mt-5 mb-6 max-w-full overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-    <div class="inline-flex items-center gap-1 rounded-2xl bg-zinc-200/80 dark:bg-transparent border border-zinc-300/50 dark:border-transparent p-1">
+    <div class="inline-flex items-center gap-1 rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 p-1">
       <button
         v-for="tab in tabs"
         :key="tab.id"
@@ -8,10 +8,11 @@
         :class="[
           'px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 [transition-timing-function:cubic-bezier(0.25,0.1,0.25,1)] inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer',
           modelValue === tab.id
-            ? 'bg-white text-zinc-900 font-semibold shadow-sm dark:bg-[#2C2C2E] dark:text-[#F5F5F7]'
+            ? 'bg-white dark:bg-zinc-800 shadow-xs text-zinc-900 dark:text-white font-semibold'
             : 'text-zinc-600 hover:text-zinc-900 dark:text-[#8E8E93] dark:hover:text-[#F5F5F7] font-medium'
         ]"
       >
+        <span v-if="tab.icon" class="inline-flex items-center"><i :class="tab.icon"></i></span>
         <span>{{ tab.label }}</span>
         <span
           v-if="tab.badge !== undefined && tab.badge !== null && tab.badge > 0"

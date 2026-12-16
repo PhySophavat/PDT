@@ -73,7 +73,7 @@
     <FilterBar>
       <template #left>
         <div class="relative w-full sm:w-96">
-          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
           <input 
@@ -144,16 +144,16 @@
       <template #body>
         <!-- Loading Spinner State while fetching -->
         <tr v-if="isLoading && filteredStudents.length === 0">
-          <td colspan="9" class="py-14 text-center text-slate-500 font-khmer">
+          <td colspan="9" class="py-14 text-center text-slate-500 dark:text-zinc-400 font-khmer">
             <div class="flex flex-col items-center justify-center gap-2.5">
               <div class="w-7 h-7 rounded-full border-3 border-blue-600 border-t-transparent animate-spin"></div>
-              <span class="text-xs font-semibold text-slate-600">កំពុងទាញយកទិន្នន័យសិស្សពី Server...</span>
+              <span class="text-xs font-semibold text-slate-600 dark:text-zinc-400">កំពុងទាញយកទិន្នន័យសិស្សពី Server...</span>
             </div>
           </td>
         </tr>
         <!-- Real Empty State only when NOT loading -->
         <tr v-else-if="filteredStudents.length === 0">
-          <td colspan="9" class="py-12 text-center text-slate-400 font-khmer">
+          <td colspan="9" class="py-12 text-center text-slate-400 dark:text-zinc-500 font-khmer">
             <div class="flex flex-col items-center justify-center gap-2">
               <i class="fa-solid fa-user-graduate text-3xl text-slate-300"></i>
               <span>{{ t('common.noData') }}</span>
@@ -347,7 +347,7 @@
           </div>
           <button 
             @click="showQrModal = false" 
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition"
           >
             ✕
           </button>
@@ -421,7 +421,7 @@
                 <span>{{ isCopied ? 'បានចម្លង!' : 'ចម្លង Link' }}</span>
               </button>
             </div>
-            <p class="text-[11px] text-slate-400">អ្នកអាចផ្ញើតំណភ្ជាប់នេះតាមរយៈ Telegram, Messenger ឬ Facebook។</p>
+            <p class="text-[11px] text-slate-400 dark:text-zinc-500">អ្នកអាចផ្ញើតំណភ្ជាប់នេះតាមរយៈ Telegram, Messenger ឬ Facebook។</p>
           </div>
 
           <!-- Action Buttons -->
@@ -439,7 +439,7 @@
             <button 
               @click="showQrModal = false" 
               type="button"
-              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition"
+              class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 dark:hover:bg-white/[0.04] text-white text-xs font-semibold rounded-xl transition"
             >
               បិទផ្ទាំង
             </button>
@@ -467,7 +467,7 @@
               <p class="text-xs text-blue-100">បញ្ចូលព័ត៌មានផ្ទាល់ និងបង្កើតគណនីស្វ័យប្រវត្តិ</p>
             </div>
           </div>
-          <button @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showCreateModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <form @submit.prevent="submitCreateStudent" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">
@@ -494,7 +494,7 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold mb-1">ថ្ងៃខែឆ្នាំកំណើត <span class="text-xs text-slate-400 font-normal">(យ៉ាងតិច ១០ ឆ្នាំ)</span></label>
+              <label class="block font-semibold mb-1">ថ្ងៃខែឆ្នាំកំណើត <span class="text-xs text-slate-400 dark:text-zinc-500 font-normal">(យ៉ាងតិច ១០ ឆ្នាំ)</span></label>
               <input type="date" v-model="createForm.date_of_birth" :max="maxStudentDob" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700 dark:text-slate-300">
             </div>
             <div>
@@ -554,7 +554,7 @@
               <p class="text-xs text-emerald-100">ពិនិត្យព័ត៌មាន ចាត់ថ្នាក់ និងផ្ដល់អត្តលេខផ្លូវការ</p>
             </div>
           </div>
-          <button @click="showApproveModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showApproveModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <!-- Approve Body -->
@@ -604,25 +604,25 @@
 
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <label class="block font-semibold mb-1 text-slate-800">អត្តលេខសិស្សផ្លូវការ <span class="text-red-500">*</span></label>
+              <label class="block font-semibold mb-1 text-slate-800 dark:text-zinc-100">អត្តលេខសិស្សផ្លូវការ <span class="text-red-500">*</span></label>
               <input type="text" v-model="approveForm.student_id_card" class="w-full px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-300 rounded-xl font-mono font-bold text-emerald-800 focus:ring-2 focus:ring-emerald-400 focus:outline-none">
             </div>
             <div>
-              <label class="block font-semibold mb-1 text-slate-800">ថ្នាក់រៀនដែលត្រូវចាត់តាំង <span class="text-red-500">*</span></label>
-              <select v-model="approveForm.grade" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-400 focus:outline-none">
+              <label class="block font-semibold mb-1 text-slate-800 dark:text-zinc-100">ថ្នាក់រៀនដែលត្រូវចាត់តាំង <span class="text-red-500">*</span></label>
+              <select v-model="approveForm.grade" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl font-bold focus:ring-2 focus:ring-blue-400 focus:outline-none">
                 <option v-for="cl in availableClasses" :key="cl" :value="cl">{{ cl }}</option>
               </select>
             </div>
           </div>
 
           <!-- Password format hint -->
-          <div class="px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-[11px] text-slate-600">
+          <div class="px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 rounded-xl flex items-center justify-between text-[11px] text-slate-600 dark:text-zinc-400">
             <span>🔑 ពាក្យសម្ងាត់បណ្តោះអាសន្ន៖</span>
-            <span class="font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">Pdt@ + លេខទូរស័ព្ទ ៤ ខ្ទង់ចុងក្រោយ</span>
+            <span class="font-mono font-bold text-slate-800 dark:text-zinc-100 bg-white dark:bg-zinc-800/80 px-2 py-0.5 rounded border border-slate-200 dark:border-white/10">Pdt@ + លេខទូរស័ព្ទ ៤ ខ្ទង់ចុងក្រោយ</span>
           </div>
 
-          <div class="p-5 bg-slate-50 border-t border-slate-200 -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
-            <button @click="showApproveModal = false" type="button" class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl font-semibold transition">បោះបង់</button>
+          <div class="p-5 bg-slate-50 dark:bg-white/[0.03] border-t border-slate-200 -mx-6 -mb-6 mt-4 flex items-center justify-end gap-3">
+            <button @click="showApproveModal = false" type="button" class="px-5 py-2.5 bg-white dark:bg-zinc-800/80 border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl font-semibold transition">បោះបង់</button>
             <button :disabled="isSubmittingApproval" @click="submitApproval" type="button" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 transition flex items-center gap-2 disabled:opacity-50">
               <svg v-if="isSubmittingApproval" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -653,7 +653,7 @@
               <p class="text-xs text-blue-100">ព័ត៌មានលម្អិត និងកាតសម្គាល់ខ្លួនសិស្ស</p>
             </div>
           </div>
-          <button @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showProfileModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <div class="p-6 space-y-5 text-xs text-slate-700 dark:text-slate-300">
@@ -759,7 +759,7 @@
               <p class="text-xs text-blue-100">{{ selectedStudent.name }} ({{ selectedStudent.student_id_card }})</p>
             </div>
           </div>
-          <button @click="showEditModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">✕</button>
+          <button @click="showEditModal = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition">✕</button>
         </div>
 
         <form @submit.prevent="submitEditStudent" class="p-6 space-y-4 text-xs text-slate-700 dark:text-slate-300">
@@ -786,7 +786,7 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold mb-1">ថ្ងៃខែឆ្នាំកំណើត <span class="text-xs text-slate-400 font-normal">(យ៉ាងតិច ១០ ឆ្នាំ)</span></label>
+              <label class="block font-semibold mb-1">ថ្ងៃខែឆ្នាំកំណើត <span class="text-xs text-slate-400 dark:text-zinc-500 font-normal">(យ៉ាងតិច ១០ ឆ្នាំ)</span></label>
               <input type="date" v-model="editForm.date_of_birth" :max="maxStudentDob" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C1C1E] border border-slate-200 dark:border-white/[0.08] rounded-xl focus:bg-white dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-700 dark:text-slate-300">
             </div>
             <div>
@@ -859,7 +859,7 @@
           <button 
             @click="showBulkModal = false" 
             type="button"
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white dark:hover:bg-white/[0.08]/20 flex items-center justify-center text-white transition cursor-pointer"
           >
             ✕
           </button>

@@ -443,7 +443,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             + បញ្ចូលកាលវិភាគបង្រៀនថ្មី
           </h3>
-          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-lg cursor-pointer">&times;</button>
+          <button @click="showCreateModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-white text-lg cursor-pointer">&times;</button>
         </div>
 
         <form @submit.prevent="submitCreateTimetable" class="p-6 space-y-4">

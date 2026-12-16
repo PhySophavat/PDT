@@ -38,7 +38,7 @@
                 @click.self="showShareDropdown = false"
               >
                 <div 
-                  class="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] border border-slate-200/60 p-5 sm:p-6 w-full max-w-sm sm:max-w-md space-y-4 text-slate-800 font-khmer text-xs animate-in zoom-in-95 duration-200"
+                  class="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] border border-slate-200/60 p-5 sm:p-6 w-full max-w-sm sm:max-w-md space-y-4 text-slate-800 dark:text-zinc-100 font-khmer text-xs animate-in zoom-in-95 duration-200"
                   @click.stop
                 >
                   <!-- Header -->
@@ -50,14 +50,14 @@
                         </svg>
                       </div>
                       <div>
-                        <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">តំណចុះឈ្មោះសាលារៀន</h4>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400">ចែករំលែកដើម្បីចុះឈ្មោះចូលរៀន</p>
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50 leading-tight">តំណចុះឈ្មោះសាលារៀន</h4>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 dark:text-zinc-500">ចែករំលែកដើម្បីចុះឈ្មោះចូលរៀន</p>
                       </div>
                     </div>
                     <button 
                       @click="showShareDropdown = false" 
                       type="button"
-                      class="text-slate-400 hover:text-slate-600 w-7 h-7 sm:w-8 sm:h-8 rounded-xl hover:bg-slate-100/80 transition flex items-center justify-center cursor-pointer text-xs sm:text-sm"
+                      class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 w-7 h-7 sm:w-8 sm:h-8 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition flex items-center justify-center cursor-pointer text-xs sm:text-sm"
                       title="បិទ"
                     >
                       ✕
@@ -66,13 +66,13 @@
 
                   <!-- Direct Link Box with 1-Click Copy -->
                   <div class="space-y-1.5">
-                    <label class="text-[10px] sm:text-[11px] font-semibold text-slate-600 block">តំណភ្ជាប់ផ្លូវការ (Direct Link)</label>
-                    <div class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-50/80 border border-slate-200/60 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition">
+                    <label class="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-zinc-400 block">តំណភ្ជាប់ផ្លូវការ (Direct Link)</label>
+                    <div class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/60 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition">
                       <input 
                         type="text" 
                         readonly 
                         :value="registrationUrl" 
-                        class="flex-1 bg-transparent px-2.5 text-[11px] sm:text-xs font-mono text-slate-700 outline-none truncate select-all"
+                        class="flex-1 bg-transparent px-2.5 text-[11px] sm:text-xs font-mono text-slate-700 dark:text-zinc-300 outline-none truncate select-all"
                       />
                       <button 
                         @click="copyRegistrationLink" 
@@ -115,7 +115,7 @@
                       :href="registrationUrl" 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      class="flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 transition font-bold text-[10px] sm:text-[11px] gap-1 cursor-pointer"
+                      class="flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/80 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 transition font-bold text-[10px] sm:text-[11px] gap-1 cursor-pointer"
                       title="បើកមើលតំណផ្ទាល់"
                     >
                       <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -155,27 +155,27 @@
             <!-- Content -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1.5">
-                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">
+                <h3 class="text-xs font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider truncate">
                   {{ currentLocale === 'km' ? 'ថ្នាក់រៀនរបស់ខ្ញុំ' : 'My Classroom' }}
                 </h3>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50/80 text-blue-700 border border-blue-100/80 backdrop-blur-sm">
                     {{ studentInfo.room || (currentLocale === 'km' ? ('បន្ទប់ ' + studentInfo.class_name) : ('Room ' + studentInfo.class_name)) }}
                   </span>
-                  <div class="w-6 h-6 rounded-full bg-slate-100/80 flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50/80 transition-colors">
+                  <div class="w-6 h-6 rounded-full bg-slate-100/80 dark:bg-white/[0.08] flex items-center justify-center text-slate-400 dark:text-zinc-500 group-hover:text-blue-600 group-hover:bg-blue-50/80 transition-colors">
                     <i class="fa-solid fa-arrow-right text-[10px] transform group-hover:translate-x-0.5 transition-transform duration-200"></i>
                   </div>
                 </div>
               </div>
 
               <div class="mt-1">
-                <span class="text-2xl font-bold text-slate-900 tracking-tight leading-tight block">
+                <span class="text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight leading-tight block">
                   {{ currentLocale === 'km' ? ('ថ្នាក់ទី ' + studentInfo.class_name) : ('Grade ' + studentInfo.class_name) }}
                 </span>
-                <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5 truncate">
-                  <i class="fa-solid fa-users text-slate-400 text-[10px]"></i>
+                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1.5 flex items-center gap-1.5 truncate">
+                  <i class="fa-solid fa-users text-slate-400 dark:text-zinc-500 text-[10px]"></i>
                   <span>{{ currentLocale === 'km' ? 'សិស្សរួមថ្នាក់:' : 'Classmates:' }}</span>
-                  <strong class="font-bold text-slate-700">{{ studentInfo.classmates_count || 50 }} {{ currentLocale === 'km' ? 'នាក់' : '' }}</strong>
+                  <strong class="font-bold text-slate-700 dark:text-zinc-300">{{ studentInfo.classmates_count || 50 }} {{ currentLocale === 'km' ? 'នាក់' : '' }}</strong>
                 </p>
               </div>
             </div>
@@ -301,14 +301,14 @@
             <!-- Content -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1.5">
-                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">
+                <h3 class="text-xs font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider truncate">
                   {{ currentLocale === 'km' ? 'សៀវភៅសិក្សាឌីជីថល' : 'Digital Textbooks' }}
                 </h3>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-50/80 text-amber-700 border border-amber-100/80 backdrop-blur-sm">
                     {{ currentLocale === 'km' ? 'បណ្ណាល័យ' : 'Library' }}
                   </span>
-                  <div class="w-6 h-6 rounded-full bg-slate-100/80 flex items-center justify-center text-slate-400 group-hover:text-amber-600 group-hover:bg-amber-50/80 transition-colors">
+                  <div class="w-6 h-6 rounded-full bg-slate-100/80 dark:bg-white/[0.08] flex items-center justify-center text-slate-400 dark:text-zinc-500 group-hover:text-amber-600 group-hover:bg-amber-50/80 transition-colors">
                     <i class="fa-solid fa-arrow-right text-[10px] transform group-hover:translate-x-0.5 transition-transform duration-200"></i>
                   </div>
                 </div>
@@ -316,12 +316,12 @@
 
               <div class="mt-1">
                 <div class="flex items-baseline gap-1.5">
-                  <span class="text-2xl font-bold text-slate-900 tracking-tight leading-tight">
+                  <span class="text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight leading-tight">
                     {{ studentInfo.student_visible_books || studentInfo.total_books || stats.books || 81 }}
                   </span>
-                  <span class="text-xs font-medium text-slate-400">{{ currentLocale === 'km' ? 'ក្បាលសៀវភៅ' : 'Books' }}</span>
+                  <span class="text-xs font-medium text-slate-400 dark:text-zinc-500">{{ currentLocale === 'km' ? 'ក្បាលសៀវភៅ' : 'Books' }}</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-1.5 truncate">
+                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1.5 truncate">
                   {{ currentLocale === 'km' ? 'សៀវភៅពុម្ព MoEYS និងឯកសារជំនួយ' : 'MoEYS Textbooks & Study Materials' }}
                 </p>
               </div>
@@ -1078,7 +1078,7 @@
                              :class="getProgressColor(cls.rate)"
                            ></div>
                          </div>
-                         <span class="text-xs font-medium text-slate-500 tabular-nums w-14 text-right">
+                         <span class="text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums w-14 text-right">
                            {{ cls.rate }}%
                          </span>
                        </div>
@@ -1086,7 +1086,7 @@
 
                      <!-- Chevron Action -->
                      <td class="py-3 px-4 text-right whitespace-nowrap w-10">
-                       <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition-colors mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-600 dark:text-zinc-400 transition-colors mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                        </svg>
                      </td>
@@ -1228,26 +1228,26 @@
 
     <!-- Tab 3: STEM & Lab Tab (Replaces Finance for Public NGS School) -->
     <div v-show="activeTab === 'stem_lab'" class="space-y-6 px-4 sm:px-6 lg:px-8">
-      <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
+      <div class="bg-gradient-to-br from-slate-50 to-blue-50/60 border border-black/5 dark:bg-gradient-to-br dark:from-zinc-900 dark:via-zinc-900 dark:to-blue-950/30 dark:border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] rounded-2xl p-6 sm:p-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-400/30 mb-3">
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 border border-blue-500/20 text-xs font-medium mb-3">
               មជ្ឈមណ្ឌលនវានុវត្តន៍វិទ្យាសាស្ត្រ និងបច្ចេកវិទ្យា
             </span>
-            <h2 class="text-xl sm:text-2xl font-black tracking-tight">សម្ភារៈ និងបន្ទប់ពិសោធន៍វិទ្យាសាស្ត្រ</h2>
-            <p class="text-sm text-slate-300 mt-1 max-w-2xl font-light">
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">សម្ភារៈ និងបន្ទប់ពិសោធន៍វិទ្យាសាស្ត្រ</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl font-light">
               សាលារៀន ជំនាន់ថ្មី ផ្តោតសំខាន់លើការពិសោធន៍ជាក់ស្តែង បច្ចេកវិទ្យា Coding, AI, Robotics និងវិទ្យាសាស្ត្រទំនើប ដោយមិនគិតថ្លៃសិក្សាដល់សិស្សានុសិស្ស។
             </p>
           </div>
 
-          <div class="flex items-center gap-3">
-            <div class="px-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-center">
-              <span class="block text-2xl font-black text-emerald-400">៤</span>
-              <span class="text-[11px] text-slate-300">បន្ទប់ពិសោធន៍</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="min-w-[130px] whitespace-nowrap px-4 py-3 rounded-2xl bg-white/70 dark:bg-white/[0.04] backdrop-blur-md border border-black/5 dark:border-white/10 flex items-baseline justify-center gap-1.5">
+              <span class="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">4</span>
+              <span class="text-xs text-zinc-500 dark:text-zinc-400">បន្ទប់ពិសោធន៍</span>
             </div>
-            <div class="px-4 py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-center">
-              <span class="block text-2xl font-black text-amber-400">១០០%</span>
-              <span class="text-[11px] text-slate-300">ដំណើរការពេញលេញ</span>
+            <div class="min-w-[130px] whitespace-nowrap px-4 py-3 rounded-2xl bg-white/70 dark:bg-white/[0.04] backdrop-blur-md border border-black/5 dark:border-white/10 flex items-baseline justify-center gap-1.5">
+              <span class="text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">100%</span>
+              <span class="text-xs text-zinc-500 dark:text-zinc-400">ដំណើរការពេញលេញ</span>
             </div>
           </div>
         </div>
@@ -1255,51 +1255,51 @@
 
       <!-- 4 Modern Labs Showcase -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none hover:border-[#0071E3]/40 dark:hover:border-[#0A84FF]/40 transition">
-           <div class="w-12 h-12 rounded-xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center font-bold text-xl mb-4">
+         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-black/15 dark:hover:border-white/20 hover:shadow-lg">
+           <div class="w-11 h-11 rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center font-bold text-xl mb-4">
              <i class="fa-solid fa-flask text-xl"></i>
            </div>
            <h3 class="font-bold text-slate-900 dark:text-white text-sm">បន្ទប់ពិសោធន៍វិទ្យាសាស្ត្រ STEM</h3>
            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ឧបករណ៍ពិសោធន៍គីមី-រូបវិទ្យាទំនើប សមត្ថភាពផ្ទុក ៤៥ នាក់</p>
-           <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-xs">
-             <span class="text-[#30D158] font-bold">● បើកដំណើរការ</span>
-             <span class="text-slate-400 dark:text-slate-500">បន្ទប់ 01</span>
+           <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
+             <span class="whitespace-nowrap shrink-0 text-[#30D158] font-bold">● បើកដំណើរការ</span>
+             <span class="whitespace-nowrap text-slate-400 dark:text-slate-500">បន្ទប់ 01</span>
            </div>
          </div>
 
-         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none hover:border-[#BF5AF2]/40 dark:hover:border-[#BF5AF2]/40 transition">
-           <div class="w-12 h-12 rounded-xl bg-[#BF5AF2]/10 text-[#BF5AF2] flex items-center justify-center font-bold text-xl mb-4">
+         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-black/15 dark:hover:border-white/20 hover:shadow-lg">
+           <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-400 flex items-center justify-center font-bold text-xl mb-4">
              <i class="fa-solid fa-laptop-code text-xl"></i>
            </div>
            <h3 class="font-bold text-slate-900 dark:text-white text-sm">បន្ទប់កុំព្យូទ័រ និងព័ត៌មានវិទ្យា</h3>
            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">កុំព្យូទ័រសមត្ថភាពខ្ពស់ចំនួន ៤៥ គ្រឿង សម្រាប់កម្មវិធីសិក្សាកូដ</p>
-           <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-xs">
-             <span class="text-[#30D158] font-bold">● បើកដំណើរការ</span>
-             <span class="text-slate-400 dark:text-slate-500">បន្ទប់ 02</span>
+           <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
+             <span class="whitespace-nowrap shrink-0 text-[#30D158] font-bold">● បើកដំណើរការ</span>
+             <span class="whitespace-nowrap text-slate-400 dark:text-slate-500">បន្ទប់ 02</span>
            </div>
          </div>
 
-         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none hover:border-[#FF9F0A]/40 dark:hover:border-[#FF9F0A]/40 transition">
-           <div class="w-12 h-12 rounded-xl bg-[#FF9F0A]/10 text-[#FF9F0A] flex items-center justify-center font-bold text-xl mb-4">
+         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-black/15 dark:hover:border-white/20 hover:shadow-lg">
+           <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400 flex items-center justify-center font-bold text-xl mb-4">
              <i class="fa-solid fa-robot text-xl"></i>
            </div>
            <h3 class="font-bold text-slate-900 dark:text-white text-sm">បន្ទប់ពិសោធន៍រ៉ូបូត និង AI</h3>
            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ឧបករណ៍ Lego Mindstorms, Arduino, 3D Printers សម្រាប់ក្លឹប</p>
-           <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-xs">
-             <span class="text-[#30D158] font-bold">● បើកដំណើរការ</span>
-             <span class="text-slate-400 dark:text-slate-500">បន្ទប់ 03</span>
+           <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
+             <span class="whitespace-nowrap shrink-0 text-[#30D158] font-bold">● បើកដំណើរការ</span>
+             <span class="whitespace-nowrap text-slate-400 dark:text-slate-500">បន្ទប់ 03</span>
            </div>
          </div>
 
-         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none hover:border-[#30D158]/40 dark:hover:border-[#30D158]/40 transition">
-           <div class="w-12 h-12 rounded-xl bg-[#30D158]/10 text-[#30D158] flex items-center justify-center font-bold text-xl mb-4">
+         <div class="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-sm border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-black/15 dark:hover:border-white/20 hover:shadow-lg">
+           <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400 flex items-center justify-center font-bold text-xl mb-4">
              <i class="fa-solid fa-tv text-xl"></i>
            </div>
            <h3 class="font-bold text-slate-900 dark:text-white text-sm">បន្ទប់សិក្សាឆ្លាតវៃអន្តរកម្ម</h3>
            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Smart TV 86" Touchscreen និងប្រព័ន្ធសំឡេងសន្និសីទវីដេអូ</p>
-           <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/[0.08] flex items-center justify-between text-xs">
-             <span class="text-[#30D158] font-bold">● បើកដំណើរការ</span>
-             <span class="text-slate-400 dark:text-slate-500">បន្ទប់ Smart 04</span>
+           <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
+             <span class="whitespace-nowrap shrink-0 text-[#30D158] font-bold">● បើកដំណើរការ</span>
+             <span class="whitespace-nowrap text-slate-400 dark:text-slate-500">បន្ទប់ Smart 04</span>
            </div>
          </div>
       </div>

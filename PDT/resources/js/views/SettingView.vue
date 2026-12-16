@@ -50,7 +50,7 @@
           <button 
             type="button" 
             @click="restoreFloatingButton" 
-            class="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-xl font-medium text-xs transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+            class="px-3.5 py-2.5 bg-white/15 hover:bg-white dark:hover:bg-white/[0.08]/25 border border-white/20 text-white rounded-xl font-medium text-xs transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             title="បើកប៊ូតុងអណ្តែតលើអេក្រង់ឡើងវិញ"
           >
             <i class="fa-solid fa-rotate-left"></i>
@@ -907,7 +907,7 @@ const fetchSettings = async () => {
   try {
     const res = await axios.get('/api/settings');
     if (res.data) {
-      if (res.data.settings) {
+      if (res.data.settings && typeof res.data.settings === 'object' && !Array.isArray(res.data.settings)) {
         const s = res.data.settings;
         Object.assign(form.value, s);
         if (s.school_logo_url) {

@@ -3386,6 +3386,7 @@ class ApiController extends Controller
             'id' => $s->id,
             'name' => $s->display_name,
             'grade' => $s->grade,
+            'gender' => $s->gender,
             'student_id_card' => $s->student_id_card,
         ]);
         $students = $this->sortStudentsByKhmerAlphabet($students, 'name');
@@ -3522,10 +3523,15 @@ class ApiController extends Controller
         $validated = $request->validate([
             'current_class' => 'required|string|max:50',
             'next_class' => 'required|string|max:50',
+            'student_ids' => 'nullable|array',
+            'student_ids.*' => 'integer|exists:students,id',
         ]);
 
-        $count = Student::where('grade', $validated['current_class'])
-            ->update(['grade' => $validated['next_class']]);
+        $query = Student::where('grade', $validated['current_class']);
+        if (!empty($validated['student_ids'])) {
+            $query->whereIn('id', $validated['student_ids']);
+        }
+        $count = $query->update(['grade' => $validated['next_class']]);
 
         return response()->json([
             'success' => true,
@@ -5439,7 +5445,7 @@ class ApiController extends Controller
                 ]),
             ];
 
-            $merged = array_merge($defaults, $raw);
+            $merged = array_merge($defaults, array_filter($raw, static fn ($v) => $v !== null));
 
             if (!empty($merged['school_logo'])) {
                 $merged['school_logo_url'] = (str_starts_with($merged['school_logo'], 'http') || str_starts_with($merged['school_logo'], 'data:'))
@@ -5848,15 +5854,31 @@ class ApiController extends Controller
             $savedPermissions = $defaultPermissions;
         }
 
+        // Sanitize: known roles keep only string module keys, unknown roles are dropped to arrays.
+        $savedPermissions = array_merge(
+            $defaultPermissions,
+            array_map(
+                static fn ($v) => is_array($v) ? array_values(array_filter($v, 'is_string')) : [],
+                $savedPermissions
+            )
+        );
+
+        $controlKeys = [
+            'enable_public_registration',
+            'enable_teacher_score_edit',
+            'enable_public_teacher_registration',
+            'enable_public_leave_request',
+        ];
+        $controls = [];
+        foreach ($controlKeys as $key) {
+            $rawControl = SystemSetting::get($key, '1');
+            $controls[$key] = ($rawControl === '0' || $rawControl === 0 || $rawControl === false) ? '0' : '1';
+        }
+
         return response()->json([
             'roles' => $roles,
             'permissions' => $savedPermissions,
-            'controls' => [
-                'enable_public_registration' => SystemSetting::get('enable_public_registration', '1'),
-                'enable_teacher_score_edit' => SystemSetting::get('enable_teacher_score_edit', '1'),
-                'enable_public_teacher_registration' => SystemSetting::get('enable_public_teacher_registration', '1'),
-                'enable_public_leave_request' => SystemSetting::get('enable_public_leave_request', '1'),
-            ]
+            'controls' => $controls
         ]);
     }
 

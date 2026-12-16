@@ -50,8 +50,8 @@
 
           <!-- 3-Step Visual Guide -->
           <div class="space-y-3 animate-fade-up animation-delay-300">
-            <div v-for="(step, index) in steps" :key="step.id" class="flex items-center gap-3.5 group p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 transition-all duration-300 hover:bg-white/15 hover:border-white/25">
-              <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-100 group-hover:bg-white/25 group-hover:border-white/30 group-hover:text-white transition-all duration-200">
+            <div v-for="(step, index) in steps" :key="step.id" class="flex items-center gap-3.5 group p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 transition-all duration-300 hover:bg-white dark:hover:bg-white/[0.08]/15 hover:border-white/25">
+              <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-100 group-hover:bg-white dark:hover:bg-white/[0.08]/25 group-hover:border-white/30 group-hover:text-white transition-all duration-200">
                 <span class="text-base font-bold">{{ index + 1 }}</span>
               </div>
               <div class="pt-0.5">
@@ -152,7 +152,7 @@
                 <AlertCircle v-else class="w-4 h-4" />
               </div>
               <div class="flex-1 text-xs sm:text-sm font-medium leading-relaxed font-khmer">{{ toast.message }}</div>
-              <button type="button" @click="toast.show = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5"><X class="w-4 h-4" /></button>
+              <button type="button" @click="toast.show = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-slate-300 p-0.5"><X class="w-4 h-4" /></button>
             </div>
           </Transition>
 
@@ -208,7 +208,7 @@
           <!-- Step 2: Verify OTP -->
           <div v-if="currentStep === 1" class="animate-fade-up animation-delay-200">
             <!-- Email Display Chip -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white border border-zinc-200/80 dark:border-white/[0.08] shadow-sm text-center w-full max-w-xs mx-auto mb-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-white/10 shadow-sm text-center w-full max-w-xs mx-auto mb-4">
               <MailIcon class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span class="truncate font-semibold text-zinc-900 dark:text-white text-sm">{{ maskedEmail }}</span>
               <button @click="goBackToEmail" type="button" class="text-blue-600 dark:text-blue-400 hover:underline font-bold text-[11px] ml-1 shrink-0">ប្តូរ</button>

@@ -12,7 +12,7 @@
           v-if="canManageLibrary"
           type="button" 
           @click="showManageSubjectsModal = true"
-          class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
           title="គ្រប់គ្រងមុខវិជ្ជាសិក្សាជាតិ"
         >
           <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
@@ -43,7 +43,7 @@
           <div class="flex items-center gap-2.5">
             <!-- Search Input (Left) -->
             <div class="relative flex-1 min-w-0">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 text-xs pointer-events-none"></i>
               <input 
                 v-model="searchQuery" 
                 type="text" 
@@ -54,7 +54,7 @@
                 v-if="searchQuery" 
                 @click="searchQuery = ''"
                 type="button"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 cursor-pointer"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-xs p-1 cursor-pointer"
               >
                 <i class="fa-solid fa-xmark"></i>
               </button>
@@ -269,7 +269,7 @@
           <button 
             type="button" 
             @click="resetFilters"
-            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-600 dark:text-zinc-400 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
           >
             <i class="fa-solid fa-rotate-left text-xs"></i>
             <span>កំណត់ឡើងវិញ (Reset Filters)</span>
@@ -375,7 +375,7 @@
 
               <!-- Author -->
               <p class="text-xs text-slate-400 dark:text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                <i class="fa-solid fa-feather text-[9px] text-slate-400 shrink-0"></i>
+                <i class="fa-solid fa-feather text-[9px] text-slate-400 dark:text-zinc-500 shrink-0"></i>
                 <span class="truncate">{{ b.author || 'ក្រសួងអប់រំ យុវជន និងកីឡា' }}</span>
               </p>
             </div>
@@ -447,7 +447,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h4 class="font-bold text-slate-800 dark:text-white text-sm">ការបែងចែកសៀវភៅតាមកម្រិតថ្នាក់ (Grades 7–12 Distribution)</h4>
-            <p class="text-xs text-slate-400">ចំនួនសៀវភៅពុម្ព និងឯកសារមេរៀននីមួយៗតាមថ្នាក់</p>
+            <p class="text-xs text-slate-400 dark:text-zinc-500">ចំនួនសៀវភៅពុម្ព និងឯកសារមេរៀននីមួយៗតាមថ្នាក់</p>
           </div>
         </div>
 
@@ -461,7 +461,7 @@
               {{ g }}
             </div>
             <div class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-2">ថ្នាក់ទី {{ g }}</div>
-            <div class="text-lg font-extrabold text-blue-700 dark:text-blue-400">{{ countForGrade(g) }} <span class="text-xs font-normal text-slate-400">ក្បាល</span></div>
+            <div class="text-lg font-extrabold text-blue-700 dark:text-blue-400">{{ countForGrade(g) }} <span class="text-xs font-normal text-slate-400 dark:text-zinc-500">ក្បាល</span></div>
             <button 
               type="button" 
               @click="filterByGradeFromDashboard(g)"
@@ -496,7 +496,7 @@
                 </span>
                 <div class="min-w-0">
                   <h5 class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ b.title }}</h5>
-                  <p class="text-[11px] text-slate-400">ថ្នាក់ទី {{ b.grade }} • {{ b.subject_name }}</p>
+                  <p class="text-[11px] text-slate-400 dark:text-zinc-500">ថ្នាក់ទី {{ b.grade }} • {{ b.subject_name }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-shrink-0">
@@ -527,7 +527,7 @@
             </span>
           </div>
 
-          <div v-if="brokenBooks.length === 0" class="py-8 text-center text-slate-400 text-xs">
+          <div v-if="brokenBooks.length === 0" class="py-8 text-center text-slate-400 dark:text-zinc-500 text-xs">
             <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-1.5 block"></i>
             <span>គ្រប់តំណភ្ជាប់សៀវភៅទាំងអស់ដំណើរការល្អឥតខ្ចោះ គ្មានតំណខូចឡើយ!</span>
           </div>
@@ -573,7 +573,7 @@
             v-model="searchQuery" 
             type="text" 
             :placeholder="`${$t('common.search')} ${$t('library.bookTitle')}, ISBN, ${$t('library.author')}...`" 
-            class="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            class="px-3.5 py-1.5 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </template>
 
@@ -587,37 +587,37 @@
       <DataTable :loading="isLoading" :empty="filteredBooks.length === 0" :colSpan="9" loadingText="កំពុងទាញយកទិន្នន័យសៀវភៅ...">
         <template #header>
           <tr>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.isbn') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.bookTitle') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">ថ្នាក់</th>
-            <th class="py-3 px-4 font-bold text-slate-700">មុខវិជ្ជា</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('library.totalCopies') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('library.availableCopies') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">PDF E-Book</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-right">{{ $t('common.actions') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.isbn') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.bookTitle') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">ថ្នាក់</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">មុខវិជ្ជា</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('library.totalCopies') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('library.availableCopies') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">PDF E-Book</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-right">{{ $t('common.actions') }}</th>
           </tr>
         </template>
 
         <template #body>
           <tr v-if="filteredBooks.length === 0">
-            <td colspan="9" class="py-10 text-center text-slate-400">{{ $t('common.noData') }}</td>
+            <td colspan="9" class="py-10 text-center text-slate-400 dark:text-zinc-500">{{ $t('common.noData') }}</td>
           </tr>
-          <tr v-for="b in filteredBooks" :key="b.id" class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 px-4 font-mono text-xs text-slate-500">{{ b.isbn || '---' }}</td>
-            <td class="py-3 px-4 font-bold text-slate-900">
+          <tr v-for="b in filteredBooks" :key="b.id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
+            <td class="py-3 px-4 font-mono text-xs text-slate-500 dark:text-zinc-400">{{ b.isbn || '---' }}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 dark:text-zinc-50">
               <div class="flex items-center gap-2">
                 <span>{{ b.title }}</span>
                 <span v-if="b.level === 'advanced'" class="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-bold">កម្រិតខ្ពស់</span>
               </div>
-              <div class="text-[11px] text-slate-400 font-normal">{{ b.author }} • {{ b.edition }}</div>
+              <div class="text-[11px] text-slate-400 dark:text-zinc-500 font-normal">{{ b.author }} • {{ b.edition }}</div>
             </td>
             <td class="py-3 px-4 text-center">
               <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                 ថ្នាក់ទី {{ b.grade || '---' }}
               </span>
             </td>
-            <td class="py-3 px-4 text-slate-600 text-xs font-medium">{{ b.subject_name || 'ទូទៅ' }}</td>
-            <td class="py-3 px-4 text-center font-semibold text-slate-700">{{ b.quantity }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400 text-xs font-medium">{{ b.subject_name || 'ទូទៅ' }}</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-700 dark:text-zinc-300">{{ b.quantity }}</td>
             <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ b.available }}</td>
             <td class="py-3 px-4 text-center">
               <button 
@@ -634,7 +634,7 @@
                 v-else
                 type="button"
                 @click="openAddPdfQuick(b)"
-                class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition inline-flex items-center gap-1 cursor-pointer"
+                class="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-600 dark:text-zinc-400 rounded-lg text-xs font-medium transition inline-flex items-center gap-1 cursor-pointer"
                 title="ភ្ជាប់តំណ PDF ចូលសៀវភៅនេះ"
               >
                 <i class="fa-solid fa-plus text-[10px]"></i>
@@ -645,7 +645,7 @@
               <button 
                 type="button"
                 @click="openEditBookModal(b)"
-                class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition cursor-pointer"
+                class="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-medium transition cursor-pointer"
                 title="កែសម្រួល"
               >
                 ✏️
@@ -669,24 +669,24 @@
       <DataTable :loading="isLoading" :empty="filteredBorrows.length === 0" :colSpan="6" loadingText="កំពុងទាញយកកំណត់ត្រាខ្ចីសៀវភៅ...">
         <template #header>
           <tr>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.bookTitle') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.borrower') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.borrowDate') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700">{{ $t('library.dueDate') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-center">{{ $t('common.status') }}</th>
-            <th class="py-3 px-4 font-bold text-slate-700 text-right">{{ $t('common.actions') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.bookTitle') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.borrower') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.borrowDate') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300">{{ $t('library.dueDate') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-center">{{ $t('common.status') }}</th>
+            <th class="py-3 px-4 font-bold text-slate-700 dark:text-zinc-300 text-right">{{ $t('common.actions') }}</th>
           </tr>
         </template>
 
         <template #body>
           <tr v-if="filteredBorrows.length === 0">
-            <td colspan="6" class="py-10 text-center text-slate-400">{{ $t('common.noData') }}</td>
+            <td colspan="6" class="py-10 text-center text-slate-400 dark:text-zinc-500">{{ $t('common.noData') }}</td>
           </tr>
-          <tr v-for="br in filteredBorrows" :key="br.id" class="hover:bg-slate-50/70 transition-colors">
-            <td class="py-3 px-4 font-bold text-slate-900">{{ br.book }}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800">{{ br.student }}</td>
-            <td class="py-3 px-4 text-slate-600">{{ br.borrow_date }}</td>
-            <td class="py-3 px-4 text-slate-600">{{ br.due_date }}</td>
+          <tr v-for="br in filteredBorrows" :key="br.id" class="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
+            <td class="py-3 px-4 font-bold text-slate-900 dark:text-zinc-50">{{ br.book }}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-100">{{ br.student }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ br.borrow_date }}</td>
+            <td class="py-3 px-4 text-slate-600 dark:text-zinc-400">{{ br.due_date }}</td>
             <td class="py-3 px-4 text-center">
               <span :class="[
                 'px-2.5 py-1 rounded-full text-[11px] font-bold',
@@ -699,7 +699,7 @@
             <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
               <button 
                 @click="openEditBorrowModal(br)"
-                class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition cursor-pointer"
+                class="px-2.5 py-1 bg-slate-100 text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/[0.04] transition cursor-pointer"
                 title="កែសម្រួលព័ត៌មាន ឬពន្យារពេលសង"
               >
                 ✏️ កែប្រែ
@@ -711,7 +711,7 @@
               >
                 ✓ ទទួលសៀវភៅសង
               </button>
-              <span v-else class="text-xs text-slate-400">បានសងរួចរាល់</span>
+              <span v-else class="text-xs text-slate-400 dark:text-zinc-500">បានសងរួចរាល់</span>
             </td>
           </tr>
         </template>
@@ -720,27 +720,27 @@
 
     <!-- MODAL 1: Add / Edit Textbook Modal -->
     <div v-if="showAddBookModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-      <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             {{ bookForm.id ? '✏️ កែសម្រួលព័ត៌មានសៀវភៅពុម្ព' : '+ បន្ថែមសៀវភៅពុម្ពថ្មីចូលបណ្ណាល័យ' }}
           </h3>
-          <button @click="showAddBookModal = false" class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer">&times;</button>
+          <button @click="showAddBookModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-xl cursor-pointer">&times;</button>
         </div>
 
         <form @submit.prevent="submitAddBook" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
           <!-- Title -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ចំណងជើងសៀវភៅ *</label>
-            <input v-model="bookForm.title" type="text" required placeholder="ឧ. គណិតវិទ្យា ថ្នាក់ទី១១ (កម្រិតខ្ពស់)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ចំណងជើងសៀវភៅ *</label>
+            <input v-model="bookForm.title" type="text" required placeholder="ឧ. គណិតវិទ្យា ថ្នាក់ទី១១ (កម្រិតខ្ពស់)" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
           </div>
 
           <!-- Grade & Subject -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កម្រិតថ្នាក់ (Grade) *</label>
-              <select v-model="bookForm.grade" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កម្រិតថ្នាក់ (Grade) *</label>
+              <select v-model="bookForm.grade" required class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option value="7">ថ្នាក់ទី ៧ (Grade 7)</option>
                 <option value="8">ថ្នាក់ទី ៨ (Grade 8)</option>
                 <option value="9">ថ្នាក់ទី ៩ (Grade 9)</option>
@@ -750,8 +750,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">មុខវិជ្ជាជាតិ (Subject) *</label>
-              <select v-model="bookForm.course_subject_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">មុខវិជ្ជាជាតិ (Subject) *</label>
+              <select v-model="bookForm.course_subject_id" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option :value="null">-- ជ្រើសរើសមុខវិជ្ជា --</option>
                 <option v-for="s in subjectsList" :key="s.id" :value="s.id">{{ s.name }} ({{ s.code }})</option>
               </select>
@@ -761,47 +761,47 @@
           <!-- Level & Edition -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កម្រិតសិក្សា (Level)</label>
-              <select v-model="bookForm.level" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កម្រិតសិក្សា (Level)</label>
+              <select v-model="bookForm.level" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                 <option value="basic">កម្រិតមូលដ្ឋាន (Basic)</option>
                 <option value="advanced">កម្រិតខ្ពស់ (Advanced)</option>
                 <option value="general">ទូទៅ / ឯកសារយោង</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ការបោះពុម្ព (Edition)</label>
-              <input v-model="bookForm.edition" type="text" placeholder="ឧ. កំណែទម្រង់ថ្មី ២០២៤" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ការបោះពុម្ព (Edition)</label>
+              <input v-model="bookForm.edition" type="text" placeholder="ឧ. កំណែទម្រង់ថ្មី ២០២៤" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <!-- Author & ISBN -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">អ្នកនិពន្ធ / ចងក្រង *</label>
-              <input v-model="bookForm.author" type="text" required placeholder="ឧ. ក្រសួងអប់រំ យុវជន និងកីឡា" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">អ្នកនិពន្ធ / ចងក្រង *</label>
+              <input v-model="bookForm.author" type="text" required placeholder="ឧ. ក្រសួងអប់រំ យុវជន និងកីឡា" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កូដ ISBN</label>
-              <input v-model="bookForm.isbn" type="text" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កូដ ISBN</label>
+              <input v-model="bookForm.isbn" type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <!-- Year & Quantity -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ឆ្នាំបោះពុម្ព</label>
-              <input v-model.number="bookForm.publication_year" type="number" placeholder="2024" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ឆ្នាំបោះពុម្ព</label>
+              <input v-model.number="bookForm.publication_year" type="number" placeholder="2024" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ចំនួនក្នុងស្តុក (ក្បាល)</label>
-              <input v-model.number="bookForm.quantity" type="number" min="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ចំនួនក្នុងស្តុក (ក្បាល)</label>
+              <input v-model.number="bookForm.quantity" type="number" min="1" class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <!-- External PDF URL with Auto-Extract -->
           <div class="p-3.5 bg-blue-50/70 rounded-2xl border border-blue-200/80 space-y-2.5">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <label class="block text-xs font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
                 <i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i>
                 <span>តំណភ្ជាប់ PDF សៀវភៅ (Auto-Extract MoEYS / Google Drive)</span>
               </label>
@@ -818,9 +818,9 @@
                 @paste="handlePdfUrlPaste"
                 @blur="handlePdfUrlBlur"
                 placeholder="បិទភ្ជាប់ (Paste) តំណ MoEYS Google Sites ឬ Google Drive..." 
-                class="w-full pl-8 pr-24 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                class="w-full pl-8 pr-24 py-2 bg-white dark:bg-zinc-800/80 border border-slate-300 dark:border-white/10 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
-              <i class="fa-solid fa-link absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+              <i class="fa-solid fa-link absolute left-2.5 top-2.5 text-slate-400 dark:text-zinc-500 text-xs"></i>
               <button 
                 type="button" 
                 @click="extractPdfFromUrl(bookForm.external_pdf_url)" 
@@ -831,14 +831,14 @@
               </button>
             </div>
 
-            <p v-if="pdfExtractMessage" class="text-[11px]" :class="pdfExtractMessage.includes('✓') ? 'text-emerald-700 font-medium' : 'text-slate-600'">
+            <p v-if="pdfExtractMessage" class="text-[11px]" :class="pdfExtractMessage.includes('✓') ? 'text-emerald-700 font-medium' : 'text-slate-600 dark:text-zinc-400'">
               {{ pdfExtractMessage }}
             </p>
 
             <div class="flex items-center gap-3 pt-1 text-xs">
               <label class="flex items-center gap-1.5 cursor-pointer">
                 <input v-model="bookForm.allow_download" type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
-                <span class="text-slate-700 font-medium">អនុញ្ញាតឱ្យសិស្សទាញយក (Download PDF)</span>
+                <span class="text-slate-700 dark:text-zinc-300 font-medium">អនុញ្ញាតឱ្យសិស្សទាញយក (Download PDF)</span>
               </label>
             </div>
           </div>
@@ -857,7 +857,7 @@
               <button 
                 type="button" 
                 @click="showAddBookModal = false" 
-                class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
+                class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition cursor-pointer"
               >
                 បោះបង់
               </button>
@@ -876,33 +876,33 @@
 
     <!-- MODAL 2: Manage Subjects Modal (Admin) -->
     <div v-if="showManageSubjectsModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-      <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
             <span>គ្រប់គ្រងមុខវិជ្ជាសិក្សាជាតិ (MoEYS Subjects Management)</span>
           </h3>
-          <button @click="showManageSubjectsModal = false" class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer">&times;</button>
+          <button @click="showManageSubjectsModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-xl cursor-pointer">&times;</button>
         </div>
 
         <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
           <!-- Add Subject Form -->
-          <form @submit.prevent="submitSaveSubject" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-            <h4 class="text-xs font-bold text-slate-700">
+          <form @submit.prevent="submitSaveSubject" class="p-4 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200 space-y-3">
+            <h4 class="text-xs font-bold text-slate-700 dark:text-zinc-300">
               {{ editingSubject.id ? '✏️ កែប្រែមុខវិជ្ជា៖ ' + editingSubject.name : '+ បន្ថែមមុខវិជ្ជាថ្មី' }}
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">ឈ្មោះមុខវិជ្ជា *</label>
-                <input v-model="subjectForm.name" type="text" required placeholder="ឧ. ផែនដីវិទ្យា" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20">
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-0.5">ឈ្មោះមុខវិជ្ជា *</label>
+                <input v-model="subjectForm.name" type="text" required placeholder="ឧ. ផែនដីវិទ្យា" class="w-full px-3 py-1.5 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20">
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">កូដមុខវិជ្ជា *</label>
-                <input v-model="subjectForm.code" type="text" required placeholder="ឧ. EES-01" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-blue-500/20">
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-0.5">កូដមុខវិជ្ជា *</label>
+                <input v-model="subjectForm.code" type="text" required placeholder="ឧ. EES-01" class="w-full px-3 py-1.5 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-mono focus:ring-2 focus:ring-blue-500/20">
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">កម្រិតថ្នាក់</label>
-                <input v-model="subjectForm.grade_level" type="text" placeholder="7-12" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20">
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-0.5">កម្រិតថ្នាក់</label>
+                <input v-model="subjectForm.grade_level" type="text" placeholder="7-12" class="w-full px-3 py-1.5 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20">
               </div>
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
@@ -910,7 +910,7 @@
                 v-if="editingSubject.id" 
                 type="button" 
                 @click="resetSubjectForm" 
-                class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold"
+                class="px-3 py-1 bg-slate-200 hover:bg-slate-300 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-semibold"
               >
                 បោះបង់កែប្រែ
               </button>
@@ -926,7 +926,7 @@
           <!-- Subjects List Table -->
           <div class="border border-slate-200 rounded-2xl overflow-hidden">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-700 font-bold">
+              <thead class="bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold">
                 <tr>
                   <th class="py-2.5 px-3">កូដ</th>
                   <th class="py-2.5 px-3">ឈ្មោះមុខវិជ្ជា</th>
@@ -935,17 +935,17 @@
                   <th class="py-2.5 px-3 text-right">សកម្មភាព</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="sub in subjectsList" :key="sub.id" class="hover:bg-slate-50">
+              <tbody class="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                <tr v-for="sub in subjectsList" :key="sub.id" class="hover:bg-slate-50 dark:hover:bg-white/[0.04]">
                   <td class="py-2.5 px-3 font-mono text-blue-700 font-bold">{{ sub.code }}</td>
-                  <td class="py-2.5 px-3 font-semibold text-slate-800">{{ sub.name }}</td>
-                  <td class="py-2.5 px-3 text-center text-slate-500">{{ sub.grade_level || '7-12' }}</td>
-                  <td class="py-2.5 px-3 text-center font-bold text-slate-700">{{ countForSubject(sub.id) }}</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-zinc-100">{{ sub.name }}</td>
+                  <td class="py-2.5 px-3 text-center text-slate-500 dark:text-zinc-400">{{ sub.grade_level || '7-12' }}</td>
+                  <td class="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-zinc-300">{{ countForSubject(sub.id) }}</td>
                   <td class="py-2.5 px-3 text-right space-x-1.5">
                     <button 
                       type="button" 
                       @click="editSubjectItem(sub)" 
-                      class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold cursor-pointer"
+                      class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded text-[11px] font-semibold cursor-pointer"
                     >
                       កែប្រែ
                     </button>
@@ -967,35 +967,35 @@
 
     <!-- MODAL 3: Borrow Book Modal -->
     <div v-if="showBorrowModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+      <div class="bg-white dark:bg-zinc-900/80 rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
+          <h3 class="font-bold text-slate-800 dark:text-zinc-100 text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             + កត់ត្រាការឱ្យខ្ចីសៀវភៅ
           </h3>
-          <button @click="showBorrowModal = false" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">&times;</button>
+          <button @click="showBorrowModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:text-zinc-400 text-lg cursor-pointer">&times;</button>
         </div>
 
         <form @submit.prevent="submitBorrowBook" class="p-6 space-y-4">
           <!-- Book Selector with Combobox -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ជ្រើសរើសសៀវភៅ *</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ជ្រើសរើសសៀវភៅ *</label>
             <div class="relative">
               <input 
                 v-model="bookSearchQuery" 
                 type="text" 
                 placeholder="ស្វែងរកតាមចំណងជើងសៀវភៅ, ISBN..." 
                 @focus="showBookSuggestions = true"
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
-              <div v-if="showBookSuggestions" class="absolute left-0 right-0 top-11 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scrollbar">
+              <div v-if="showBookSuggestions" class="absolute left-0 right-0 top-11 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scrollbar">
                 <div 
                   v-for="b in filteredBooksForBorrow" 
                   :key="b.id"
                   @click="selectBook(b)"
                   class="px-3 py-2 hover:bg-blue-50 text-xs cursor-pointer flex items-center justify-between"
                 >
-                  <span class="font-semibold text-slate-800">{{ b.title }} (ថ្នាក់ទី {{ b.grade || '---' }})</span>
+                  <span class="font-semibold text-slate-800 dark:text-zinc-100">{{ b.title }} (ថ្នាក់ទី {{ b.grade || '---' }})</span>
                   <span class="text-emerald-600 font-bold">នៅសល់ {{ b.available }} ក្បាល</span>
                 </div>
               </div>
@@ -1004,24 +1004,24 @@
 
           <!-- Student Selector with Combobox -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ជ្រើសរើសសិស្សខ្ចី *</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ជ្រើសរើសសិស្សខ្ចី *</label>
             <div class="relative">
               <input 
                 v-model="studentSearchQuery" 
                 type="text" 
                 placeholder="ស្វែងរកតាមឈ្មោះសិស្ស, អត្តលេខ..." 
                 @focus="showStudentSuggestions = true"
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
-              <div v-if="showStudentSuggestions" class="absolute left-0 right-0 top-11 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scrollbar">
+              <div v-if="showStudentSuggestions" class="absolute left-0 right-0 top-11 bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scrollbar">
                 <div 
                   v-for="s in filteredStudentsForBorrow" 
                   :key="s.id"
                   @click="selectStudent(s)"
                   class="px-3 py-2 hover:bg-blue-50 text-xs cursor-pointer flex items-center justify-between"
                 >
-                  <span class="font-semibold text-slate-800">{{ s.name }}</span>
-                  <span class="text-slate-400 font-mono">{{ s.student_id_card }} (ថ្នាក់ {{ s.grade }})</span>
+                  <span class="font-semibold text-slate-800 dark:text-zinc-100">{{ s.name }}</span>
+                  <span class="text-slate-400 dark:text-zinc-500 font-mono">{{ s.student_id_card }} (ថ្នាក់ {{ s.grade }})</span>
                 </div>
               </div>
             </div>
@@ -1030,17 +1030,17 @@
           <!-- Dates -->
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">កាលបរិច្ឆេទខ្ចី *</label>
-              <input v-model="borrowForm.borrow_date" type="date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">កាលបរិច្ឆេទខ្ចី *</label>
+              <input v-model="borrowForm.borrow_date" type="date" required class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ថ្ងៃកំណត់សង *</label>
-              <input v-model="borrowForm.due_date" type="date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">ថ្ងៃកំណត់សង *</label>
+              <input v-model="borrowForm.due_date" type="date" required class="w-full px-3 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
             </div>
           </div>
 
           <div class="pt-2 flex items-center justify-end gap-2">
-            <button type="button" @click="showBorrowModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">បោះបង់</button>
+            <button type="button" @click="showBorrowModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold">បោះបង់</button>
             <button type="submit" :disabled="isSubmitting" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm">
               {{ isSubmitting ? 'កំពុងកត់ត្រា...' : 'កត់ត្រាការឱ្យខ្ចី' }}
             </button>
@@ -1194,7 +1194,7 @@
                 class="transition-all duration-150 flex flex-col items-center"
                 :style="{ width: `${seavphevZoom}%`, maxWidth: '1000px' }"
               >
-                <div class="w-full bg-white rounded-2xl shadow-sm overflow-hidden border border-black/5 dark:border-white/10">
+                <div class="w-full bg-white dark:bg-zinc-900/80 rounded-2xl shadow-xs overflow-hidden border border-black/5 dark:border-white/10">
                   <img 
                     :src="page.src" 
                     :alt="page.alt" 
@@ -1269,7 +1269,7 @@
         <button
           type="button"
           @click.stop="showControls = !showControls"
-          class="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30 w-9 h-9 rounded-full backdrop-blur-xl bg-zinc-900/65 text-white/90 hover:bg-zinc-900/85 active:scale-95 transition shadow-lg flex items-center justify-center cursor-pointer"
+          class="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-30 w-9 h-9 rounded-full backdrop-blur-xl bg-zinc-900/65 text-white/90 hover:bg-zinc-900/85 dark:hover:bg-white/[0.04] active:scale-95 transition shadow-lg flex items-center justify-center cursor-pointer"
           :title="showControls ? 'លាក់របារឧបករណ៍' : 'បង្ហាញរបារឧបករណ៍'"
         >
           <i :class="showControls ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs'"></i>
@@ -1287,7 +1287,7 @@
               type="button" 
               @click="isSeavphevBook ? prevLesson() : (currentPageInput = Math.max(1, currentPageInput - 1))"
               :disabled="isSeavphevBook ? selectedLessonIndex === 0 : currentPageInput <= 1"
-              class="w-6 h-6 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
+              class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
               title="មុន"
             >
               <i class="fa-solid fa-chevron-left text-[10px]"></i>
@@ -1306,7 +1306,7 @@
               type="button" 
               @click="isSeavphevBook ? nextLesson() : (currentPageInput = currentPageInput + 1)"
               :disabled="isSeavphevBook ? selectedLessonIndex >= math11Lessons.length - 1 : false"
-              class="w-6 h-6 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
+              class="w-6 h-6 rounded-full hover:bg-white dark:hover:bg-white/[0.08]/15 disabled:opacity-35 flex items-center justify-center transition active:scale-90 cursor-pointer"
               title="បន្ទាប់"
             >
               <i class="fa-solid fa-chevron-right text-[10px]"></i>
