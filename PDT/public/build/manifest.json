@@ -4,7 +4,7 @@
     "name": "vendor-xlsx"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B3UZ3Zo6.css",
+    "file": "assets/app-D03cM1uk.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -13,7 +13,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-15aLM7W_.js",
+    "file": "assets/app-cT3NgSha.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

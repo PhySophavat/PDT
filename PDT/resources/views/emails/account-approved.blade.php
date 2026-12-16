@@ -43,12 +43,12 @@
                                 @if (!empty($referenceId))
                                 <tr>
                                     <td style="padding: 6px 0; font-size: 12px; color: #6b7280; font-weight: 700;">លេខអត្តលេខ៖</td>
-                                    <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 800;">{{ $referenceId }}</td>
+                                    <td style="padding: 6px 0; font-size: 13px; color: #18181B; font-weight: 800;">{{ $referenceId }}</td>
                                 </tr>
                                 @endif
                                 <tr>
                                     <td style="padding: 6px 0; font-size: 12px; color: #6b7280; font-weight: 700;">អ៊ីមែលចូលប្រព័ន្ធ៖</td>
-                                    <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 700; word-break: break-all;">{{ $accountEmail }}</td>
+                                    <td style="padding: 6px 0; font-size: 13px; color: #18181B; font-weight: 700; word-break: break-all;">{{ $accountEmail }}</td>
                                 </tr>
                                 @if (!empty($plainPassword))
                                 <tr>

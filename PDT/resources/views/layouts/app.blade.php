@@ -126,8 +126,7 @@
   
   <!-- Progressive Web App (PWA) Meta & Links -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="theme-color-meta" content="#FDFDFD">
   <meta name="application-name" content="{{ $cachedSettings['school_name'] }}">
   <meta name="apple-mobile-web-app-title" content="{{ $cachedSettings['school_name'] }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -150,11 +149,12 @@
         } else {
           isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         }
-        var themeColor = isDark ? '#111827' : '#ffffff';
+        var themeColor = isDark ? '#18181B' : '#FDFDFD';
         document.documentElement.style.backgroundColor = themeColor;
-        document.querySelectorAll('meta[name="theme-color"]').forEach(function(meta) {
-          meta.setAttribute('content', themeColor);
-        });
+        var themeColorMeta = document.getElementById('theme-color-meta');
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', themeColor);
+        }
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.setAttribute('data-theme', 'dark');

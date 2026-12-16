@@ -38,11 +38,12 @@ function applyHtmlClass(dark) {
     root.setAttribute('data-theme', 'light');
   }
 
-  const themeColor = dark ? '#111827' : '#ffffff';
+  const themeColor = dark ? '#18181B' : '#FDFDFD';
   root.style.backgroundColor = themeColor;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    meta.setAttribute('content', themeColor);
-  });
+  const themeColorMeta = document.getElementById('theme-color-meta');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', themeColor);
+  }
 }
 
 export function setThemeMode(mode) {

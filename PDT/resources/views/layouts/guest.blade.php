@@ -68,7 +68,7 @@
     <!-- Progressive Web App (PWA) Meta & Links -->
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#18181B" media="(prefers-color-scheme: dark)">
     <meta name="application-name" content="សាលារៀន">
     <meta name="apple-mobile-web-app-title" content="សាលារៀន">
     <meta name="apple-mobile-web-app-capable" content="yes">

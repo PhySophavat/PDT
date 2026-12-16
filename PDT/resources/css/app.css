@@ -22,16 +22,16 @@ html, body, button, input, select, textarea, table {
    Only essential overrides that Tailwind v4 dark variant doesn't handle
    ============================================================ */
 html {
-    background-color: #ffffff;
+    background-color: #FDFDFD;
 }
 
 html.dark {
     color-scheme: dark;
-    background-color: #111827;
+    background-color: #18181B;
 }
 
 html.dark body {
-    background-color: #111827;
+    background-color: #18181B;
     color: #f1f5f9;
 }
 
