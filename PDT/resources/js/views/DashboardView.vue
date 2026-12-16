@@ -1205,22 +1205,22 @@
 
     <!-- Tab 2: Academic & Classes Tab -->
     <div v-show="activeTab === 'academic'" class="space-y-6 px-4 sm:px-6 lg:px-8">
-      <div class="bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-2">កម្មវិធីសិក្សា និងកាលវិភាគបង្រៀន</h2>
-        <p class="text-xs text-slate-500 mb-6">គ្រប់គ្រងបន្ទប់សិក្សា គ្រូបង្រៀន និងកាលវិភាគប្រចាំសប្តាហ៍</p>
-        
+      <div class="bg-white/80 backdrop-blur-sm border border-slate-200/60 dark:bg-zinc-900/60 dark:border-zinc-800 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-zinc-100 mb-2">កម្មវិធីសិក្សា និងកាលវិភាគបង្រៀន</h2>
+        <p class="text-xs text-slate-500 dark:text-zinc-400 mb-6">គ្រប់គ្រងបន្ទប់សិក្សា គ្រូបង្រៀន និងកាលវិភាគប្រចាំសប្តាហ៍</p>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <router-link to="/classes" class="p-4 rounded-xl bg-white/80 backdrop-blur-sm border border-[#0071E3]/20 hover:border-[#0071E3]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
-            <h3 class="font-bold text-[#0071E3] text-sm">គ្រប់គ្រងថ្នាក់រៀន &rarr;</h3>
-            <p class="text-xs text-[#0071E3] mt-1">រៀបចំ និងចាត់តាំងគ្រូបន្ទុកថ្នាក់ទាំងអស់</p>
+          <router-link to="/classes" class="p-4 rounded-xl bg-white/80 dark:bg-zinc-800/90 dark:hover:bg-zinc-800 dark:border-zinc-700/60 backdrop-blur-sm border border-[#0071E3]/20 hover:border-[#0071E3]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
+            <h3 class="font-bold text-[#0071E3] dark:text-zinc-100 text-sm">គ្រប់គ្រងថ្នាក់រៀន &rarr;</h3>
+            <p class="text-xs text-[#0071E3] dark:text-zinc-400 mt-1">រៀបចំ និងចាត់តាំងគ្រូបន្ទុកថ្នាក់ទាំងអស់</p>
           </router-link>
-          <router-link to="/timetable" class="p-4 rounded-xl bg-white/80 backdrop-blur-sm border border-[#BF5AF2]/20 hover:border-[#BF5AF2]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
-            <h3 class="font-bold text-[#BF5AF2] text-sm">កាលវិភាគបង្រៀន &rarr;</h3>
-            <p class="text-xs text-[#BF5AF2] mt-1">ពិនិត្យម៉ោងបង្រៀនតាមមុខវិជ្ជា និងបន្ទប់</p>
+          <router-link to="/timetable" class="p-4 rounded-xl bg-white/80 dark:bg-zinc-800/90 dark:hover:bg-zinc-800 dark:border-zinc-700/60 backdrop-blur-sm border border-[#BF5AF2]/20 hover:border-[#BF5AF2]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
+            <h3 class="font-bold text-[#BF5AF2] dark:text-zinc-100 text-sm">កាលវិភាគបង្រៀន &rarr;</h3>
+            <p class="text-xs text-[#BF5AF2] dark:text-zinc-400 mt-1">ពិនិត្យម៉ោងបង្រៀនតាមមុខវិជ្ជា និងបន្ទប់</p>
           </router-link>
-          <router-link to="/subjects" class="p-4 rounded-xl bg-white/80 backdrop-blur-sm border border-[#30D158]/20 hover:border-[#30D158]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
-            <h3 class="font-bold text-[#30D158] text-sm">មុខវិជ្ជា និងកម្មវិធីសិក្សា &rarr;</h3>
-            <p class="text-xs text-[#30D158] mt-1">មុខវិជ្ជា STEM, ភាសា និងសង្គម</p>
+          <router-link to="/subjects" class="p-4 rounded-xl bg-white/80 dark:bg-zinc-800/90 dark:hover:bg-zinc-800 dark:border-zinc-700/60 backdrop-blur-sm border border-[#30D158]/20 hover:border-[#30D158]/40 hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition">
+            <h3 class="font-bold text-[#30D158] dark:text-zinc-100 text-sm">មុខវិជ្ជា និងកម្មវិធីសិក្សា &rarr;</h3>
+            <p class="text-xs text-[#30D158] dark:text-zinc-400 mt-1">មុខវិជ្ជា STEM, ភាសា និងសង្គម</p>
           </router-link>
         </div>
       </div>

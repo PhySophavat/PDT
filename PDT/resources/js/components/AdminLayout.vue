@@ -255,8 +255,8 @@
               </svg>
             </button>
 
-            <!-- Brand Title with School Logo (Visible on all screens) -->
-            <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Brand Title with School Logo (hidden on lg+ when expanded sidebar already shows branding) -->
+            <div class="flex items-center gap-2.5 min-w-0" :class="{ 'lg:hidden': sidebarOpen }">
               <div class="w-8 h-8 rounded-xl overflow-hidden border border-slate-100 dark:border-white/10 bg-white dark:bg-slate-900 p-0.5 ring-2 ring-blue-500/30 shadow-lg shadow-blue-500/10 flex-shrink-0 flex items-center justify-center transition-transform duration-300 hover:scale-105">
                 <img :src="schoolLogo || '/images/logo.png'" alt="Logo" class="w-full h-full object-contain transition-transform duration-300 hover:scale-105" />
               </div>
