@@ -467,4 +467,9 @@ Route::middleware(['auth'])->group(function () use ($spa) {
 
     // Master Catch-All for Vue 3 SPA routing
     Route::get('/spa/{any?}', $spa)->where('any', '.*')->name('spa');
+
+    // SPA fallback: serve the Vue shell for any non-API page path so direct
+    // loads / refreshes on Vue routes without an explicit Laravel route
+    // (e.g. /display, /settings/*, /*/create) do not return 404.
+    Route::get('/{any}', $spa)->where('any', '(?!api(?:/|$)).*')->name('spa.fallback');
 });
