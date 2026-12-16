@@ -152,9 +152,10 @@ if (!$dbConn || $dbConn === 'mysql') {
     $_SERVER['DB_DATABASE'] = $sqliteDest;
 }
 
-// Show detailed errors on Vercel so we know if database or any specific call fails
-putenv('APP_DEBUG=true');
-$_ENV['APP_DEBUG'] = 'true';
+if (!getenv('APP_DEBUG')) {
+    putenv('APP_DEBUG=false');
+    $_ENV['APP_DEBUG'] = 'false';
+}
 
 // 4. Normalize server variables so Symfony does NOT treat /api as the base path.
 // When index.php is placed inside /api/ on Vercel, Symfony Request computes baseUrl as '/api'

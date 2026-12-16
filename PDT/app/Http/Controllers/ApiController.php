@@ -523,6 +523,11 @@ class ApiController extends Controller
             ->header('Expires', '0');
     }
 
+    protected function ensureNotifVersionCacheKey(): void
+    {
+        Cache::add('notif_version', 1, now()->addYears(10));
+    }
+
     /**
      * Get real pending notifications (announcements, registrations, and leave requests) tailored by role.
      */
@@ -542,6 +547,7 @@ class ApiController extends Controller
         $hasTeacherProfile = !$isAdmin && !$isStudent && (!empty($authUser?->teacher) || ($authUser && Teacher::where('user_id', $authUser->id)->exists()));
         $isTeacher = !$isAdmin && !$isStudent && (str_contains($roleName, 'teacher') || ($authUser && method_exists($authUser, 'hasRole') && $authUser->hasRole('teacher')) || $hasTeacherProfile);
 
+        $this->ensureNotifVersionCacheKey();
         $version = Cache::get('notif_version', 1);
         $cacheKey = "user_notifs_v{$version}_{$userId}_{$roleName}";
 
@@ -2407,12 +2413,13 @@ class ApiController extends Controller
         Cache::forget('digital_library_catalog_v4');
         Cache::forget('digital_library_catalog_v3');
         Cache::forget('digital_library_catalog_v2');
+        Cache::forget('digital_library_meta_v2');
         Cache::forget('digital_library_meta_v1');
     }
 
     private function libraryMetaCache(): array
     {
-        return Cache::remember('digital_library_meta_v1', 86400, function () {
+        return Cache::remember('digital_library_meta_v2', 86400, function () {
             $subjectPriorityMap = [
                 'KHM-01' => 1, 'LIT-01' => 2, 'MTH-01' => 3, 'PHY-01' => 4, 'CHM-01' => 5,
                 'BIO-01' => 6, 'EES-01' => 7, 'HIS-01' => 8, 'GEO-01' => 9, 'ETH-01' => 10,
@@ -2432,17 +2439,62 @@ class ApiController extends Controller
             ]);
 
             $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'បាក់ឌុប' => 0];
-            $slimBooks = Book::with('subject:id,name,code')->get(['id', 'grade', 'level', 'course_subject_id']);
+            $totalQuantity = 0;
+            $totalAvailable = 0;
+            $digitalBooks = 0;
+            $brokenLinks = 0;
+            $facets = ['by_grade' => [], 'by_subject' => [], 'by_grade_subject' => [], 'lit_count' => 0, 'total' => 0];
+            $slimBooks = Book::with('subject:id,name,code')
+                ->get(['id', 'grade', 'level', 'course_subject_id', 'external_pdf_url', 'is_broken_link', 'quantity', 'available_copies']);
             foreach ($slimBooks as $b) {
+                $totalQuantity += (int) ($b->quantity ?? 0);
+                $totalAvailable += (int) ($b->available_copies ?? 0);
+                if ((bool) $b->is_broken_link) {
+                    $brokenLinks++;
+                }
+
                 $rawGrade = trim((string) ($b->grade ?? ''));
-                if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $b->subject?->name === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
+                $subjName = $b->subject?->name;
+                $subjCode = $b->subject?->code ?? '';
+                $isGeneralGrade = $rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $subjName === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍';
+                if (!$isGeneralGrade) {
+                    if ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+                        $booksByGrade['បាក់ឌុប']++;
+                    } else {
+                        $gCount = $khmerToArabic[$rawGrade] ?? $rawGrade;
+                        if (isset($booksByGrade[$gCount])) {
+                            $booksByGrade[$gCount]++;
+                        }
+                    }
+                }
+
+                if ($b->external_pdf_url === null || $b->external_pdf_url === '') {
                     continue;
+                }
+                $digitalBooks++;
+
+                if ($isGeneralGrade) {
+                    $g = 'ទូទៅ';
                 } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
-                    $booksByGrade['បាក់ឌុប']++;
+                    $g = 'បាក់ឌុប';
                 } else {
                     $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
-                    if (isset($booksByGrade[$g])) {
-                        $booksByGrade[$g]++;
+                }
+                $g = $khmerToArabic[$g] ?? $g;
+                $isLit = ($g === 'ទូទៅ') || $b->level === 'អក្សរសិល្ប៍' || ($subjName && str_contains($subjName, 'អក្សរសិល្ប៍')) || $subjCode === 'LIT-01';
+                if ($isLit) {
+                    $facets['lit_count']++;
+                }
+                $facets['total']++;
+                $facets['by_grade'][$g] = ($facets['by_grade'][$g] ?? 0) + 1;
+                foreach ($subjects as $s) {
+                    $matches = (string) $b->course_subject_id === (string) $s['id']
+                        || ($subjName !== null && $subjName === ($s['name'] ?? null))
+                        || ((int) $b->id === 997 && (str_contains($s['name'] ?? '', 'ជីវ') || str_contains($s['name'] ?? '', 'រូប') || str_contains($s['name'] ?? '', 'ប្រវត្តិ')));
+                    if ($matches) {
+                        $facets['by_subject'][$s['id']] = ($facets['by_subject'][$s['id']] ?? 0) + 1;
+                        $key = $g . '|' . $s['id'];
+                        $facets['by_grade_subject'][$key] = ($facets['by_grade_subject'][$key] ?? 0) + 1;
                     }
                 }
             }
@@ -2451,13 +2503,14 @@ class ApiController extends Controller
                 'subjects' => $subjects,
                 'categories' => BookCategory::all(),
                 'stats_base' => [
-                    'total' => (int) Book::sum('quantity'),
-                    'available' => (int) Book::sum('available_copies'),
-                    'digital_books' => (int) Book::whereNotNull('external_pdf_url')->where('external_pdf_url', '!=', '')->count(),
+                    'total' => $totalQuantity,
+                    'available' => $totalAvailable,
+                    'digital_books' => $digitalBooks,
                     'total_subjects' => (int) $subjectsCollection->count(),
-                    'broken_links' => (int) Book::where('is_broken_link', true)->count(),
+                    'broken_links' => $brokenLinks,
                     'books_by_grade' => $booksByGrade,
                 ],
+                'facets' => $facets,
             ];
         });
     }
@@ -2698,13 +2751,27 @@ class ApiController extends Controller
 
         $subject = null;
         if ($subjectIdParam !== '' && $subjectIdParam !== null) {
-            $subject = CourseSubject::find((int) $subjectIdParam);
+            foreach (($cachedLibrary['subjects'] ?? []) as $cachedSubject) {
+                $cachedSubjectRow = is_array($cachedSubject) ? $cachedSubject : (array) $cachedSubject;
+                if (isset($cachedSubjectRow['id']) && (int) $cachedSubjectRow['id'] === (int) $subjectIdParam) {
+                    $subject = (object) $cachedSubjectRow;
+                    break;
+                }
+            }
         }
         $isLitSubject = $subject && ($subject->code === 'LIT-01' || $subject->name === 'អក្សរសិល្ប៍');
 
-        $query = Book::with(['category:id,name', 'subject:id,name,code'])
-            ->leftJoin('course_subjects as _s', '_s.id', '=', 'books.course_subject_id')
-            ->select('books.*');
+        $selectColumns = [
+            'books.*',
+            '_s.id as _lib_subject_id',
+            '_s.name as _lib_subject_name',
+            '_s.code as _lib_subject_code',
+            '_c.id as _lib_category_id',
+            '_c.name as _lib_category_name',
+        ];
+        $query = Book::leftJoin('course_subjects as _s', '_s.id', '=', 'books.course_subject_id')
+            ->leftJoin('book_categories as _c', '_c.id', '=', 'books.book_category_id')
+            ->select($selectColumns);
 
         if ($digitalOnly) {
             $query->whereNotNull('books.external_pdf_url')->where('books.external_pdf_url', '!=', '');
@@ -2793,44 +2860,30 @@ class ApiController extends Controller
             $query->orderByRaw($subjectCase)->orderByRaw($gradeCase)->orderBy('books.title');
         }
 
-        $paginator = $query->paginate($perPage, ['books.*'], 'page', $page);
-        $items = $paginator->getCollection()->map(fn ($b) => $this->formatLibraryBook($b))->values();
+        $paginator = $query->paginate($perPage, $selectColumns, 'page', $page);
+        $items = $paginator->getCollection()->map(function ($b) {
+            $subjectModel = null;
+            if (($b->_lib_subject_id ?? null) !== null) {
+                $subjectModel = new CourseSubject();
+                $subjectModel->id = $b->_lib_subject_id;
+                $subjectModel->name = $b->_lib_subject_name;
+                $subjectModel->code = $b->_lib_subject_code;
+            }
+            $b->setRelation('subject', $subjectModel);
 
-        // Facets for grade/subject pill counts over ALL digital books (one slim query).
-        $facets = ['by_grade' => [], 'by_subject' => [], 'by_grade_subject' => [], 'lit_count' => 0, 'total' => 0];
-        $facetBooks = Book::with('subject:id,name,code')
-            ->whereNotNull('external_pdf_url')->where('external_pdf_url', '!=', '')
-            ->get(['id', 'grade', 'level', 'course_subject_id', 'external_pdf_url']);
-        $subjectsList = $cachedLibrary['subjects'];
-        foreach ($facetBooks as $b) {
-            $rawGrade = trim((string) ($b->grade ?? ''));
-            $subjName = $b->subject?->name;
-            $subjCode = $b->subject?->code ?? '';
-            if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $subjName === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
-                $g = 'ទូទៅ';
-            } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
-                $g = 'បាក់ឌុប';
-            } else {
-                $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
+            $categoryModel = null;
+            if (($b->_lib_category_id ?? null) !== null) {
+                $categoryModel = new BookCategory();
+                $categoryModel->id = $b->_lib_category_id;
+                $categoryModel->name = $b->_lib_category_name;
             }
-            $g = $khmerToArabic[$g] ?? $g;
-            $isLit = ($g === 'ទូទៅ') || $b->level === 'អក្សរសិល្ប៍' || ($subjName && str_contains($subjName, 'អក្សរសិល្ប៍')) || $subjCode === 'LIT-01';
-            if ($isLit) {
-                $facets['lit_count']++;
-            }
-            $facets['total']++;
-            $facets['by_grade'][$g] = ($facets['by_grade'][$g] ?? 0) + 1;
-            foreach ($subjectsList as $s) {
-                $matches = (string) $b->course_subject_id === (string) $s['id']
-                    || ($subjName !== null && $subjName === ($s['name'] ?? null))
-                    || ((int) $b->id === 997 && (str_contains($s['name'] ?? '', 'ជីវ') || str_contains($s['name'] ?? '', 'រូប') || str_contains($s['name'] ?? '', 'ប្រវត្តិ')));
-                if ($matches) {
-                    $facets['by_subject'][$s['id']] = ($facets['by_subject'][$s['id']] ?? 0) + 1;
-                    $key = $g . '|' . $s['id'];
-                    $facets['by_grade_subject'][$key] = ($facets['by_grade_subject'][$key] ?? 0) + 1;
-                }
-            }
-        }
+            $b->setRelation('category', $categoryModel);
+
+            return $this->formatLibraryBook($b);
+        })->values();
+
+        // Facets are precomputed in the 24h meta cache (digital_library_meta_v2).
+        $facets = $cachedLibrary['facets'] ?? ['by_grade' => [], 'by_subject' => [], 'by_grade_subject' => [], 'lit_count' => 0, 'total' => 0];
 
         $borrows = [];
         $students = [];
@@ -3189,6 +3242,7 @@ class ApiController extends Controller
         ]);
 
         $book->decrement('available_copies');
+        $this->clearLibraryCache();
 
         return response()->json([
             'success' => true,
@@ -3205,6 +3259,7 @@ class ApiController extends Controller
                 'return_date' => Carbon::today(),
             ]);
             $borrow->book?->increment('available_copies');
+            $this->clearLibraryCache();
         }
 
         return response()->json([
@@ -3238,6 +3293,7 @@ class ApiController extends Controller
         }
 
         $borrow->update($validated);
+        $this->clearLibraryCache();
 
         return response()->json([
             'success' => true,
@@ -3252,6 +3308,7 @@ class ApiController extends Controller
             $borrow->book?->increment('available_copies');
         }
         $borrow->delete();
+        $this->clearLibraryCache();
 
         return response()->json([
             'success' => true,
