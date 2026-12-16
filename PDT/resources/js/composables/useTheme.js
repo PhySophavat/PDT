@@ -38,7 +38,7 @@ function applyHtmlClass(dark) {
     root.setAttribute('data-theme', 'light');
   }
 
-  const themeColor = dark ? '#0f1115' : '#ffffff';
+  const themeColor = dark ? '#111827' : '#ffffff';
   root.style.backgroundColor = themeColor;
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
     meta.setAttribute('content', themeColor);
