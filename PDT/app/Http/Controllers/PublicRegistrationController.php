@@ -245,6 +245,7 @@ class PublicRegistrationController extends Controller
                 'encryption' => config('mail.mailers.smtp.encryption'),
                 'from' => config('mail.from.address'),
                 'queue' => config('queue.default'),
+                'has_smtp_password' => !empty((string) config('mail.mailers.smtp.password')),
             ];
             try {
                 Log::info('[mail-diagnostic] Verification acknowledgement triggered', $mailDiagnosticContext);

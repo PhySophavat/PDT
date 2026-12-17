@@ -62,9 +62,9 @@
     "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "false",
     "QUEUE_CONNECTION": "sync",
     "MAIL_MAILER": "smtp",
-    "MAIL_HOST": "smtp-relay.brevo.com",
+    "MAIL_HOST": "smtp.gmail.com",
     "MAIL_PORT": "587",
-    "MAIL_USERNAME": "b7d38d001@smtp-brevo.com",
+    "MAIL_USERNAME": "physophavat@gmail.com",
     "MAIL_ENCRYPTION": "tls",
     "MAIL_FROM_ADDRESS": "physophavat@gmail.com",
     "MAIL_FROM_NAME": "សាលារៀន ជំនាន់ថ្មី"
