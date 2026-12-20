@@ -30,19 +30,19 @@ COPY . .
 # Copy built frontend assets from builder stage
 COPY --from=builder /app/public/build ./public/build
 
-# Install PHP dependencies
+# Install PHP dependencies (production only, no .env needed for install)
 RUN composer install --no-interaction --prefer-dist --no-dev
-
-# Cache Laravel config, routes, and views for production
-RUN php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache
 
 # Ensure storage directories are writable
 RUN chmod -R 777 storage bootstrap/cache
 
-# Expose port for Vercel container runtime
-EXPOSE ${PORT:-8080}
+# Expose port for Vercel Container Runtime (literal number required)
+EXPOSE 8080
 
-# Serve Laravel via PHP built-in server (Vercel container compatibility)
-CMD php -S 0.0.0.0:${PORT:-8080} -t public
+# Health check for Vercel Container Runtime
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1
+
+# Serve Laravel via PHP built-in server
+# $PORT is provided by Vercel Container Runtime at container start
+CMD php -S 0.0.0.0:$PORT -t public

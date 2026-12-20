@@ -2,34 +2,14 @@
   "version": 2,
   "framework": null,
   "regions": ["sin1"],
-  "buildCommand": "cd PDT && composer install --no-interaction --prefer-dist --no-dev && npm run build",
-  "outputDirectory": "PDT/public",
-  "functions": {
-    "PDT/api/index.php": {
-      "runtime": "vercel-php@0.9.0"
-    }
-  },
-  "headers": [
-    {
-      "source": "/build/(.*)",
-      "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS" },
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/images/(.*)",
-      "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
-      ]
-    }
-  ],
+  "outputDirectory": "public",
   "routes": [
     {
       "src": "/build/(.*)",
-      "dest": "/PDT/public/build/$1"
+      "dest": "/PDT/public/build/$1",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
     },
     {
       "src": "/(favicon.ico|robots.txt|sitemap.xml|manifest.json|site.webmanifest|sw.js|icon-192.png|icon-512.png|apple-touch-icon.png|portal.html|og.html)",
@@ -37,7 +17,10 @@
     },
     {
       "src": "/images/(.*)",
-      "dest": "/PDT/public/images/$1"
+      "dest": "/PDT/public/images/$1",
+      "headers": {
+        "cache-control": "public, max-age=86400"
+      }
     },
     {
       "src": "/(.*)",
