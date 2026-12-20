@@ -42,7 +42,7 @@ RUN php artisan config:cache \
 RUN chmod -R 777 storage bootstrap/cache
 
 # Expose port for Vercel container runtime
-EXPOSE 8080
+EXPOSE ${PORT:-8080}
 
 # Serve Laravel via PHP built-in server (Vercel container compatibility)
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+CMD php -S 0.0.0.0:${PORT:-8080} -t public
