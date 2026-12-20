@@ -8,7 +8,8 @@ mkdir -p /var/www/html/storage/framework/views
 mkdir -p /var/www/html/storage/logs
 mkdir -p /var/www/html/storage/app/public
 mkdir -p /var/www/html/bootstrap/cache
-chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache
+mkdir -p /tmp/bootstrap/cache
+chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache /tmp/bootstrap/cache
 
 # 2. Run Laravel artisan cache commands at runtime (needs .env from Vercel env vars)
 if [ -f /var/www/html/artisan ]; then
@@ -25,11 +26,14 @@ fi
 
 # 4. Substitute $PORT in Nginx config (Vercel Container Runtime provides $PORT)
 export PORT=${PORT:-80}
-envsubst '${PORT}' < /etc/nginx/conf.d/default.conf > /tmp/nginx.conf
-cp /tmp/nginx.conf /etc/nginx/conf.d/default.conf
+envsubst '${PORT}' < /etc/nginx/http.d/default.conf > /tmp/nginx.conf
+cp /tmp/nginx.conf /etc/nginx/http.d/default.conf
 
-# 5. Start PHP-FPM in background
+# 5. Validate Nginx configuration
+nginx -t
+
+# 6. Start PHP-FPM in background
 php-fpm -D
 
-# 6. Start Nginx in foreground (Vercel Container Runtime expects the main process to stay alive)
+# 7. Start Nginx in foreground (Vercel Container Runtime expects the main process to stay alive)
 exec nginx -g 'daemon off;'
