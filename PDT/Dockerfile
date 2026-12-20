@@ -27,10 +27,14 @@ RUN apk add --no-cache \
     curl \
     zip \
     unzip \
+    freetype-dev \
+    libjpeg-turbo-dev \
     libpng-dev \
     libxml2-dev \
     oniguruma-dev \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd \
+    && php -m | grep -qi '^gd$' \
     && rm -rf /var/cache/apk/*
 
 # Install Composer
@@ -53,6 +57,7 @@ COPY storage/certs/ca.pem /etc/ssl/certs/sala-portal-ca.pem
 
 # Install PHP dependencies (production only)
 RUN composer install --no-interaction --prefer-dist --no-dev \
+    && composer check-platform-reqs --no-dev \
     && rm -rf /root/.composer/cache
 
 # Ensure storage directories exist and are writable
