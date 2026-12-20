@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\ClassController;
@@ -22,43 +23,13 @@ use App\Http\Controllers\UserPermissionController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ForgotPasswordController;
 
-// Root URL: If logged in -> Dashboard, otherwise -> Direct Login Form (HTTP 200 with OG Meta Tags for Telegram/Facebook)
-Route::get('/', function (\Illuminate\Http\Request $request) {
-    if (Auth::check()) {
-        return redirect()->route('dashboard');
-    }
-    return app(AuthController::class)->showLoginForm($request);
-})->name('home');
-Route::post('/', [AuthController::class, 'login']);
+// Root URL - Public School Homepage (SEO-friendly marketing page)
+Route::get('/', [PublicHomeController::class, 'index'])->name('home');
 
-// Primary Portal URL - Main Sharing URL for Facebook/Telegram/Messenger
-Route::get('/portal', function (\Illuminate\Http\Request $request) {
-    // Fast path: detect social media bots → return static OG HTML instantly (no DB query, no session)
-    $ua = strtolower($request->header('User-Agent', ''));
-    $isBot = str_contains($ua, 'facebookexternalhit') ||
-             str_contains($ua, 'facebot') ||
-             str_contains($ua, 'twitterbot') ||
-             str_contains($ua, 'telegrambot') ||
-             str_contains($ua, 'linkedinbot') ||
-             str_contains($ua, 'whatsapp') ||
-             str_contains($ua, 'slurp') ||
-             str_contains($ua, 'googlebot') ||
-             str_contains($ua, 'bingbot');
-
-    if ($isBot) {
-        $html = file_get_contents(public_path('portal.html'));
-        return response($html, 200)
-            ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Cache-Control', 'no-cache, private')
-            ->header('X-Robots-Tag', 'index, follow');
-    }
-
-    if (Auth::check()) {
-        return redirect()->route('dashboard');
-    }
-    return app(AuthController::class)->showLoginForm($request);
-})->name('login');
-Route::post('/portal', [AuthController::class, 'login']);
+// Primary Portal URL - Superseded by / ; kept as SEO redirect
+Route::get('/portal', function () {
+    return redirect('/', 301);
+})->name('portal');
 
 // SHORT SHARE URL — brand new, no Facebook cache history → use this for sharing!
 Route::get('/s', function (\Illuminate\Http\Request $request) {
@@ -73,8 +44,22 @@ Route::get('/login', function (\Illuminate\Http\Request $request) {
         return redirect()->route('dashboard');
     }
     return app(AuthController::class)->showLoginForm($request);
-});
+})->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+
+// Public Registration Landing Page
+Route::get('/register', function (\Illuminate\Http\Request $request) {
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+    $sysSettings = \App\Models\SystemSetting::allSettings();
+    $schoolName = $sysSettings['school_name'] ?? 'PDT New Generation School';
+    $schoolNameEn = $sysSettings['school_name_en'] ?? 'PDT New Generation School';
+    return response()->view('auth.register', [
+        'school_name' => $schoolName,
+        'school_name_en' => $schoolNameEn,
+    ])->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+});
 
 // Legacy URL - redirect to /portal (clean primary URL)
 Route::get('/portal-sala-access-2026', function () {
@@ -193,9 +178,9 @@ Route::get('/examinations/{examination}/ranking-sheet', [ExaminationController::
 Route::get('/api/examinations/ranking-sheet/sync', [ExaminationController::class, 'rankingSheetSync'])->name('examinations.ranking-sheet.sync');
 
 // Public Digital Library View (Telegram / Facebook Sharing & Direct Public Browsing)
-Route::get('/library', $spa)->name('library.index');
+Route::get('/library', $spa)->name('library.index')->middleware('auth');
 Route::get('/api/library', [ApiController::class, 'library']);
-Route::get('/api/library/pdf-proxy', [ApiController::class, 'proxyPdf'])->name('library.pdf_proxy');
+Route::get('/api/library/pdf-proxy', [ApiController::class, 'proxyPdf'])->name('library.pdf_proxy')->middleware('auth');
 Route::get('/api/library/image-proxy', [ApiController::class, 'proxyImage'])->name('library.image_proxy');
 Route::post('/api/library/books/{id}/broken-link', [ApiController::class, 'toggleBrokenLink']);
 Route::post('/api/library/books/{id}/view', [ApiController::class, 'recordBookView']);

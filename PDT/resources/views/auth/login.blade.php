@@ -187,159 +187,54 @@
         /* No scrollbar for overflow-x-auto */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Minimal floating academic symbols */
+        .edu-float {
+            animation: eduDrift var(--dur, 22s) ease-in-out var(--delay, 0s) infinite;
+        }
+        @keyframes eduDrift {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            25% { transform: translate3d(14px, -20px, 0) rotate(3deg); }
+            50% { transform: translate3d(-12px, -10px, 0) rotate(-2deg); }
+            75% { transform: translate3d(18px, 16px, 0) rotate(2deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .edu-float { animation: none; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 antialiased selection:bg-brand-600 selection:text-white min-h-screen">
 
-    <div class="min-h-screen flex flex-col lg:flex-row">
+    <div class="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
 
-        <!-- ======================================================== -->
-        <!-- LEFT PANEL: Brand & Features (Apple Education Portal)    -->
-        <!-- ALWAYS DEEP BLUE GRADIENT - HIGH CONTRAST IN BOTH MODES  -->
-        <!-- ======================================================== -->
-        <div class="hidden lg:flex lg:w-1/2 xl:w-7/12 relative overflow-hidden bg-gradient-to-br from-[#0B57D0] via-[#0842A0] to-[#04246B] text-white flex-col justify-between select-none">
-
-            <!-- Ambient Background Glow & Decorative Elements -->
-            <div class="absolute -top-32 -left-32 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-50 pointer-events-none"></div>
-
-            <!-- Content Area (Top Brand & Center Hero) -->
-            <div class="relative z-10 flex-1 flex flex-col justify-between p-10 xl:p-14">
-
-                <!-- Top Left: Brand Header -->
-                <div class="flex items-center gap-3.5 animate-fade-up">
-                    @if(!empty($logoUrl))
-                        <img src="{{ $logoUrl }}" alt="Logo" class="w-12 h-12 object-contain rounded-xl ring-1 ring-white/20 bg-white/10 backdrop-blur-md p-1.5 shadow-soft" onerror="this.onerror=null; this.src='/images/logo.png';">
-                    @else
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-white/30 to-white/10 flex items-center justify-center text-white shadow-soft border border-white/20">
-                            <i class="fa-solid fa-graduation-cap text-xl"></i>
-                        </div>
-                    @endif
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-2xl font-bold tracking-tight text-white font-sans">portal sala</h1>
-                            <span class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold border border-white/20">2026</span>
-                        </div>
-                        <p class="text-xs text-blue-100/90 font-medium">{{ $schoolName }} &bull; {{ $schoolNameEn }}</p>
-                    </div>
-                </div>
-
-                <!-- Center Content: Hero Badge, Headline & Features -->
-                <div class="my-auto py-6 space-y-8 max-w-xl">
-
-                    <!-- Hero Badge -->
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md animate-fade-up animation-delay-100">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-xs font-semibold text-blue-100 tracking-wide">Next-Generation School Management Portal</span>
-                    </div>
-
-                    <!-- Main Khmer Headline -->
-                    <div class="space-y-3 animate-fade-up animation-delay-200">
-                        <h2 class="text-3xl xl:text-4xl font-bold text-white leading-snug tracking-tight font-khmer">
-                            អនាគតនៃការអប់រំឌីជីថល <br>
-                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-indigo-200 to-emerald-200 font-extrabold">
-                                ប្រកបដោយគុណភាព &bull; ឧត្តមភាព
-                            </span>
-                        </h2>
-                        <p class="text-base text-blue-100/90 font-medium leading-relaxed font-khmer">
-                            គ្រប់គ្រងការសិក្សា បណ្ណាល័យឌីជីថល វត្តមាន និងពិន្ទុប្រឡងរបស់សិស្សានុសិស្សបានរហ័ស ងាយស្រួល និងសុវត្ថិភាពខ្ពស់ នៅក្នុងប្រព័ន្ធតែមួយ។
-                        </p>
-                    </div>
-
-                    <!-- Refined Feature Cards: Sleek Translucent Dark-Blue Glass -->
-                    <div class="space-y-3 animate-fade-up animation-delay-300">
-                        <!-- Feature 1 -->
-                        <div class="flex items-center gap-3.5 group p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 transition-all duration-300 hover:bg-white/15 hover:border-white/25">
-                            <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-100 group-hover:bg-white/25 group-hover:border-white/30 group-hover:text-white transition-all duration-200">
-                                <i class="fa-solid fa-book-open-reader text-lg"></i>
-                            </div>
-                            <div class="pt-0.5">
-                                <h3 class="text-sm font-semibold text-white font-khmer">បណ្ណាល័យ MoEYS</h3>
-                                <p class="text-xs text-blue-100/90 leading-relaxed font-khmer">សៀវភៅពុម្ព និងឯកសារស្រាវជ្រាវគ្រប់កម្រិតថ្នាក់</p>
-                            </div>
-                        </div>
-
-                        <!-- Feature 2 -->
-                        <div class="flex items-center gap-3.5 group p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 transition-all duration-300 hover:bg-white/15 hover:border-white/25">
-                            <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-100 group-hover:bg-white/25 group-hover:border-white/30 group-hover:text-white transition-all duration-200">
-                                <i class="fa-solid fa-chart-line text-lg"></i>
-                            </div>
-                            <div class="pt-0.5">
-                                <h3 class="text-sm font-semibold text-white font-khmer">តាមដានវត្តមាន &amp; ពិន្ទុ</h3>
-                                <p class="text-xs text-blue-100/90 leading-relaxed font-khmer">ទិន្នន័យជាក់ស្ដែង Real-Time ជូនអាណាព្យាបាល</p>
-                            </div>
-                        </div>
-
-                        <!-- Feature 3 -->
-                        <div class="flex items-center gap-3.5 group p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 transition-all duration-300 hover:bg-white/15 hover:border-white/25">
-                            <div class="w-10 h-10 flex-shrink-0 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-blue-100 group-hover:bg-white/25 group-hover:border-white/30 group-hover:text-white transition-all duration-200">
-                                <i class="fa-solid fa-shield-halved text-lg"></i>
-                            </div>
-                            <div class="pt-0.5">
-                                <h3 class="text-sm font-semibold text-white font-khmer">សុវត្ថិភាពទិន្នន័យ</h3>
-                                <p class="text-xs text-blue-100/90 leading-relaxed font-khmer">ការពារឯកជនភាព និងទិន្នន័យតាមស្តង់ដារខ្ពស់</p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Bottom Bar with Quote & Status -->
-                <footer class="relative z-10 w-full px-10 xl:px-14 border-t border-white/15 bg-white/5 backdrop-blur-md flex items-center justify-between text-xs text-blue-100/70 shrink-0 py-4 animate-fade-up animation-delay-400">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-quote-left text-blue-200 text-xs"></i>
-                        <span class="italic text-blue-100/90 font-khmer">«ការអប់រំគឺជាស្ពានឆ្ពោះទៅកាន់អនាគតដ៏ភ្លឺស្វាង»</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 text-emerald-300 font-semibold text-[11px]">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            ប្រព័ន្ធដំណើរការប្រក្រតី
-                        </span>
-                    </div>
-                </footer>
-
-            </div>
-
+        <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none" aria-hidden="true">
+            <div class="absolute left-[6%] top-[18%] text-5xl font-serif text-slate-700 [opacity:0.22] edu-float" style="--dur:24s;--delay:-4s">∑</div>
+            <div class="absolute right-[7%] top-[14%] text-4xl font-serif text-[#3b82f6] [opacity:0.20] edu-float" style="--dur:28s;--delay:-12s">π</div>
+            <div class="absolute left-[10%] top-[72%] text-4xl font-serif text-slate-700 [opacity:0.24] edu-float" style="--dur:22s;--delay:-8s">√</div>
+            <div class="absolute right-[9%] top-[76%] text-5xl font-serif text-slate-600 [opacity:0.20] edu-float" style="--dur:26s;--delay:-18s">∞</div>
+            <div class="absolute left-[46%] top-[4%] text-2xl font-mono text-[#3b82f6] [opacity:0.18] edu-float" style="--dur:20s;--delay:-2s">x²</div>
+            <div class="absolute left-[14%] top-[44%] text-lg font-mono text-slate-700 [opacity:0.20] edu-float" style="--dur:25s;--delay:-6s">F = ma</div>
+            <div class="absolute right-[13%] top-[40%] text-lg font-mono text-slate-700 [opacity:0.22] edu-float" style="--dur:23s;--delay:-14s">H₂O</div>
+            <div class="absolute left-[38%] bottom-[6%] text-base font-mono text-slate-600 [opacity:0.18] edu-float" style="--dur:27s;--delay:-20s">CO₂</div>
+            <div class="absolute right-[20%] bottom-[10%] text-4xl text-[#3b82f6] [opacity:0.22] edu-float" style="--dur:21s;--delay:-9s">⚛</div>
+            <div class="absolute left-[60%] top-[8%] text-base font-mono text-slate-700 [opacity:0.18] edu-float" style="--dur:29s;--delay:-5s">DNA</div>
+            <div class="absolute left-[18%] top-[8%] text-5xl font-khmer text-slate-700 [opacity:0.22] edu-float" style="--dur:24s;--delay:-16s">ក</div>
+            <div class="absolute right-[5%] top-[58%] text-4xl font-khmer text-[#3b82f6] [opacity:0.20] edu-float" style="--dur:26s;--delay:-3s">ខ</div>
+            <div class="absolute left-[30%] bottom-[16%] text-3xl font-khmer text-slate-600 [opacity:0.18] edu-float" style="--dur:22s;--delay:-22s">គ</div>
+            <div class="absolute right-[36%] top-[10%] text-3xl font-khmer text-slate-700 [opacity:0.20] edu-float" style="--dur:25s;--delay:-11s">។</div>
+            <div class="absolute left-[7%] top-[34%] text-3xl font-serif text-slate-700 [opacity:0.20] edu-float" style="--dur:23s;--delay:-7s">A</div>
+            <div class="absolute right-[6%] bottom-[26%] text-3xl font-serif text-[#3b82f6] [opacity:0.18] edu-float" style="--dur:28s;--delay:-15s">B</div>
+            <div class="absolute left-[34%] top-[10%] text-xl font-mono text-slate-600 [opacity:0.20] edu-float" style="--dur:21s;--delay:-19s">&lt;/&gt;</div>
+            <div class="absolute right-[28%] top-[64%] text-xl font-mono text-slate-700 [opacity:0.18] edu-float" style="--dur:26s;--delay:-13s">{ }</div>
+            <div class="absolute left-[22%] top-[62%] text-4xl grayscale text-slate-700 [opacity:0.22] edu-float" style="--dur:24s;--delay:-23s">🌍</div>
+            <div class="absolute right-[16%] top-[24%] text-3xl text-[#3b82f6] [opacity:0.20] edu-float" style="--dur:20s;--delay:-21s">♪</div>
         </div>
 
-        <!-- ======================================================== -->
-        <!-- RIGHT PANEL: Apple ID / iCloud Style Login Card          -->
-        <!-- ======================================================== -->
-        <div class="relative w-full lg:w-1/2 xl:w-5/12 flex-1 flex flex-col justify-between bg-[#F5F5F7] dark:bg-[#0D0F12] text-slate-800 dark:text-slate-100 min-h-[100dvh] lg:min-h-screen overflow-hidden overflow-y-auto selection:bg-brand-600 selection:text-white">
+        <div class="relative z-10 w-full max-w-md space-y-6">
 
-            <!-- Subtle Ambient Background Pattern -->
-            <div class="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
-                <div class="absolute inset-0 bg-[radial-gradient(rgba(11,87,208,0.04)_1px,transparent_1px)] [background-size:32px_32px] dark:[radial-gradient(rgba(255,255,255,0.02)_1px,transparent_1px)] dark:[background-size:32px_32px]"></div>
-                <div class="absolute -top-24 -right-24 w-80 h-80 sm:w-96 sm:h-96 bg-[#0B57D0]/15 rounded-full blur-[90px] animate-blob"></div>
-                <div class="absolute -bottom-28 -left-20 w-80 h-80 sm:w-96 sm:h-96 bg-[#0842A0]/15 rounded-full blur-[90px] animate-blob animation-delay-2000"></div>
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 sm:w-80 sm:h-80 bg-[#10B981]/10 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
-            </div>
+        
 
-            <!-- Mobile Top Bar: iOS Frosted Glass -->
-            <div class="lg:hidden relative z-20 w-full px-4 sm:px-6 py-3 sm:py-3.5 bg-white/85 dark:bg-[#121418]/85 backdrop-blur-xl border-b border-zinc-200/70 dark:border-white/[0.08] flex items-center justify-between text-slate-800 dark:text-slate-100 shrink-0">
-                <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-w-0">
-                    @if(!empty($logoUrl))
-                        <img src="{{ $logoUrl }}" alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-xl ring-1 ring-zinc-200/70 dark:ring-white/10 bg-zinc-100/80 dark:bg-white/[0.05] p-0.5 shrink-0" onerror="this.onerror=null; this.src='/images/logo.png';">
-                    @else
-                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#0B57D0] to-[#0842A0] flex items-center justify-center text-white shadow-sm shrink-0 ring-1 ring-white/20">
-                            <i class="fa-solid fa-graduation-cap text-sm"></i>
-                        </div>
-                    @endif
-                    <div class="min-w-0">
-                        <span class="text-sm sm:text-base font-bold font-sans tracking-tight block leading-tight">portal sala</span>
-                        <span class="block text-[10px] text-zinc-500 dark:text-zinc-400 leading-tight truncate max-w-[180px] sm:max-w-none">{{ $schoolName }}</span>
-                    </div>
-                </a>
-                <a href="{{ url('/register-student') }}" class="text-sm font-medium text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.12] border border-zinc-200/80 dark:border-white/[0.1] shrink-0 transition active:scale-95">
-                    <span>ចុះឈ្មោះ</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                </a>
-            </div>
-
-            <!-- Login Container -->
-            <div class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-10 my-auto">
-                <div class="w-full max-w-sm sm:max-w-md space-y-6">
+            
 
                     <!-- Form Header -->
                     <div class="space-y-3 text-center animate-fade-up">
@@ -384,9 +279,9 @@
                     @endif
 
                     <!-- Login Form Card: Elevated iOS-style Surface -->
-                    <div class="relative z-10 bg-white dark:bg-[#16181D] border border-zinc-200/80 dark:border-white/[0.08] rounded-3xl shadow-xl shadow-black/[0.04] dark:shadow-black/40 p-6 sm:p-8 space-y-5 animate-fade-up animation-delay-100">
+                    <div class="relative z-10 w-full max-w-md bg-white dark:bg-[#16181D] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl shadow-[0_1px_3px_0_rgba(0,0,0,0.07),_0_8px_24px_-4px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_3px_0_rgba(0,0,0,0.4),_0_8px_24px_-4px_rgba(0,0,0,0.5)] p-6 sm:p-8 space-y-5 animate-fade-up animation-delay-100">
                         
-                        <form id="login-form" action="{{ url('/portal') }}" method="POST" class="space-y-5">
+                        <form id="login-form" action="{{ route('login') }}" method="POST" class="space-y-5">
                             @csrf
 
                             <!-- Email Field -->
@@ -408,7 +303,7 @@
                                         required
                                         autofocus
                                         autocomplete="email"
-                                        class="w-full pl-10 pr-4 h-12 bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 rounded-xl text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-all shadow-sm"
+                                        class="w-full pl-10 pr-4 h-12 bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-all shadow-sm"
                                     >
                                 </div>
                             </div>
@@ -430,15 +325,15 @@
                                         placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" 
                                         required
                                         autocomplete="current-password"
-                                        class="w-full pl-10 pr-14 h-12 bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 rounded-xl text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-all shadow-sm"
+                                        class="w-full pl-10 pr-14 h-12 bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-all shadow-sm"
                                     >
-                                    <button 
-                                        type="button" 
-                                        id="toggle-password" 
-                                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/10 rounded-full p-1.5 transition-colors focus:outline-none cursor-pointer"
-                                        title="បង្ហាញ/លាក់ពាក្យសម្ងាត់"
-                                        aria-label="បង្ហាញ/លាក់ពាក្យសម្ងាត់"
-                                    >
+                                        <button 
+                                            type="button" 
+                                            id="toggle-password" 
+                                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100/70 dark:hover:bg-white/10 rounded-full p-1.5 transition-all duration-200 focus:outline-none cursor-pointer"
+                                            title="បង្ហាញ/លាក់ពាក្យសម្ងាត់"
+                                            aria-label="បង្ហាញ/លាក់ពាក្យសម្ងាត់"
+                                        >
                                         <i class="fa-regular fa-eye text-sm" id="toggle-icon"></i>
                                     </button>
                                 </div>
@@ -468,7 +363,7 @@
                             <button 
                                 type="submit" 
                                 id="login-submit-btn"
-                                class="relative overflow-hidden w-full h-12 bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-[#0071E3]/30 transition-all flex items-center justify-center gap-2 cursor-pointer group"
+                                class="relative overflow-hidden w-full h-12 bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-[#0071E3]/30 transition-all flex items-center justify-center gap-2.5 cursor-pointer group"
                             >
                                 <!-- Gentle Shimmer Sweep Effect -->
                                 <span class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer pointer-events-none"></span>
@@ -504,19 +399,17 @@
                         </div>
 
                     </div>
+        </div>
 
-                </div>
-            </div>
-
-            <!-- Footer & Branding -->
-            <footer class="relative z-10 w-full py-3.5 sm:py-0 px-4 sm:px-8 border-t border-zinc-200/70 dark:border-white/[0.06] bg-white/60 dark:bg-[#0D0F12]/60 backdrop-blur-md flex items-center justify-center sm:justify-between sm:h-16 text-xs text-zinc-400 dark:text-zinc-500 shrink-0 animate-fade-up animation-delay-200">
-                <p class="hidden sm:block font-medium text-zinc-600 dark:text-zinc-400 text-xs">
-                    &copy; 2026 portal sala &bull; {{ $schoolName }}
-                </p>
-                <p class="text-[11px] text-zinc-400 dark:text-zinc-500 text-center sm:text-right">
-                    Developed by <span class="font-semibold text-zinc-600 dark:text-zinc-400">Phy Sophavat</span>
-                </p>
-            </footer>
+        <footer class="relative z-10 w-full py-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
+            <p class="font-medium text-zinc-600 dark:text-zinc-400">
+                &copy; 2026 Sala Portal &bull; {{ $schoolName }}
+            </p>
+            <p class="mt-1 text-[11px]">
+                Developed by <span class="font-semibold text-zinc-600 dark:text-zinc-400">Phy Sophavat</span>
+            </p>
+        </footer>
+    </div>
 
     <!-- Scripts -->
     <script>

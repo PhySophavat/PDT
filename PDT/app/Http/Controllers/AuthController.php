@@ -26,6 +26,10 @@ class AuthController extends Controller
             } catch (\Throwable $e) {}
         }
 
+        if ($request->has('redirect')) {
+            $request->session()->put('url.intended', $request->query('redirect'));
+        }
+
         if (Auth::check()) {
             return redirect()->intended($this->defaultRedirectPath(Auth::user()));
         }

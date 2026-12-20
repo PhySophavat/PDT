@@ -147,7 +147,7 @@ router.beforeEach((to, from, next) => {
 
   // If unauthenticated guest and trying to access internal routes, redirect to login
   if (!user.id && to.path !== '/library' && to.path !== '/forgot-password' && !to.path.startsWith('/examinations/ranking-sheet')) {
-    window.location.href = '/portal';
+    window.location.href = '/login';
     return;
   }
 

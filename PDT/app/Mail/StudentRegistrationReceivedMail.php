@@ -31,7 +31,7 @@ class StudentRegistrationReceivedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'ការទទួលបានពាក្យស្នើសុំចុះឈ្មោះចូលរៀន - សាលារៀន ជំនាន់ថ្មី',
+            subject: 'យើងបានទទួលពាក្យស្នើសុំចុះឈ្មោះរបស់អ្នកហើយ',
         );
     }
 

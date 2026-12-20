@@ -5,9 +5,6 @@
       <span class="text-xs font-semibold text-slate-500 dark:text-neutral-400 tracking-wide uppercase">
         {{ currentLocale === 'km' ? 'រូបរាង (Appearance)' : 'Appearance' }}
       </span>
-      <span v-if="useDeviceSettings" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/60">
-        {{ currentLocale === 'km' ? 'តាមប្រព័ន្ធឧបករណ៍' : 'Auto (Device)' }}
-      </span>
     </div>
 
     <!-- TikTok-Style Appearance Card Container -->
@@ -260,39 +257,6 @@
       </div>
 
       <!-- Divider -->
-      <div class="border-t border-slate-100 dark:border-neutral-800/90 my-2"></div>
-
-      <!-- 'Use device settings' Row with Toggle Switch -->
-      <div 
-        @click="toggleDevice(!useDeviceSettings)"
-        class="flex items-center justify-between pt-3 pb-1 cursor-pointer select-none group"
-      >
-        <div class="pr-4 min-w-0">
-          <h4 class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-neutral-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-            {{ currentLocale === 'km' ? 'ប្រើការកំណត់ឧបករណ៍' : 'Use device settings' }}
-          </h4>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
-            {{ currentLocale === 'km' ? 'ផ្គូផ្គងផ្ទៃបង្ហាញទៅតាមការកំណត់ពន្លឺ និងផ្ទៃបង្ហាញនៃឧបករណ៍របស់អ្នក។' : "Match appearance to your device's Display & Brightness settings." }}
-          </p>
-        </div>
-
-        <!-- iOS-Style Toggle Switch -->
-        <button
-          type="button"
-          @click.stop="toggleDevice(!useDeviceSettings)"
-          class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-0 select-none"
-          :class="useDeviceSettings ? 'bg-[#34c759]' : 'bg-slate-300 dark:bg-neutral-700'"
-          role="switch"
-          :aria-checked="useDeviceSettings"
-          :title="useDeviceSettings ? 'Use device settings enabled' : 'Use device settings disabled'"
-        >
-          <span class="sr-only">Use device settings</span>
-          <span
-            class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out transform"
-            :class="useDeviceSettings ? 'translate-x-5' : 'translate-x-0'"
-          ></span>
-        </button>
-      </div>
     </div>
   </div>
 </template>
@@ -310,17 +274,11 @@ const currentLocale = computed(() => locale.value || 'km');
 const {
   themeMode,
   isDark,
-  useDeviceSettings,
   activeSelection,
-  setThemeMode,
-  toggleDeviceSettings
+  setThemeMode
 } = useTheme();
 
 const selectTheme = (mode) => {
   setThemeMode(mode);
-};
-
-const toggleDevice = (val) => {
-  toggleDeviceSettings(val);
 };
 </script>

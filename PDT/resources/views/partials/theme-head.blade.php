@@ -6,11 +6,11 @@
         const getInitialTheme = () => {
             const savedTheme = window.localStorage.getItem(storageKey);
 
-            if (savedTheme === 'light' || savedTheme === 'dark') {
-                return savedTheme;
+            if (savedTheme === 'dark') {
+                return 'dark';
             }
 
-            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            return 'light';
         };
 
         const applyTheme = (theme) => {

@@ -140,15 +140,8 @@
   <script>
     (function() {
       try {
-        var saved = localStorage.getItem('pdt_theme') || 'system';
-        var isDark = false;
-        if (saved === 'dark') {
-          isDark = true;
-        } else if (saved === 'light') {
-          isDark = false;
-        } else {
-          isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        }
+        var saved = localStorage.getItem('pdt_theme') || 'light';
+        var isDark = saved === 'dark';
         var themeColor = isDark ? '#18181B' : '#FDFDFD';
         document.documentElement.style.backgroundColor = themeColor;
         var themeColorMeta = document.getElementById('theme-color-meta');
@@ -174,7 +167,7 @@
     window.__INITIAL_SETTINGS__ = {!! $initialSettingsJson !!};
   </script>
 </head>
-<body class="bg-white sm:bg-[#dce4f7] dark:bg-neutral-950 min-h-screen p-0 sm:p-3 lg:p-6 flex items-center justify-center antialiased text-slate-800 dark:text-neutral-100">
+<body class="bg-white sm:bg-[#dce4f7] dark:bg-[#0B0D12] min-h-screen m-0 p-0 antialiased text-slate-800 dark:text-neutral-100">
   <!-- Vue.js 3 Master Single Page Application Mount Point -->
   <div id="app" class="w-full h-full min-h-screen flex items-center justify-center">
     <!-- Instant Loading Indicator while JS Chunks Mount -->

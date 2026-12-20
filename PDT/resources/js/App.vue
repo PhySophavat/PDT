@@ -83,16 +83,8 @@ watch(
 );
 
 onMounted(() => {
-  // Check for dark mode preference
-  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  isDark.value = mediaQuery.matches || document.documentElement.classList.contains('dark');
+  isDark.value = document.documentElement.classList.contains('dark');
   
-  // Watch for changes
-  mediaQuery.addEventListener('change', (e) => {
-    isDark.value = e.matches;
-  });
-  
-  // Also watch for manual dark mode toggle
   const observer = new MutationObserver(() => {
     isDark.value = document.documentElement.classList.contains('dark');
   });

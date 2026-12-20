@@ -61,10 +61,10 @@ class ComprehensiveSchoolSeeder extends Seeder
         // 2. SYSTEM SETTINGS
         $settings = [
             'school_name' => 'សាលារៀន ជំនាន់ថ្មី',
-            'school_name_en' => 'PDT New Generation School',
-            'school_address' => 'មហាវិថីសហព័ន្ធរុស្ស៊ី សង្កាត់ទឹកល្អក់១ ខណ្ឌទួលគោក រាជធានីភ្នំពេញ',
-            'school_phone' => '023 880 880 / 012 345 678',
-            'school_email' => 'contact@pdt-school.edu.kh',
+            'school_name_en' => 'New Generation School',
+            'school_address' => 'មិនទាន់ដាក់បង្ហាញ',
+            'school_phone' => 'មិនទាន់ដាក់បង្ហាញ',
+            'school_email' => 'មិនទាន់ដាក់បង្ហាញ',
             'school_website' => 'https://pdt-school.edu.kh',
             'school_logo' => '/images/logo.png',
             'current_academic_year' => '2025-2026',
