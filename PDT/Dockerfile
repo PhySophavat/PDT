@@ -27,14 +27,19 @@ RUN apk add --no-cache \
     curl \
     zip \
     unzip \
+    freetype \
+    libjpeg-turbo \
+    libpng \
     freetype-dev \
     libjpeg-turbo-dev \
     libpng-dev \
     libxml2-dev \
     oniguruma-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd \
     && php -m | grep -qi '^gd$' \
+    && php --ri gd \
+    && php -r "var_dump(extension_loaded('gd'));" \
     && rm -rf /var/cache/apk/*
 
 # Install Composer
