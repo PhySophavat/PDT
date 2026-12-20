@@ -24,7 +24,7 @@ if [ -f /var/www/html/storage/certs/ca.pem ]; then
 fi
 
 # 4. Substitute $PORT in Nginx config (Vercel Container Runtime provides $PORT)
-export PORT=${PORT:-8080}
+export PORT=${PORT:-80}
 envsubst '${PORT}' < /etc/nginx/conf.d/default.conf > /tmp/nginx.conf
 cp /tmp/nginx.conf /etc/nginx/conf.d/default.conf
 
