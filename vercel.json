@@ -2,7 +2,7 @@
   "version": 2,
   "framework": null,
   "regions": ["sin1"],
-  "buildCommand": "cd PDT && npm run build",
+  "buildCommand": "cd PDT && composer install --no-interaction --prefer-dist --no-dev && npm run build",
   "outputDirectory": "PDT/public",
   "functions": {
     "PDT/api/index.php": {
