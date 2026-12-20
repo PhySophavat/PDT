@@ -1,13 +1,9 @@
 {
   "version": 2,
   "framework": null,
+  "regions": ["sin1"],
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.9.0"
-    }
-  },
   "routes": [
     {
       "src": "/build/(.*)",
@@ -17,7 +13,7 @@
       }
     },
     {
-      "src": "/(favicon.ico|robots.txt|sitemap.xml)",
+      "src": "/(favicon.ico|robots.txt|sitemap.xml|manifest.json|site.webmanifest|sw.js|icon-192.png|icon-512.png|apple-touch-icon.png|portal.html|og.html)",
       "dest": "/public/$1"
     },
     {
@@ -29,7 +25,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/index.php"
+      "dest": "/index.php"
     }
   ],
   "env": {
@@ -44,7 +40,7 @@
     "APP_SERVICES_CACHE": "/tmp/bootstrap/cache/services.php",
     "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
     "CACHE_STORE": "database",
-    "SESSION_DRIVER": "database",
+    "SESSION_DRIVER": "cookie",
     "SESSION_LIFETIME": "525600",
     "SESSION_EXPIRE_ON_CLOSE": "false",
     "SESSION_SECURE_COOKIE": "true",
@@ -56,13 +52,13 @@
     "DB_DATABASE": "pdt",
     "DB_USERNAME": "3mw5PACCeLp6Wb8.root",
     "DB_SSL": "true",
-    "MYSQL_ATTR_SSL_CA": "storage/certs/ca.pem",
+    "MYSQL_ATTR_SSL_CA": "PDT/storage/certs/ca.pem",
     "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "false",
     "QUEUE_CONNECTION": "sync",
     "MAIL_MAILER": "smtp",
-    "MAIL_HOST": "smtp.gmail.com",
+    "MAIL_HOST": "smtp-relay.brevo.com",
     "MAIL_PORT": "587",
-    "MAIL_USERNAME": "physophavat@gmail.com",
+    "MAIL_USERNAME": "b7d38d001@smtp-brevo.com",
     "MAIL_ENCRYPTION": "tls",
     "MAIL_FROM_ADDRESS": "physophavat@gmail.com",
     "MAIL_FROM_NAME": "សាលារៀន ជំនាន់ថ្មី"

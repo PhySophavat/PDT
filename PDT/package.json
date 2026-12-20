@@ -5,6 +5,7 @@
     "scripts": {
         "postinstall": "node node_modules/esbuild/install.js || true",
         "build": "vite build",
+        "vercel-build": "composer install --no-interaction --prefer-dist --no-dev && npm run build",
         "dev": "vite"
     },
     "allowScripts": {

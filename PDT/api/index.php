@@ -77,8 +77,8 @@ $_ENV['APP_EVENTS_CACHE'] = '/tmp/bootstrap/cache/events.php';
 
 // Fallback APP_KEY if not configured in Vercel project settings
 if (!getenv('APP_KEY')) {
-    putenv('APP_KEY=base64:9EvsufK6IKWmF5ATdQATWq+eqjUFEp/rO/6sshb3MtI=');
-    $_ENV['APP_KEY'] = 'base64:9EvsufK6IKWmF5ATdQATWq+eqjUFEp/rO/6sshb3MtI=';
+    http_response_code(500);
+    die('APP_KEY environment variable is required');
 }
 
 putenv('SESSION_DRIVER=cookie');
@@ -121,7 +121,7 @@ if (!$dbConn || $dbConn === 'mysql') {
         'DB_PORT' => getenv('DB_PORT') ?: '4000',
         'DB_DATABASE' => getenv('DB_DATABASE') ?: 'pdt',
         'DB_USERNAME' => getenv('DB_USERNAME') ?: '3mw5PACCeLp6Wb8.root',
-        'DB_PASSWORD' => getenv('DB_PASSWORD') ?: 'H5GamPQkivCPJqR9',
+        'DB_PASSWORD' => getenv('DB_PASSWORD'),
         'DB_SSL' => 'true',
         'MYSQL_ATTR_SSL_VERIFY_SERVER_CERT' => 'false',
         'MYSQL_ATTR_SSL_CA' => file_exists($caDest) ? $caDest : (file_exists($caSrc) ? $caSrc : '1'),
