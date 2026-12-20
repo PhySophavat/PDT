@@ -52,7 +52,7 @@
     "DB_USERNAME": "3mw5PACCeLp6Wb8.root",
     "DB_SSL": "true",
     "MYSQL_ATTR_SSL_CA": "PDT/storage/certs/ca.pem",
-    "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "false",
+    "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "true",
     "QUEUE_CONNECTION": "sync",
     "MAIL_MAILER": "smtp",
     "MAIL_HOST": "smtp-relay.brevo.com",
