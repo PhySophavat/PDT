@@ -29,7 +29,7 @@ envsubst '${PORT}' < /etc/nginx/conf.d/default.conf > /tmp/nginx.conf
 cp /tmp/nginx.conf /etc/nginx/conf.d/default.conf
 
 # 5. Start PHP-FPM in background
-php-fpm82 -D
+php-fpm -D
 
 # 6. Start Nginx in foreground (Vercel Container Runtime expects the main process to stay alive)
 exec nginx -g 'daemon off;'
