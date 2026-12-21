@@ -33,6 +33,7 @@
   <meta name="keywords" content="@yield('meta_keywords', 'សាលារៀនជំនាន់ថ្មី, ប្រព័ន្ធគ្រប់គ្រងសាលារៀន, បណ្ណាល័យឌីជីថល, New Generation School')">
   <meta name="author" content="{{ $schoolName }}">
   <meta name="robots" content="index, follow">
+  <meta name="referrer" content="no-referrer">
 
   <!-- Open Graph / Telegram / Facebook -->
   <meta property="og:locale" content="km_KH">

@@ -591,7 +591,7 @@
                         <?php
                             $pos = $orbitPositions[$index] ?? ['left' => '50%', 'top' => '50%', 'rotate' => '0deg', 'delay' => '0s', 'duration' => '7s', 'z' => '10'];
                             $coverUrl = $book['cover_image'] 
-                                ? '/api/library/image-proxy?url=' . urlencode($book['cover_image'])
+                                ? $book['cover_image']
                                 : 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
                             $bookLink = '/library?search=' . urlencode($book['title']);
                         ?>
@@ -610,12 +610,13 @@
                            "
                            title="{{ $book['title'] }}"
                            aria-label="{{ $book['title'] }} by {{ $book['author'] ?? 'Unknown' }}">
-                            <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
-                                <img src="{{ $coverUrl }}" 
-                                     alt="{{ $book['title'] }}" 
-                                     loading="lazy"
-                                     class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
-                                     onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
+                             <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
+                                 <img src="{{ $coverUrl }}" 
+                                      alt="{{ $book['title'] }}" 
+                                      loading="lazy"
+                                      referrerpolicy="no-referrer"
+                                      class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
+                                      onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
                                 <div class="orbit-book-glare"></div>
                             </div>
                         </a>
@@ -679,7 +680,7 @@
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5" id="bookGrid" role="tabpanel">
                 @foreach($featured_books as $book)
 <div class="book-card card h-full flex flex-col overflow-hidden group" data-subject="{{ $book['grade'] ?: 'និងកីឡា' }}">
-                    <img src="{{ $book['cover_image'] }}" alt="{{ $book['title'] }}" class="w-full aspect-[4/5] object-cover bg-gradient-to-br from-slate-100 to-slate-100/80">
+                    <img src="{{ $book['cover_image'] }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full aspect-[4/5] object-cover bg-gradient-to-br from-slate-100 to-slate-100/80">
                     <div class="p-3 sm:p-6 flex-1 flex flex-col">
                         <span class="text-[10px] sm:text-xs font-medium text-navy uppercase tracking-wider block mb-2">{{ $book['grade'] ?: 'និងកីឡា' }}</span>
                         <h3 class="text-sm sm:text-base font-semibold text-brand-900 line-clamp-2 leading-tight mb-3 break-words group-hover:text-navy transition-colors">{{ $book['title'] }}</h3>

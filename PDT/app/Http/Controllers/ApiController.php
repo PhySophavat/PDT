@@ -2363,9 +2363,10 @@ class ApiController extends Controller
             abort(400, 'Invalid image URL');
         }
 
-        // Cache directory in storage
+        $isVercel = env('VERCEL') || isset($_SERVER['VERCEL']);
         $cacheDir = storage_path('app/image_cache');
-        if (!is_dir($cacheDir)) {
+
+        if (!$isVercel && !is_dir($cacheDir)) {
             @mkdir($cacheDir, 0755, true);
         }
 
@@ -2374,7 +2375,9 @@ class ApiController extends Controller
         $extension = $extension ?: 'jpg';
         $cachedFile = $cacheDir . DIRECTORY_SEPARATOR . $cacheKey . '.' . $extension;
 
-        if (!file_exists($cachedFile) || filesize($cachedFile) === 0) {
+        $serveFromCache = !$isVercel && file_exists($cachedFile) && filesize($cachedFile) > 0;
+
+        if (!$serveFromCache) {
             try {
                 $response = Http::withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -2383,18 +2386,26 @@ class ApiController extends Controller
                 ])->withoutVerifying()->timeout(15)->get($url);
 
                 if ($response->successful() && strlen($response->body()) > 100) {
-                    file_put_contents($cachedFile, $response->body());
+                    $imageContents = $response->body();
+
+                    if (!$isVercel) {
+                        file_put_contents($cachedFile, $imageContents);
+                    }
+
+                    $mimeType = $response->header('Content-Type') ?: 'image/jpeg';
+                    $filename = basename(parse_url($url, PHP_URL_PATH) ?? "cover.{$extension}");
+
+                    return response()->make($imageContents, 200, [
+                        'Content-Type' => $mimeType,
+                        'Content-Disposition' => "inline; filename=\"{$filename}\"",
+                        'Cache-Control' => 'public, max-age=2592000',
+                    ]);
                 } else {
                     return redirect()->away($url);
                 }
             } catch (\Throwable $e) {
                 return redirect()->away($url);
             }
-        }
-
-        // For serverless (Vercel) or large files (>2MB), redirect to original
-        if (filesize($cachedFile) > 2 * 1024 * 1024 || env('VERCEL') || isset($_SERVER['VERCEL'])) {
-            return redirect()->away($url);
         }
 
         $mimeType = mime_content_type($cachedFile) ?: 'image/jpeg';
@@ -2540,7 +2551,7 @@ class ApiController extends Controller
             'level' => $b->level ?: 'basic',
             'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
             'publication_year' => $b->publication_year ?: 2024,
-            'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
+            'cover_image' => $b->cover_image ? (str_starts_with($b->cover_image, 'http://') || str_starts_with($b->cover_image, 'https://') ? $b->cover_image : url('/api/library/image-proxy', ['url' => $b->cover_image])) : null,
             'cover_image_original' => $b->cover_image,
             'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
             'category_id' => $b->book_category_id,

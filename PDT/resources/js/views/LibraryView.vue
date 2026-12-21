@@ -326,7 +326,8 @@
               v-if="b.cover_image && !failedCovers.has(b.id)" 
               :src="b.cover_image" 
               :alt="b.title" 
-              @error="onCoverImageError(b.id)"
+              @error="onCoverImageError(b.id, $event)"
+              referrerpolicy="no-referrer"
               class="w-full h-full object-cover object-center group-hover/cover:scale-105 transition-transform duration-300"
               loading="lazy"
             />
@@ -1973,8 +1974,16 @@ const sortedSubjectsList = computed(() => {
 });
 
 const failedCovers = ref(new Set());
-const onCoverImageError = (bookId) => {
+const coverErrors = ref({});
+const onCoverImageError = (bookId, event) => {
   failedCovers.value.add(bookId);
+  const img = event.target;
+  coverErrors.value[bookId] = {
+    src: img ? img.src : '',
+    status: img ? (img.naturalWidth === 0 ? 'load-error' : 'unknown') : 'unknown',
+    timestamp: Date.now(),
+  };
+  console.warn('[Library] Cover image failed for book #' + bookId + ':', coverErrors.value[bookId]);
 };
 
 const getFallbackCoverMeta = (b) => {
