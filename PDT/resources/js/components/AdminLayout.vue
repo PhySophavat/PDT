@@ -1645,7 +1645,7 @@ return route.path === path || (path !== '/dashboard' && route.path.startsWith(pa
 
 <style>
 .font-khmer {
-  font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Kantumruy Pro', sans-serif;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;

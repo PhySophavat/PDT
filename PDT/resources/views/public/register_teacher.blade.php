@@ -19,7 +19,7 @@
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -28,8 +28,8 @@
       theme: {
         extend: {
           fontFamily: {
-            khmer: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
-            sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+            khmer: ['"Kantumruy Pro"', 'sans-serif'],
+            sans: ['"Kantumruy Pro"', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -47,7 +47,7 @@
 
   <style>
     body {
-      font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Kantumruy Pro', sans-serif;
     }
     input, select, textarea, button {
       font-family: inherit;

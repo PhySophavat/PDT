@@ -13,7 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -23,7 +23,7 @@
                 extend: {
                     fontFamily: {
                         khmer: ["'Kantumruy Pro'", 'sans-serif'],
-                        sans: ["'Inter'", "'Kantumruy Pro'", 'sans-serif'],
+                        sans: ["'Kantumruy Pro'", 'sans-serif'],
                     },
                     colors: {
                         brand: {
@@ -45,7 +45,7 @@
         }
     </script>
     <style>
-        body { font-family: 'Kantumruy Pro', 'Inter', sans-serif; }
+        body { font-family: 'Kantumruy Pro', sans-serif; }
         input, button { font-family: inherit; }
     </style>
 </head>

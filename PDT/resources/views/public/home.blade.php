@@ -38,10 +38,10 @@
     <!-- Canonical -->
     <link rel="canonical" href="{{ url('/') }}">
 
-    <!-- Google Fonts: Inter + Noto Sans Khmer + Kantumruy Pro -->
+    <!-- Google Fonts: Kantumruy Pro -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -71,13 +71,13 @@
         }
 
         body {
-            font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
+            font-family: 'Kantumruy Pro', sans-serif;
             background-color: var(--color-bg);
             color: var(--color-text);
         }
 
         .khmer-text {
-            font-family: 'Noto Sans Khmer', sans-serif;
+            font-family: 'Kantumruy Pro', sans-serif;
         }
 
         .text-navy { color: var(--color-navy); }

@@ -26,7 +26,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -38,8 +38,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        khmer: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
-                        sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+                        khmer: ['"Kantumruy Pro"', 'sans-serif'],
+                        sans: ['"Kantumruy Pro"', 'sans-serif'],
                     },
                     boxShadow: {
                         'glow': '0 0 40px -10px rgba(59, 130, 246, 0.3)',
@@ -51,7 +51,7 @@
     </script>
 
     <style>
-        body { font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif; }
+        body { font-family: 'Kantumruy Pro', sans-serif; }
         input, button, select, textarea { font-family: inherit; }
     </style>
 </head>

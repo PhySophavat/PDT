@@ -116,7 +116,7 @@
     body {
         margin: 0;
         min-height: 100vh;
-        font-family: 'Kantumruy Pro', 'Manrope', sans-serif;
+        font-family: 'Kantumruy Pro', sans-serif;
         background:
             radial-gradient(circle at top left, var(--bg-gradient-a), transparent 32%),
             radial-gradient(circle at bottom right, var(--bg-gradient-b), transparent 28%),
@@ -613,7 +613,7 @@
     .app-main__title,
     .guest-title {
         margin: 0;
-        font-family: 'Manrope', 'Kantumruy Pro', sans-serif;
+        font-family: 'Kantumruy Pro', sans-serif;
         font-size: clamp(1.7rem, 2.4vw, 2.5rem);
         line-height: 1.1;
         color: var(--text);
@@ -898,7 +898,7 @@
     .hero-panel__title,
     .info-panel__title {
         margin: 0;
-        font-family: 'Manrope', 'Kantumruy Pro', sans-serif;
+        font-family: 'Kantumruy Pro', sans-serif;
         font-size: 1.2rem;
         color: var(--text);
     }
@@ -1067,7 +1067,7 @@
 
     .stat-card__value {
         margin: 0;
-        font-family: 'Manrope', 'Kantumruy Pro', sans-serif;
+        font-family: 'Kantumruy Pro', sans-serif;
         font-size: clamp(2rem, 3vw, 2.7rem);
         line-height: 1;
         color: var(--text);
