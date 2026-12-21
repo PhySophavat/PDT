@@ -10,6 +10,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -67,7 +68,7 @@ class AuthController extends Controller
 
         // 2. Perform instant login & regenerate session
         Auth::login($user, true);
-        session(['session_version' => $user->session_version]);
+        session(['session_version' => (int) Cache::get('session_version:'.$user->id, 0)]);
         $request->session()->regenerate();
         $request->session()->put('login_time', now()->toIso8601String());
 
@@ -152,7 +153,7 @@ class AuthController extends Controller
 
             RateLimiter::clear($throttleKey);
             Auth::login($user, $remember);
-            session(['session_version' => $user->session_version]);
+            session(['session_version' => (int) Cache::get('session_version:'.$user->id, 0)]);
             $request->session()->regenerate();
             $request->session()->put('login_time', now()->toIso8601String());
 

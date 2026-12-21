@@ -16,7 +16,6 @@ if [ -f /var/www/html/artisan ]; then
     php /var/www/html/artisan config:cache --no-interaction 2>/dev/null || true
     php /var/www/html/artisan route:cache --no-interaction 2>/dev/null || true
     php /var/www/html/artisan view:cache --no-interaction 2>/dev/null || true
-    php /var/www/html/artisan migrate --force --no-interaction 2>/dev/null || true
 fi
 
 # 3. Copy TLS CA certificate to a system-trusted location if present

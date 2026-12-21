@@ -6654,7 +6654,7 @@ class ApiController extends Controller
         $user->remember_token = \Illuminate\Support\Str::random(60);
         $user->save();
 
-        $user->increment('session_version');
+        Cache::increment('session_version:'.$user->id);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

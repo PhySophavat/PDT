@@ -10,6 +10,7 @@ use App\Mail\PasswordResetMail;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -491,7 +492,7 @@ class ForgotPasswordController extends Controller
         $user->remember_token = Str::random(60);
         $user->save();
 
-        $user->increment('session_version');
+        Cache::increment('session_version:'.$user->id);
 
         // 4. Invalidate Token Immediately (Single-Use Enforcement)
         DB::table('password_reset_tokens')->where('email', $email)->delete();
