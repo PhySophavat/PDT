@@ -56,8 +56,12 @@
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Compiled Vite CSS (Tailwind v4) -->
-    @vite('resources/css/app.css')
+    <!-- Compiled Vite CSS (Tailwind v4) - resolved from build manifest, independent of APP_DEBUG/APP_ENV -->
+    @php
+        $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? [];
+        $viteCssFile = $manifest['resources/css/app.css']['file'] ?? 'assets/app.css';
+    @endphp
+    <link rel="stylesheet" href="/build/{{ $viteCssFile }}">
 
     <style>
         body {
