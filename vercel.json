@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "framework": null,
+  "framework": "container",
   "regions": ["sin1"],
   "outputDirectory": "public",
   "routes": [
@@ -39,7 +39,7 @@
     "APP_SERVICES_CACHE": "/tmp/bootstrap/cache/services.php",
     "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
     "CACHE_STORE": "database",
-    "SESSION_DRIVER": "cookie",
+    "SESSION_DRIVER": "database",
     "SESSION_LIFETIME": "525600",
     "SESSION_EXPIRE_ON_CLOSE": "false",
     "SESSION_SECURE_COOKIE": "true",
