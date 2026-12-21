@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "framework": null,
+  "framework": "container",
   "regions": ["sin1"],
   "outputDirectory": "public",
   "routes": [
@@ -49,7 +49,6 @@
     "DB_HOST": "gateway01.ap-southeast-1.prod.aws.tidbcloud.com",
     "DB_PORT": "4000",
     "DB_DATABASE": "pdt",
-    "DB_USERNAME": "3mw5PACCeLp6Wb8.root",
     "DB_SSL": "true",
     "MYSQL_ATTR_SSL_CA": "PDT/storage/certs/ca.pem",
     "MYSQL_ATTR_SSL_VERIFY_SERVER_CERT": "true",

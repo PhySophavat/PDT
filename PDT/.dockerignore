@@ -1,5 +1,6 @@
 .git/
 .gitignore
+bootstrap/cache/
 vendor/
 node_modules/
 .env

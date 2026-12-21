@@ -1,1 +1,4 @@
 PDT_Books_PDF/
+
+.vercel
+.env*.local
