@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
 
 // Synchronous imports to ensure instant 0ms page transitions and eliminate chunk 404 / CORS failures across deployments
 import DashboardView from '../views/DashboardView.vue';
@@ -25,6 +26,16 @@ import ProfileView from '../views/ProfileView.vue';
 import SecurityView from '../views/SecurityView.vue';
 import DisplayView from '../views/DisplayView.vue';
 import ForgotPasswordView from '../views/ForgotPasswordView.vue';
+
+// Public paths that do not require authentication (client-side whitelist)
+const PUBLIC_PATHS = [
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/verify-otp',
+  '/reset-password',
+];
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
@@ -140,35 +151,46 @@ const router = createRouter({
   }
 });
 
-router.beforeEach((to, from, next) => {
-  const user = window.__INITIAL_USER__ || {};
-  const isSuperAdmin = Boolean(user.is_super_admin);
-  const role = isSuperAdmin ? 'Super Admin' : (user.role || 'Guest');
+router.beforeEach(async (to, from, next) => {
+  const authStore = useAuthStore();
 
-  // If unauthenticated guest and trying to access internal routes, redirect to login
-  if (!user.id && to.path !== '/library' && to.path !== '/forgot-password' && !to.path.startsWith('/examinations/ranking-sheet')) {
-    window.location.href = '/login';
-    return;
+  // Allow public paths without authentication
+  if (PUBLIC_PATHS.includes(to.path)) {
+    // If authenticated and visiting /, redirect to dashboard
+    if (to.path === '/' && authStore.isAuthenticated) {
+      return next('/dashboard');
+    }
+    return next();
+  }
+
+  // If not yet initialized, initialize auth from server-rendered data or API
+  if (!authStore.initDone) {
+    await authStore.init();
+  }
+
+  // If unauthenticated after initialization, redirect to login
+  if (!authStore.isAuthenticated) {
+    return next('/login');
   }
 
   // 1. Super Admin only routes
-  if (to.path.startsWith('/system-logs') && !isSuperAdmin) {
+  if (to.path.startsWith('/system-logs') && !authStore.isSuperAdmin) {
     return next('/dashboard');
   }
 
   // 2. Admin & Super Admin only routes
   const adminOnlyPaths = ['/roles', '/settings', '/teachers', '/academic-years', '/course-subjects', '/parents'];
   if (adminOnlyPaths.some(p => to.path === p || to.path.startsWith(p + '/'))) {
-    if (role !== 'Admin' && role !== 'Super Admin') {
+    if (authStore.userRole !== 'Admin' && authStore.userRole !== 'Super Admin') {
       return next('/dashboard');
     }
   }
 
   // 3. Student restricted routes (Students cannot access admin or teacher management areas)
-  if (role === 'Student') {
+  if (authStore.userRole === 'Student') {
     const studentBlockedPaths = [
-      '/finance', '/students', '/teachers', '/classes', 
-      '/teacher-attendance', '/reports', '/academic-years', 
+      '/finance', '/students', '/teachers', '/classes',
+      '/teacher-attendance', '/reports', '/academic-years',
       '/course-subjects', '/parents', '/roles', '/settings', '/system-logs'
     ];
     if (studentBlockedPaths.some(p => to.path === p || to.path.startsWith(p + '/'))) {

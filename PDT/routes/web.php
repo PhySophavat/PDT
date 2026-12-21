@@ -24,7 +24,12 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ForgotPasswordController;
 
 // Root URL - Public School Homepage (SEO-friendly marketing page)
-Route::get('/', [PublicHomeController::class, 'index'])->name('home');
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    if (\Illuminate\Support\Facades\Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+    return app(PublicHomeController::class)->index($request);
+})->name('home');
 
 // Primary Portal URL - Superseded by / ; kept as SEO redirect
 Route::get('/portal', function () {
@@ -84,6 +89,28 @@ Route::prefix('api/forgot-password')->group(function () {
 
 Route::get('/auth/quick-login', [AuthController::class, 'directLogin'])->name('auth.quick-login');
 Route::get('/csrf-token', fn() => response()->json(['csrf_token' => csrf_token()]))->name('csrf-token');
+
+// Auth status endpoint for client-side session verification (no auth middleware - returns 401 if not authenticated)
+Route::get('/api/auth/status', function (\Illuminate\Http\Request $request) {
+    if (!\Illuminate\Support\Facades\Auth::check()) {
+        return response()->json([
+            'authenticated' => false,
+            'user' => null
+        ], 200);
+    }
+
+    $user = \Illuminate\Support\Facades\Auth::user();
+    return response()->json([
+        'authenticated' => true,
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role ?? 'Guest',
+            'is_super_admin' => method_exists($user, 'isSuperAdmin') ? $user->isSuperAdmin() : false,
+        ]
+    ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+})->name('api.auth.status');
 
 // Real-Time App Build Version Endpoint for Production Auto-Updater (Updates ONLY on new deploy)
 Route::get('/api/app-version', function () {
@@ -152,7 +179,7 @@ Route::get('/api/telegram/set-webhook', [TelegramBotController::class, 'setWebho
 Route::get('/api/telegram/me', [TelegramBotController::class, 'getMe'])->middleware('auth');
 
 // Shared closure to render Vue 3 Single Page Application
-$spa = fn() => view('spa');
+$spa = fn() => response()->view('spa')->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')->header('Pragma', 'no-cache')->header('Expires', '0');
 
 // Public Examination Ranking Sheet View (Telegram / Facebook Sharing & Direct Parent/Student View)
 Route::get('/examinations/ranking-sheet', [ExaminationController::class, 'rankingSheet'])->name('examinations.ranking-sheet.default');

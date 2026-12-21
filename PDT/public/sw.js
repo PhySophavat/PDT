@@ -132,21 +132,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. NETWORK-FIRST for HTML Navigation with Fast Cache Fallback
+  // 3. NETWORK-FIRST for HTML Navigation (NO caching of SPA shell to prevent
+  //    stale authenticated shell being served after logout / back-button)
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
-        }
         return networkResponse;
       }).catch(() => {
-        return caches.match(request).then((cachedHtml) => {
-          return cachedHtml || caches.match('/');
-        });
+        return caches.match('/');
       })
     );
     return;

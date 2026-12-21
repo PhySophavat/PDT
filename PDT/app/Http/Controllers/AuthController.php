@@ -237,7 +237,7 @@ class AuthController extends Controller
             ])->withoutCookie($sessionCookieName)->withoutCookie($recallerName);
         }
 
-        return redirect()->route('login')
+        return redirect()->route('home')
             ->with('success', 'បានចាកចេញពីប្រព័ន្ធដោយជោគជ័យ។')
             ->withoutCookie($sessionCookieName)
             ->withoutCookie($recallerName);
