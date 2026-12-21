@@ -15,9 +15,8 @@
   @endphp
   <title>ចុះឈ្មោះអាណាព្យាបាលសិស្ស | {{ $schoolName }}</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/fonts/kantumruy/kantumruy.css">
+  <link rel="stylesheet" href="/fonts/fontawesome/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {

@@ -23,13 +23,11 @@
     <title>កំណត់ពាក្យសម្ងាត់ថ្មី | portal sala - {{ $schoolName }}</title>
     <link rel="icon" type="image/png" href="{{ $logoUrl }}">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Kantumruy Pro (self-hosted) -->
+    <link rel="stylesheet" href="/fonts/kantumruy/kantumruy.css">
 
-    <!-- FontAwesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- FontAwesome 6 (self-hosted) -->
+    <link rel="stylesheet" href="/fonts/fontawesome/all.min.css">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

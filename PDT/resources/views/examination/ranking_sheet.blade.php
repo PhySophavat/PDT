@@ -31,8 +31,9 @@
     <meta name="twitter:description" content="ពិនិត្យតារាងចំណាត់ថ្នាក់សិស្សប្រឡង ថ្នាក់ទី {{ $className }} ក្នុង {{ $examination->title }} ឆ្នាំសិក្សា {{ $academicYearName ?? ($academicYear ?? '២០២៥ - ២០២៦') }}។">
     <meta name="twitter:image" content="{{ asset('images/og-preview.jpg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&family=Moul&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/fonts/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/fonts/kantumruy/kantumruy.css">
+    <link href="https://fonts.googleapis.com/css2?family=Moul&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Kantumruy Pro', sans-serif;

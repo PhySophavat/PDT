@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ប័ណ្ណសម្គាល់ខ្លួនសិស្ស - {{ $student->name_khmer ?? $student->user->name ?? 'Student' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/fonts/fontawesome/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Moul&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Battambang', sans-serif; background: #f1f5f9; }
