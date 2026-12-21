@@ -2551,7 +2551,7 @@ class ApiController extends Controller
             'level' => $b->level ?: 'basic',
             'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
             'publication_year' => $b->publication_year ?: 2024,
-            'cover_image' => $b->cover_image ? (str_starts_with($b->cover_image, 'http://') || str_starts_with($b->cover_image, 'https://') ? $b->cover_image : url('/api/library/image-proxy', ['url' => $b->cover_image])) : null,
+            'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
             'cover_image_original' => $b->cover_image,
             'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
             'category_id' => $b->book_category_id,
