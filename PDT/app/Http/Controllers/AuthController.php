@@ -67,6 +67,7 @@ class AuthController extends Controller
 
         // 2. Perform instant login & regenerate session
         Auth::login($user, true);
+        session(['session_version' => $user->session_version]);
         $request->session()->regenerate();
         $request->session()->put('login_time', now()->toIso8601String());
 
@@ -151,6 +152,7 @@ class AuthController extends Controller
 
             RateLimiter::clear($throttleKey);
             Auth::login($user, $remember);
+            session(['session_version' => $user->session_version]);
             $request->session()->regenerate();
             $request->session()->put('login_time', now()->toIso8601String());
 

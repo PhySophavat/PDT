@@ -33,6 +33,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
             'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'session.version' => \App\Http\Middleware\EnsureSessionVersion::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

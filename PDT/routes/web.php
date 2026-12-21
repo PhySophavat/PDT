@@ -167,7 +167,7 @@ Route::get('/api/library/image-proxy', [ApiController::class, 'proxyImage'])->na
 Route::post('/api/library/books/{id}/broken-link', [ApiController::class, 'toggleBrokenLink']);
 Route::post('/api/library/books/{id}/view', [ApiController::class, 'recordBookView']);
 
-Route::middleware(['auth'])->group(function () use ($spa) {
+Route::middleware(['auth', 'session.version'])->group(function () use ($spa) {
 
     // JSON API Endpoints for Vue 3 frontend
     Route::prefix('api')->group(function () {

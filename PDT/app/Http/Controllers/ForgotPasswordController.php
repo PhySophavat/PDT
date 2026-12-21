@@ -491,6 +491,8 @@ class ForgotPasswordController extends Controller
         $user->remember_token = Str::random(60);
         $user->save();
 
+        $user->increment('session_version');
+
         // 4. Invalidate Token Immediately (Single-Use Enforcement)
         DB::table('password_reset_tokens')->where('email', $email)->delete();
 

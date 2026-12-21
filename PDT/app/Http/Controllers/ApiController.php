@@ -6654,6 +6654,11 @@ class ApiController extends Controller
         $user->remember_token = \Illuminate\Support\Str::random(60);
         $user->save();
 
+        $user->increment('session_version');
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         // Invalidate other active sessions for this user across devices
         try {
             if (config('session.driver') === 'database') {
