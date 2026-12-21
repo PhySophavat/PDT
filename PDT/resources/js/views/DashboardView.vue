@@ -1,5 +1,34 @@
 <template>
   <div class="min-h-screen font-khmer pb-24">
+    <!-- Loading Overlay: shown while initial dashboard data fetch is in flight -->
+    <div v-if="isLoading" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-sm text-slate-600 dark:text-slate-400 font-khmer p-6">
+      <div class="w-16 h-16 rounded-2xl bg-white shadow-xl shadow-blue-500/10 border border-slate-200/80 flex items-center justify-center p-2 animate-pulse" style="width: 64px; height: 64px;">
+        <i class="fa-solid fa-school text-blue-600 text-3xl"></i>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">
+        <div class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></div>
+        <span>កំពុងដំណើរការប្រព័ន្ធ...</span>
+      </div>
+    </div>
+
+    <!-- API Error Display: shown when dashboard fetch fails after loading -->
+    <div v-if="apiError && !isLoading" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-sm text-slate-600 dark:text-slate-400 font-khmer p-6">
+      <div class="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl font-bold mb-4">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">មានបញ្ហាបច្ចេកទេសក្នុងការទាញយកទិន្នន័យ</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 text-center max-w-sm mb-6">
+        {{ apiError?.message || 'មិនអាចទាញយកទិន្នន័យពីប្រព័ន្ធ។ សូមព្យាយាមផ្ទុកទំព័រឡើងវិញ.' }}
+      </p>
+      <button 
+        @click="() => { apiError.value = null; fetchDashboardData(true); }"
+        class="px-6 py-2.5 bg-[#0071E3] hover:bg-blue-700 dark:hover:bg-[#0A84FF] text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-2 cursor-pointer"
+      >
+        <i class="fa-solid fa-arrow-rotate-right"></i>
+        <span>ព្យាយាមឡើងវិញ</span>
+      </button>
+    </div>
+
     <!-- Header -->
     <PageHeader 
       :title="t('dashboard.title')" 
@@ -1435,6 +1464,9 @@ const isAdmin = computed(() => isSuperAdmin.value || userRole.value === 'admin' 
 const isStudent = computed(() => userRole.value === 'student' || userRole.value === 'សិស្សានុសិស្ស');
 const isTeacher = computed(() => userRole.value === 'teacher' || userRole.value === 'គ្រូបង្រៀន');
 
+const isLoading = ref(true);
+const apiError = ref(null);
+
 const studentInfo = ref({
   student_name: currentUser.value.name || 'សិស្សានុសិស្ស',
   student_id_card: currentUser.value.student_id || '',
@@ -1748,6 +1780,7 @@ const fetchDashboardData = async (force = false) => {
   }
   isFetchingDashboard = true;
   lastDashboardFetchTime = now;
+  isLoading.value = true;
 
   try {
     const params = { demo_mode: '0' };
@@ -1801,8 +1834,10 @@ const fetchDashboardData = async (force = false) => {
     }
   } catch (e) {
     console.error('Failed to load dashboard:', e);
+    apiError.value = e;
   } finally {
     isFetchingDashboard = false;
+    isLoading.value = false;
   }
 };
 
@@ -1843,6 +1878,13 @@ const handleVisibilityOrFocus = () => {
 };
 
 onMounted(() => {
+  // Redirect unauthenticated users to login as a safety net
+  const user = window.__INITIAL_USER__ || {};
+  if (!user.id) {
+    window.location.href = '/login';
+    return;
+  }
+
   // SWR: Instant render from cache, sync quietly in background
   fetchDashboardData(false);
 
