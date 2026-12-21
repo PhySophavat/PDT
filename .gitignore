@@ -2,3 +2,7 @@ PDT_Books_PDF/
 
 .vercel
 .env*.local
+
+# Vite build artifacts (should not be committed)
+PDT/public/hot
+PDT/public/build/
