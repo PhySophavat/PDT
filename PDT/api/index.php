@@ -81,10 +81,6 @@ if (!getenv('APP_KEY')) {
     die('APP_KEY environment variable is required');
 }
 
-putenv('SESSION_DRIVER=cookie');
-$_ENV['SESSION_DRIVER'] = 'cookie';
-$_SERVER['SESSION_DRIVER'] = 'cookie';
-
 putenv('SESSION_LIFETIME=525600');
 $_ENV['SESSION_LIFETIME'] = '525600';
 $_SERVER['SESSION_LIFETIME'] = '525600';

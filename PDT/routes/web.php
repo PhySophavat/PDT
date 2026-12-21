@@ -114,28 +114,10 @@ Route::any('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/health-db', function () {
     try {
         $db = \Illuminate\Support\Facades\DB::connection();
-        $pdo = $db->getPdo();
-        $tables = $db->select('SHOW TABLES');
-        $driver = $db->getDriverName();
-        $students = \App\Models\Student::count();
-        $teachers = \App\Models\Teacher::count();
-        $scores = \App\Models\ExaminationScore::count();
-        return response()->json([
-            'status' => 'connected',
-            'driver' => $driver,
-            'database' => $db->getDatabaseName(),
-            'tables_count' => count($tables),
-            'students_count' => $students,
-            'teachers_count' => $teachers,
-            'scores_count' => $scores,
-        ]);
+        $db->getPdo();
+        return response()->json(['status' => 'ok']);
     } catch (\Throwable $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-            'driver' => config('database.default'),
-            'host' => config('database.connections.mysql.host'),
-        ], 500);
+        return response()->json(['status' => 'error'], 503);
     }
 });
 
