@@ -1776,6 +1776,7 @@ let lastDashboardFetchTime = 0;
 const fetchDashboardData = async (force = false) => {
   const now = Date.now();
   if (isFetchingDashboard || (!force && now - lastDashboardFetchTime < 3000 && (allClasses.value.length > 0 || stats.value.students > 0))) {
+    isLoading.value = false;
     return;
   }
   isFetchingDashboard = true;
