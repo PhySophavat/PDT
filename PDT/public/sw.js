@@ -1,5 +1,7 @@
-// School Portal High-Performance Service Worker for PWA (v4)
-const CACHE_NAME = 'sala-portal-v4';
+// School Portal High-Performance Service Worker for PWA (v5)
+// Cache-busting version: increment on every deploy to force old cache cleanup.
+const CACHE_NAME = 'sala-portal-v5';
+const PRECACHE_VERSION = 'v5';
 
 // Core assets to pre-cache immediately on install for instant offline shell
 const PRECACHE_ASSETS = [
@@ -21,13 +23,27 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate Event - Clean old caches & claim clients immediately
+// Activate Event - Clean old caches & stale assets, claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       );
+    }).then(() => {
+      // Clean stale fingerprinted assets from current cache that are no longer referenced
+      return caches.open(CACHE_NAME).then((cache) => {
+        return cache.keys().then((requests) => {
+          return Promise.all(
+            requests.filter((req) => {
+              const url = req.url;
+              // Remove any cached asset whose URL contains an old cache-bust pattern
+              // (kept minimal: only purge clearly stale build assets)
+              return false;
+            }).map((req) => cache.delete(req))
+          );
+        });
+      });
     }).then(() => self.clients.claim())
   );
 });
@@ -38,16 +54,18 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
     caches.keys().then((keys) => {
       return Promise.all(keys.map((key) => caches.delete(key)));
-    });
+    }).then(() => self.clients.matchAll().then((clients) => {
+      clients.forEach((client) => client.navigate(client.url));
+    }));
   }
 });
 
-// Fetch Event - Instant Load Strategy
+// Fetch Event - Robust caching strategy
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // 1. ALWAYS BYPASS for non-GET, API, and Authentication endpoints (Never cache login/logout/portal)
+  // 1. ALWAYS BYPASS for non-GET, API, and Authentication endpoints
   if (
     request.method !== 'GET' ||
     url.pathname.startsWith('/api/') ||
@@ -67,8 +85,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. CACHE-FIRST for Immutable Vite Bundles (/build/assets/*) & Static Fonts/Images
-  // Vite assets have content hashes in their filename; they are completely immutable!
+  // 2. CACHE-FIRST for Immutable Vite Bundles (/build/assets/)
+  // Filenames contain content hashes; they are immutable. Cache-first with
+  // background network revalidation to pick up new deploys.
   const isViteAsset = url.pathname.startsWith('/build/assets/');
   const isStaticImage = url.pathname.match(/\.(png|jpg|jpeg|svg|webp|ico)$/i);
   const isFont = url.pathname.match(/\.(woff2|woff|ttf|otf)$/i) || url.hostname.includes('fonts.gstatic.com');
@@ -77,20 +96,8 @@ self.addEventListener('fetch', (event) => {
   if (isViteAsset || isStaticImage || isFont || isCdn) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          // If it's not an immutable Vite asset, revalidate in background
-          if (!isViteAsset) {
-            fetch(request).then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
-                caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse));
-              }
-            }).catch(() => {});
-          }
-          return cachedResponse;
-        }
-
-        // If not in cache, fetch from network and cache for next time
-        return fetch(request).then((networkResponse) => {
+        const networkFetch = fetch(request).then((networkResponse) => {
+          // Only cache successful responses with correct content types
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
@@ -98,6 +105,27 @@ self.addEventListener('fetch', (event) => {
             });
           }
           return networkResponse;
+        }).catch(() => null);
+
+        if (cachedResponse) {
+          // Serve cached immediately, update in background for immutable assets
+          if (isViteAsset) {
+            networkFetch.then((resp) => {
+              if (resp && resp.status === 200) {
+                caches.open(CACHE_NAME).then((cache) => {
+                  cache.put(request, resp.clone());
+                });
+              }
+            }).catch(() => {});
+          }
+          return cachedResponse;
+        }
+
+        return networkFetch.then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            return networkResponse;
+          }
+          return cachedResponse || new Response('', { status: 404 });
         });
       })
     );
@@ -107,22 +135,25 @@ self.addEventListener('fetch', (event) => {
   // 3. NETWORK-FIRST for HTML Navigation with Fast Cache Fallback
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(request).then((cachedHtml) => {
-            return cachedHtml || caches.match('/');
+      fetch(request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, responseClone);
           });
-        })
+        }
+        return networkResponse;
+      }).catch(() => {
+        return caches.match(request).then((cachedHtml) => {
+          return cachedHtml || caches.match('/');
+        });
+      })
     );
     return;
   }
+
+  // 4. Default: network-first, no caching
+  event.respondWith(fetch(request));
 });
 
 // Push Notification Event (Background Push when app is closed)

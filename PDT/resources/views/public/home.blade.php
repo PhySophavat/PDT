@@ -46,61 +46,17 @@
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        khmer: ["'Kantumruy Pro'", "'Noto Sans Khmer'", 'sans-serif'],
-                        sans: ["'Inter'", "'Kantumruy Pro'", "'Noto Sans Khmer'", 'sans-serif'],
-                    },
-                    colors: {
-                        navy: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#174B91',
-                        },
-                        sky: {
-                            500: '#60A5FA',
-                        },
-                        purple: {
-                            500: '#A78BFA',
-                        },
-                        mint: {
-                            500: '#5ECDB1',
-                        },
-                        brand: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            500: '#174B91',
-                            600: '#1e40af',
-                            700: '#1e3a8a',
-                            800: '#174B91',
-                            900: '#0f2b5c',
-                        },
-                        neutral: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            200: '#e2e8f0',
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748B',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#1e293b',
-                            900: '#172B4D',
-                        }
-                    },
-                }
-            }
-        }
-    </script>
+@php
+    $viteManifest = json_decode(@file_get_contents(public_path('build/manifest.json')), true) ?: [];
+    $viteCss = $viteManifest['resources/css/app.css']['file'] ?? null;
+    $viteJs = $viteManifest['resources/js/app.js']['file'] ?? null;
+@endphp
+@if($viteCss)
+    <link rel="stylesheet" href="{{ asset('build/' . ltrim($viteCss, '/')) }}">
+@endif
+@if($viteJs)
+    <script type="module" src="{{ asset('build/' . ltrim($viteJs, '/')) }}"></script>
+@endif
 
     <style>
         :root {
@@ -534,8 +490,8 @@
         <div class="flex items-center justify-between h-16 sm:h-[72px]">
                 <!-- Logo + Branding -->
                 <div class="flex min-w-0 items-center gap-3 cursor-pointer" onclick="window.location.href='/'">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#0f2d59] rounded-xl flex items-center justify-center text-white shadow-md shadow-[#0f2d59]/20 shrink-0">
-                        <i class="fa-solid fa-school text-sm sm:text-base"></i>
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#0f2d59] rounded-xl flex items-center justify-center text-white shadow-md shadow-[#0f2d59]/20 shrink-0" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px;">
+                        <i class="fa-solid fa-school text-sm sm:text-base" style="font-size: 1rem;"></i>
                     </div>
                     <div class="min-w-0 leading-tight">
                         <div class="text-sm sm:text-base font-bold text-[#0f2d59] khmer-text tracking-tight truncate">{{ $school_name }}</div>

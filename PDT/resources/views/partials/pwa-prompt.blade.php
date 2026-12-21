@@ -1,5 +1,5 @@
 <!-- PWA Install Guide Modal & Floating Trigger -->
-<div id="pwa-install-container" class="hidden">
+<div id="pwa-install-container" hidden class="hidden">
   <!-- Floating Install Pill for Mobile -->
   <aside
     id="pwa-floating-btn"
@@ -24,6 +24,7 @@
   <!-- PWA Install Modal Overlay -->
   <div 
     id="pwa-modal-backdrop" 
+    hidden
     class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9995] hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center p-3 sm:p-4"
     onclick="if(event.target === this) window.pwaCloseModal()"
   >
@@ -52,7 +53,7 @@
       </div>
 
       <!-- In-App Browser Warning (Telegram / Facebook) -->
-      <div id="pwa-inapp-alert" class="hidden p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-900 space-y-1">
+      <div id="pwa-inapp-alert" hidden class="hidden p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-900 space-y-1">
         <div class="font-bold flex items-center gap-1.5 text-amber-800">
           <i class="fa-solid fa-triangle-exclamation text-sm"></i>
           <span>អ្នកកំពុងបើកក្នុង Telegram / Facebook</span>
@@ -63,7 +64,7 @@
       </div>
 
       <!-- Android / Desktop Chrome Native Install Button (if available) -->
-      <div id="pwa-android-direct" class="hidden">
+      <div id="pwa-android-direct" hidden class="hidden">
         <button 
           type="button" 
           onclick="window.pwaTriggerInstall()"
@@ -82,15 +83,12 @@
         </div>
         <ol class="space-y-2 text-xs text-slate-600 pl-1">
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
             <span>ចុចប៊ូតុង <strong>Share</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-600 mx-1"></i> នៅរបារខាងក្រោមនៃ Safari</span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
             <span>អូសចុះក្រោមបន្តិច រួចចុច <strong>"Add to Home Screen" (បន្ថែមទៅអេក្រង់ដើម)</strong> <i class="fa-regular fa-square-plus text-emerald-600 mx-1"></i></span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
             <span>ចុចប៊ូតុង <strong>"Add" (បន្ថែម)</strong> នៅជ្រុងខាងស្តាំលើ ជាការស្រេច!</span>
           </li>
         </ol>
@@ -104,22 +102,19 @@
         </div>
         <ol class="space-y-2 text-xs text-slate-600 pl-1">
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
             <span>ចុចសញ្ញាចុច ៣ <i class="fa-solid fa-ellipsis-vertical text-slate-800 mx-1 font-bold"></i> នៅជ្រុងខាងស្តាំលើនៃ Chrome</span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
             <span>ជ្រើសរើសយក <strong>"Install app"</strong> ឬ <strong>"Add to Home screen" (បន្ថែមទៅអេក្រង់ដើម)</strong></span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
             <span>ចុច <strong>"Install" (ដំឡើង)</strong></span>
           </li>
         </ol>
       </div>
 
       <!-- Desktop Scanner helper (when viewed on PC) -->
-      <div id="pwa-desktop-instructions" class="hidden space-y-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-100 text-center">
+      <div id="pwa-desktop-instructions" hidden class="hidden space-y-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-100 text-center">
         <div class="text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-qrcode text-blue-600 text-sm"></i>
           <span>ស្កេន QR Code ខាងក្រោមដោយទូរស័ព្ទដៃ៖</span>
@@ -170,20 +165,24 @@
     });
   }
 
+  // Visibility helpers that work with or without Tailwind CSS loaded
+  function elShow(el) { if (el) { el.removeAttribute('hidden'); el.classList.remove('hidden'); } }
+  function elHide(el) { if (el) { el.setAttribute('hidden', ''); el.classList.add('hidden'); } }
+
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
     deferredPrompt = e;
     var directBtn = document.getElementById('pwa-android-direct');
-    if (directBtn) directBtn.classList.remove('hidden');
+    if (directBtn) elShow(directBtn);
     var manualAndroid = document.getElementById('pwa-android-manual');
-    if (manualAndroid) manualAndroid.classList.add('hidden');
+    if (manualAndroid) elHide(manualAndroid);
   });
 
   // Global Helpers ALWAYS Available (callable from Settings, Sidebar, or anywhere)
   window.pwaOpenModal = function() {
     var container = document.getElementById('pwa-install-container');
-    if (container) container.classList.remove('hidden');
+    if (container) elShow(container);
 
     var ua = navigator.userAgent || '';
     var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
@@ -195,24 +194,24 @@
     var desktopBox = document.getElementById('pwa-desktop-instructions');
 
     if (isIOS) {
-      if (iosBox) iosBox.classList.remove('hidden');
-      if (androidBox) androidBox.classList.add('hidden');
-      if (desktopBox) desktopBox.classList.add('hidden');
+      if (iosBox) elShow(iosBox);
+      if (androidBox) elHide(androidBox);
+      if (desktopBox) elHide(desktopBox);
     } else if (isAndroid) {
-      if (iosBox) iosBox.classList.add('hidden');
-      if (androidBox) androidBox.classList.remove('hidden');
-      if (desktopBox) desktopBox.classList.add('hidden');
+      if (iosBox) elHide(iosBox);
+      if (androidBox) elShow(androidBox);
+      if (desktopBox) elHide(desktopBox);
     } else {
       // Desktop
-      if (iosBox) iosBox.classList.add('hidden');
-      if (androidBox) androidBox.classList.add('hidden');
-      if (desktopBox) desktopBox.classList.remove('hidden');
+      if (iosBox) elHide(iosBox);
+      if (androidBox) elHide(androidBox);
+      if (desktopBox) elShow(desktopBox);
     }
 
     var backdrop = document.getElementById('pwa-modal-backdrop');
     var card = document.getElementById('pwa-modal-card');
     if (backdrop && card) {
-      backdrop.classList.remove('hidden');
+      elShow(backdrop);
       setTimeout(function() {
         backdrop.classList.remove('opacity-0');
         card.classList.remove('scale-95', 'translate-y-4');
@@ -229,7 +228,7 @@
       card.classList.add('scale-95', 'translate-y-4');
       card.classList.remove('scale-100', 'translate-y-0');
       setTimeout(function() {
-        backdrop.classList.add('hidden');
+        elHide(backdrop);
       }, 200);
     }
   };
@@ -237,7 +236,7 @@
   window.pwaDismiss = function(e) {
     if (e) e.stopPropagation();
     var pill = document.getElementById('pwa-floating-btn');
-    if (pill) pill.classList.add('hidden');
+    if (pill) elHide(pill);
     window.pwaCloseModal();
     // Dismiss floating pill for 3 days
     localStorage.setItem('pwa_dismissed_until', String(Date.now() + (3 * 24 * 60 * 60 * 1000)));
@@ -272,6 +271,6 @@
   if (!isMobile) return;
 
   var container = document.getElementById('pwa-install-container');
-  if (container) container.classList.remove('hidden');
+  if (container) elShow(container);
 })();
 </script>
