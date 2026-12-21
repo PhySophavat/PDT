@@ -65,7 +65,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 COPY storage/certs/ca.pem /etc/ssl/certs/sala-portal-ca.pem
 
 # Install PHP dependencies (production only)
-RUN composer install --no-interaction --prefer-dist --no-dev \
+RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts \
     && composer check-platform-reqs --no-dev \
     && rm -rf /root/.composer/cache
 

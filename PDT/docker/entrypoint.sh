@@ -13,6 +13,7 @@ chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache /tmp/bootstrap/
 
 # 2. Run Laravel artisan cache commands at runtime (needs .env from Vercel env vars)
 if [ -f /var/www/html/artisan ]; then
+    php /var/www/html/artisan package:discover --ansi 2>/dev/null || true
     php /var/www/html/artisan config:cache --no-interaction 2>/dev/null || true
     php /var/www/html/artisan route:cache --no-interaction 2>/dev/null || true
     php /var/www/html/artisan view:cache --no-interaction 2>/dev/null || true
