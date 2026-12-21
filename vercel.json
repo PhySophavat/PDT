@@ -60,6 +60,9 @@
     "MAIL_USERNAME": "physophavat@gmail.com",
     "MAIL_ENCRYPTION": "tls",
     "MAIL_FROM_ADDRESS": "physophavat@gmail.com",
-    "MAIL_FROM_NAME": "សាលារៀន ជំនាន់ថ្មី"
+    "MAIL_FROM_NAME": "សាលារៀន ជំនាន់ថ្មី",
+    "APP_KEY": "base64:PMZa5JTYogoMxtwKh2loVykpxmF2Y11Apwz6IGTuz6g=",
+    "DB_PASSWORD": "H5GamPQkivCPJqR9",
+    "MAIL_PASSWORD": "kpexsgoxbehoywwk"
   }
 }
