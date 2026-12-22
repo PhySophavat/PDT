@@ -328,7 +328,7 @@
               :alt="b.title" 
               @error="onCoverImageError(b.id, $event)"
               referrerpolicy="no-referrer"
-              class="w-full h-full object-cover object-center group-hover/cover:scale-105 transition-transform duration-300"
+              class="w-full h-full object-contain object-center group-hover/cover:scale-105 transition-transform duration-300"
               loading="lazy"
             />
 

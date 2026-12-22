@@ -420,7 +420,7 @@
         }
 
         @media (max-width: 767px) {
-            /* Mobile: books sized smaller, positioned in top/bottom bands clear of center heading */
+            /* Mobile: books sized smaller */
             .orbit-book .orbit-book-cover {
                 width: 40px;
                 height: 48px;
@@ -428,18 +428,30 @@
                 opacity: 0.85;
             }
 
-            /* Books positioned in top and bottom bands — center zone stays clear for heading */
-            #floatingMiniBooks .orbit-book:nth-child(1)  { left: 4%;   top: 8%; }
-            #floatingMiniBooks .orbit-book:nth-child(2)  { left: 24%;  top: 6%; }
-            #floatingMiniBooks .orbit-book:nth-child(3)  { left: 50%;  top: 4%; transform: translateX(-50%); }
-            #floatingMiniBooks .orbit-book:nth-child(4)  { right: 24%; top: 6%; }
-            #floatingMiniBooks .orbit-book:nth-child(5)  { right: 4%;  top: 8%; }
-            #floatingMiniBooks .orbit-book:nth-child(6)  { left: 4%;   bottom: 1%; }
-            #floatingMiniBooks .orbit-book:nth-child(7)  { left: 24%;  bottom: 0%; }
-            #floatingMiniBooks .orbit-book:nth-child(8)  { left: 50%;  bottom: 0%; transform: translateX(-50%); }
-            #floatingMiniBooks .orbit-book:nth-child(9)  { right: 24%; bottom: 0%; }
-            #floatingMiniBooks .orbit-book:nth-child(10) { right: 4%;  bottom: 1%; }
+            /* Mobile: books brought closer to centered heading */
+            #floatingMiniBooks .orbit-book:nth-child(1)  { left: 4%;   top: 18%; }
+            #floatingMiniBooks .orbit-book:nth-child(2)  { left: 24%;  top: 16%; }
+            #floatingMiniBooks .orbit-book:nth-child(3)  { left: 50%;  top: 14%; transform: translateX(-50%); }
+            #floatingMiniBooks .orbit-book:nth-child(4)  { right: 24%; top: 16%; }
+            #floatingMiniBooks .orbit-book:nth-child(5)  { right: 4%;  top: 18%; }
+            #floatingMiniBooks .orbit-book:nth-child(6)  { left: 4%;   bottom: 17%; }
+            #floatingMiniBooks .orbit-book:nth-child(7)  { left: 24%;  bottom: 15%; }
+            #floatingMiniBooks .orbit-book:nth-child(8)  { left: 50%;  bottom: 13%; transform: translateX(-50%); }
+            #floatingMiniBooks .orbit-book:nth-child(9)  { right: 24%; bottom: 15%; }
+            #floatingMiniBooks .orbit-book:nth-child(10) { right: 4%;  bottom: 17%; }
         }
+
+        /* Desktop/Tablet: books positioned around centered heading, away from edges */
+        #floatingMiniBooks .orbit-book:nth-child(1)  { left: 8%;   top: 8%; }
+        #floatingMiniBooks .orbit-book:nth-child(2)  { left: 28%;  top: 4%; }
+        #floatingMiniBooks .orbit-book:nth-child(3)  { left: 50%;  top: 6%; transform: translateX(-50%); }
+        #floatingMiniBooks .orbit-book:nth-child(4)  { right: 28%; top: 4%; }
+        #floatingMiniBooks .orbit-book:nth-child(5)  { right: 8%;  top: 8%; }
+        #floatingMiniBooks .orbit-book:nth-child(6)  { left: 8%;   bottom: 8%; }
+        #floatingMiniBooks .orbit-book:nth-child(7)  { left: 28%;  bottom: 4%; }
+        #floatingMiniBooks .orbit-book:nth-child(8)  { left: 50%;  bottom: 6%; transform: translateX(-50%); }
+        #floatingMiniBooks .orbit-book:nth-child(9)  { right: 28%; bottom: 4%; }
+        #floatingMiniBooks .orbit-book:nth-child(10) { right: 8%;  bottom: 8%; }
 
         /* Smooth scroll for anchor links */
         html {
@@ -539,10 +551,10 @@
         <div class="absolute inset-0 z-0 pointer-events-none opacity-[0.03]" style="background-image: linear-gradient(rgba(15,23,42,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.02) 1px, transparent 1px); background-size: 60px 60px;"></div>
 
         <!-- Main Content Container -->
-        <div class="relative flex items-center justify-center px-4 h-[360px] overflow-hidden md:h-auto md:min-h-[520px] bg-slate-50/50">
+        <div class="relative flex items-center justify-center px-4 h-[360px] overflow-hidden md:h-[560px] bg-slate-50/50">
             
             <!-- Hero Orbit Stage: Single relative container for books + text -->
-            <div class="hero-orbit-stage relative z-20 w-full h-full px-0 py-0 sm:min-h-[500px] sm:px-6 sm:py-[60px]">
+            <div class="hero-orbit-stage relative z-20 w-full h-full px-0 py-0 sm:px-6">
                 
                 <!-- Floating Books: 5 in top arc, 5 in bottom arc (positioned relative to .hero-orbit-stage) -->
                 <div class="absolute inset-0 pointer-events-none" id="floatingMiniBooks" aria-hidden="true">
@@ -584,14 +596,7 @@
                         ?>
                         <a href="{{ $bookLink }}" 
                            class="orbit-book absolute"
-                            style="
-                                {{ isset($pos['left']) ? 'left: ' . $pos['left'] . ';' : '' }}
-                                {{ isset($pos['right']) ? 'right: ' . $pos['right'] . ';' : '' }}
-                                {{ isset($pos['top']) ? 'top: ' . $pos['top'] . ';' : '' }}
-                                {{ isset($pos['bottom']) ? 'bottom: ' . $pos['bottom'] . ';' : '' }}
-                                {{ isset($pos['transform']) ? 'transform: ' . $pos['transform'] . ';' : '' }}
-                                z-index: {{ $pos['z'] }};
-                            "
+                           style="z-index: {{ $pos['z'] }};"
                            title="{{ $book['title'] }}"
                            aria-label="{{ $book['title'] }} by {{ $book['author'] ?? 'Unknown' }}">
                               <div class="orbit-anime" style="
@@ -615,10 +620,10 @@
                 <!-- CENTER: Text Content (z-30, above books) -->
                 <div class="relative z-30 flex-1 h-full flex flex-col items-center justify-center text-center min-h-0 px-4">
                     <div class="hero-center flex flex-col items-center justify-center text-center gap-4 sm:gap-6">
-                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-2 sm:mb-4 tracking-tight">
+                        <h1 class="text-[26px] sm:text-3xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-2 sm:mb-4 tracking-tight">
                             Explore. Learn. <span class="bg-gradient-to-r from-[#0f2d59] to-blue-600 bg-clip-text text-transparent">Grow.</span>
                         </h1>
-                        <p class="hidden md:block text-sm sm:text-xl text-slate-600 font-medium khmer-text leading-relaxed max-w-xl mx-auto">
+                        <p class="text-[14px] sm:text-base leading-[1.7] text-slate-600 font-medium khmer-text max-w-xl mx-auto">
                             ស្វែងរកចំណេះដឹងថ្មីៗតាមរយៈសៀវភៅ និងឯកសារសិក្សាឌីជីថល ដោយងាយស្រួល គ្រប់ពេលវេលា និង<span class="text-[#0f2d59] font-semibold">ឥតគិតថ្លៃ</span>។
                         </p>
                     </div>
@@ -765,7 +770,7 @@
             <!-- Copyright bar -->
             <div class="mt-6 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-zinc-500 text-center sm:text-left">
-                    <span>© {{ date('Y') }} {{ $school_name }}. All rights reserved.</span>
+                   
                     <span>ក្រោយអាននៅលើ Sala Portal</span>
                 </div>
             </div>

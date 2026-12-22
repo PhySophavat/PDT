@@ -1786,7 +1786,10 @@ const fetchDashboardData = async (force = false) => {
   try {
     const params = { demo_mode: '0' };
     if (force) params.force = 1;
-    const res = await axios.get('/api/dashboard', { params });
+    const ctrl = new AbortController();
+    const timeoutId = setTimeout(() => ctrl.abort(), 15000);
+    const res = await axios.get('/api/dashboard', { params, signal: ctrl.signal });
+    clearTimeout(timeoutId);
     if (res.data) {
       if (res.data.currentAcademicYear) {
         activeAcademicYear.value = res.data.currentAcademicYear;

@@ -43,7 +43,7 @@
 }
 
 html, body, button, input, select, textarea, table {
-    font-family: 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif !important;
 }
 
 /* Typography scale utilities */

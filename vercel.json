@@ -23,6 +23,13 @@
       }
     },
     {
+      "src": "/fonts/(.*)",
+      "dest": "/PDT/public/fonts/$1",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
       "src": "/(.*)",
       "dest": "/PDT/api/index.php"
     }

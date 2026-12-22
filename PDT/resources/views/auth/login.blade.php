@@ -358,9 +358,7 @@
         </div>
 
         <footer class="relative z-10 w-full py-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
-            <p class="font-medium text-zinc-600 dark:text-zinc-400">
-                &copy; 2026 Sala Portal &bull; {{ $schoolName }}
-            </p>
+            
             <p class="mt-1 text-[11px]">
                 Developed by <span class="font-semibold text-zinc-600 dark:text-zinc-400">Phy Sophavat</span>
             </p>

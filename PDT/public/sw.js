@@ -65,7 +65,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // 1. ALWAYS BYPASS for non-GET, API, and Authentication endpoints
+  // 1. ALWAYS BYPASS for non-GET, API, Authentication endpoints, and Vite dev server
   if (
     request.method !== 'GET' ||
     url.pathname.startsWith('/api/') ||
@@ -80,7 +80,9 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/verify-otp') ||
     url.pathname === '/csrf-token' ||
     url.pathname === '/up' ||
-    url.pathname === '/health-db'
+    url.pathname === '/health-db' ||
+    url.hostname.includes('localhost:517') ||
+    url.pathname.startsWith('/@vite/')
   ) {
     return;
   }
@@ -146,7 +148,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 4. Default: network-first, no caching
-  event.respondWith(fetch(request));
+  event.respondWith(
+    fetch(request).catch(() => {
+      return caches.match('/') || new Response('', { status: 404 });
+    })
+  );
 });
 
 // Push Notification Event (Background Push when app is closed)
