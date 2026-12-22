@@ -477,6 +477,92 @@
             background-color: #e2e8f0;
             color: #0f2d59;
         }
+        /* Apple Liquid Glass Navigation */
+
+.apple-nav {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 100px;
+
+    box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+    transition: all 0.3s ease;
+}
+
+/* Navigation Links */
+
+.apple-nav .nav-link {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 18px;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    color: #555b66;
+    text-decoration: none;
+    white-space: nowrap;
+
+    border-radius: 100px;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Hover Effect */
+
+.apple-nav .nav-link:hover {
+    color: #111827;
+    background: rgba(0, 0, 0, 0.055);
+    transform: translateY(-1px);
+}
+
+/* Active Navigation */
+
+.apple-nav .nav-link.is-active {
+    color: #111827;
+
+    background: rgba(255, 255, 255, 0.95);
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+
+    font-weight: 600;
+}
+
+/* Smooth Click */
+
+.apple-nav .nav-link:active {
+    transform: scale(0.96);
+}
+
+/* Accessibility */
+
+.apple-nav .nav-link:focus-visible {
+    outline: 2px solid #007aff;
+    outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+    .apple-nav .nav-link {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col overflow-x-hidden">
@@ -497,16 +583,34 @@
                 </div>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-1">
-                    <a href="#home" data-nav-link="home" class="nav-link is-active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">ទំព័រដើម</a>
-                    <a href="#library" data-nav-link="library" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">បណ្ណល័យ</a>
-                    @guest
-                    <a href="#about" data-nav-link="about" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">គោលបំណង</a>
-                    @else
-                    <a href="#about" data-nav-link="about" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">គោលបំណង</a>
-                    @endguest
-                    <a href="#contact" data-nav-link="contact" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">ទំនាក់ទំនង</a>
-                </nav>
+               <!-- Apple Style Navigation -->
+<nav class="apple-nav hidden md:flex items-center gap-1 px-2 py-1.5">
+
+    <a href="#home"
+       data-nav-link="home"
+       class="nav-link is-active">
+        ទំព័រដើម
+    </a>
+
+    <a href="#library"
+       data-nav-link="library"
+       class="nav-link">
+        បណ្ណាល័យ
+    </a>
+
+    <a href="#about"
+       data-nav-link="about"
+       class="nav-link">
+        គោលបំណង
+    </a>
+
+    <a href="#contact"
+       data-nav-link="contact"
+       class="nav-link">
+        ទំនាក់ទំនង
+    </a>
+
+</nav>
 
                 <!-- Login Button + Mobile Menu -->
                 <div class="flex items-center gap-2">
@@ -589,9 +693,18 @@
                     @foreach($orbitBooks as $index => $book)
                         <?php
                             $pos = $orbitPositions[$index] ?? ['left' => '50%', 'top' => '50%', 'rotate' => '0deg', 'delay' => '0s', 'duration' => '7s', 'z' => '10'];
-                            $coverUrl = $book['cover_image'] 
-                                ? '/api/library/image-proxy?url=' . urlencode($book['cover_image'])
-                                : 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
+                            $rawCover = trim((string) ($book['cover_image'] ?? ''));
+                            if ($rawCover !== '') {
+                                if (str_contains($rawCover, 'saladigital.org')) {
+                                    $coverUrl = '/api/library/image-proxy?url=' . urlencode($rawCover);
+                                } elseif (str_starts_with($rawCover, 'http://') || str_starts_with($rawCover, 'https://') || str_starts_with($rawCover, '/')) {
+                                    $coverUrl = $rawCover;
+                                } else {
+                                    $coverUrl = '/storage/' . ltrim($rawCover, '/');
+                                }
+                            } else {
+                                $coverUrl = 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
+                            }
                             $bookLink = '/library?search=' . urlencode($book['title']);
                         ?>
                         <a href="{{ $bookLink }}" 
@@ -677,11 +790,23 @@
                 @foreach($featured_books as $book)
                     @php
                         $bookLink = auth()->check() ? (($book['link'] ?? '/library') . '#book-' . $book['id']) : '/login?redirect=/library#book-' . $book['id'];
+                        $rawCardCover = trim((string) ($book['cover_image'] ?? ''));
+                        if ($rawCardCover !== '') {
+                            if (str_contains($rawCardCover, 'saladigital.org')) {
+                                $cardCoverUrl = '/api/library/image-proxy?url=' . urlencode($rawCardCover);
+                            } elseif (str_starts_with($rawCardCover, 'http://') || str_starts_with($rawCardCover, 'https://') || str_starts_with($rawCardCover, '/')) {
+                                $cardCoverUrl = $rawCardCover;
+                            } else {
+                                $cardCoverUrl = '/storage/' . ltrim($rawCardCover, '/');
+                            }
+                        } else {
+                            $cardCoverUrl = 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
+                        }
                     @endphp
                     <a href="{{ $bookLink }}" class="block h-full">
                         <div class="book-card card h-full flex flex-col overflow-hidden group" data-subject="{{ $book['grade'] ?: 'និងកីឡា' }}">
                             <div class="relative aspect-[3/4] w-full rounded-lg overflow-hidden border-b border-slate-100 dark:border-white/10 bg-gradient-to-br from-slate-100 to-slate-100/80 group-hover:border-blue-200/50 dark:group-hover:border-blue-900/30 transition-colors">
-                                <img src="{{ $book['cover_image'] ? '/api/library/image-proxy?url=' . urlencode($book['cover_image']) : 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover' }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
+                                <img src="{{ $cardCoverUrl }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
                                 <span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold bg-slate-900/75 text-white rounded-md backdrop-blur-sm dark:bg-white/90 dark:text-slate-900">{{ $book['grade'] ?: 'និងកីឡា' }}</span>
                             </div>
                             <div class="p-2.5 flex-1 flex flex-col">

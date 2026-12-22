@@ -524,21 +524,14 @@ class ComprehensiveSchoolSeeder extends Seeder
         }
 
         // 9. SCHEDULE / TIMETABLE (11D and 10A Monday-Saturday)
-        $daysOfWeek = ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
-        $timeSlots = [
-            ['start' => '07:00:00', 'end' => '08:00:00'],
-            ['start' => '08:00:00', 'end' => '09:00:00'],
-            ['start' => '09:15:00', 'end' => '10:15:00'],
-            ['start' => '10:15:00', 'end' => '11:15:00'],
-            ['start' => '14:00:00', 'end' => '15:00:00'],
-            ['start' => '15:00:00', 'end' => '16:00:00'],
-        ];
+        $daysOfWeek = config('timetable.days_of_week');
+        $timeSlots = config('timetable.time_slots');
 
         $subKeys = array_keys($subjectModels);
         $tchList = array_values($teacherModels);
 
         foreach (['11D', '10A'] as $cIdx => $targetClass) {
-            foreach ($daysOfWeek as $dIdx => $dayName) {
+            foreach ($daysOfWeek as $dIdx => $d) {
                 foreach ($timeSlots as $slotIdx => $slot) {
                     $pickedSubKey = $subKeys[($dIdx * 6 + $slotIdx + $cIdx * 3) % count($subKeys)];
                     $pickedSub = $subjectModels[$pickedSubKey];
@@ -547,7 +540,7 @@ class ComprehensiveSchoolSeeder extends Seeder
                     Timetable::updateOrCreate(
                         [
                             'class_name' => $targetClass,
-                            'day_of_week' => $dayName,
+                            'day_of_week' => $d['day'],
                             'start_time' => $slot['start'],
                         ],
                         [

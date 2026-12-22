@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Mail\StudentApprovedMail;
 use App\Mail\AccountApprovedMail;
@@ -132,14 +133,7 @@ class ApiController extends Controller
             });
 
             // Weekly attendance trend (Mon - Sat) in 1 query
-            $daysOfWeek = [
-                ['day' => 'ចន្ទ', 'dayEn' => 'Mon'],
-                ['day' => 'អង្គារ', 'dayEn' => 'Tue'],
-                ['day' => 'ពុធ', 'dayEn' => 'Wed'],
-                ['day' => 'ព្រហស្បតិ៍', 'dayEn' => 'Thu'],
-                ['day' => 'សុក្រ', 'dayEn' => 'Fri'],
-                ['day' => 'សៅរ៍', 'dayEn' => 'Sat'],
-            ];
+            $daysOfWeek = config('timetable.days_of_week');
 
             $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
             $endOfWeek = Carbon::now()->startOfWeek()->addDays(5)->toDateString();
@@ -299,14 +293,7 @@ class ApiController extends Controller
                     $classAttendanceRate = $todayClassTotal > 0 ? round(($todayClassPresent / $todayClassTotal) * 100, 1) : 100.0;
 
                     // Class weekly attendance trend (Mon - Sat)
-                    $daysOfWeek = [
-                        ['day' => 'ចន្ទ', 'dayEn' => 'Mon'],
-                        ['day' => 'អង្គារ', 'dayEn' => 'Tue'],
-                        ['day' => 'ពុធ', 'dayEn' => 'Wed'],
-                        ['day' => 'ព្រហស្បតិ៍', 'dayEn' => 'Thu'],
-                        ['day' => 'សុក្រ', 'dayEn' => 'Fri'],
-                        ['day' => 'សៅរ៍', 'dayEn' => 'Sat'],
-                    ];
+                    $daysOfWeek = config('timetable.days_of_week');
                     $startOfWeek = Carbon::now()->startOfWeek()->toDateString();
                     $endOfWeek = Carbon::now()->startOfWeek()->addDays(5)->toDateString();
                     $weeklyClassAtt = Attendance::where('class_name', $myGrade)
@@ -2539,6 +2526,19 @@ class ApiController extends Controller
             $grade = $khmerToArabic[$rawGrade] ?? $rawGrade;
         }
 
+        $coverUrl = null;
+        if ($b->cover_image) {
+            if (str_contains($b->cover_image, 'saladigital.org')) {
+                $coverUrl = '/api/library/image-proxy?url=' . urlencode($b->cover_image);
+            } else {
+                $coverUrl = str_starts_with($b->cover_image, 'http')
+                    ? $b->cover_image
+                    : '/storage/' . ltrim($b->cover_image, '/');
+            }
+        } elseif ($b->external_pdf_url && (preg_match('/drive\.google\.com.*\/d\/([a-zA-Z0-9_-]{20,})/', $b->external_pdf_url, $m) || preg_match('/id=([a-zA-Z0-9_-]{20,})/', $b->external_pdf_url, $m))) {
+            $coverUrl = "https://drive.google.com/thumbnail?id={$m[1]}&sz=w600";
+        }
+
         return [
             'id' => $b->id,
             'isbn' => $b->isbn,
@@ -2551,7 +2551,7 @@ class ApiController extends Controller
             'level' => $b->level ?: 'basic',
             'edition' => $b->edition ?: 'បោះពុម្ពផ្លូវការ ក្រសួងអប់រំ',
             'publication_year' => $b->publication_year ?: 2024,
-            'cover_image' => $b->cover_image ? url('/api/library/image-proxy', ['url' => $b->cover_image]) : null,
+            'cover_image' => $coverUrl,
             'cover_image_original' => $b->cover_image,
             'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
             'category_id' => $b->book_category_id,
@@ -2964,7 +2964,7 @@ class ApiController extends Controller
             'level' => 'nullable|string|in:basic,advanced,general',
             'edition' => 'nullable|string|max:255',
             'publication_year' => 'nullable|integer',
-            'cover_image' => 'nullable|string|max:500',
+            'cover_image' => 'nullable|file|image|max:2048',
             'book_category_id' => 'nullable|exists:book_categories,id',
             'isbn' => 'nullable|string|max:50',
             'publisher' => 'nullable|string|max:255',
@@ -2973,6 +2973,18 @@ class ApiController extends Controller
             'is_broken_link' => 'nullable|boolean',
             'quantity' => 'nullable|integer|min:1',
         ]);
+
+        $coverFile = $request->file('cover_image');
+        if ($coverFile) {
+            $extension = $coverFile->getClientOriginalExtension() ?: 'jpg';
+            $filename = 'covers/' . uniqid('book_', true) . '.' . $extension;
+            $validated['cover_image'] = $coverFile->storeAs($filename, '', ['disk' => 'public']);
+        } elseif ($id = $request->input('id')) {
+            $existing = Book::find($id);
+            if ($existing && !isset($validated['cover_image'])) {
+                unset($validated['cover_image']);
+            }
+        }
 
         if (!isset($validated['quantity'])) {
             $validated['quantity'] = 10;
@@ -4479,9 +4491,9 @@ class ApiController extends Controller
             'teacher_id' => $tt->teacher_id,
             'day' => $tt->day_of_week,
             'day_of_week' => $tt->day_of_week,
-            'start_time' => $tt->start_time,
-            'end_time' => $tt->end_time,
-            'time' => $tt->start_time . ' - ' . $tt->end_time,
+            'start_time' => substr((string) $tt->start_time, 0, 5),
+            'end_time' => substr((string) $tt->end_time, 0, 5),
+            'time' => substr((string) $tt->start_time, 0, 5) . ' - ' . substr((string) $tt->end_time, 0, 5),
             'room_number' => $tt->room_number,
         ]);
 
@@ -4503,6 +4515,11 @@ class ApiController extends Controller
             'teachers' => $teachers,
             'student_class' => $selectedClass,
             'is_student' => $isStudent,
+            'time_slots' => collect(config('timetable.time_slots'))->map(fn ($slot) => [
+                'start' => substr($slot['start'], 0, 5),
+                'end' => substr($slot['end'], 0, 5),
+            ])->values(),
+            'days_of_week' => collect(config('timetable.days_of_week'))->pluck('day')->values(),
         ]);
     }
 

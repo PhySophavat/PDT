@@ -53,6 +53,8 @@ class PublicHomeController extends Controller
             ->where('allow_download', true)
             ->whereNotNull('cover_image')
             ->where('cover_image', '!=', '')
+            ->where('cover_image', 'not like', '%REPLACE_WITH%')
+            ->where('title', 'not like', '%PENDING%')
             ->latest('id')
             ->take(10)
             ->get()
@@ -61,7 +63,7 @@ class PublicHomeController extends Controller
                 if ($cover === '') {
                     return false;
                 }
-                if (str_contains(strtoupper($cover), 'PENDING')) {
+                if (str_contains(strtoupper($cover), 'PENDING') || str_contains(strtoupper($cover), 'REPLACE_WITH')) {
                     return false;
                 }
                 return true;
@@ -111,8 +113,12 @@ class PublicHomeController extends Controller
             'current_year' => 2026,
         ];
 
+        $cacheHeader = app()->environment('local')
+            ? 'no-store, no-cache, must-revalidate'
+            : 'public, max-age=300, s-maxage=300';
+
         return response()->view('public.home', $data)
-            ->header('Cache-Control', 'public, max-age=300, s-maxage=300')
+            ->header('Cache-Control', $cacheHeader)
             ->header('X-Robots-Tag', 'index, follow');
     }
 

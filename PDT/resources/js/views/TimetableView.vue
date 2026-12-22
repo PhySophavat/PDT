@@ -149,7 +149,7 @@
                   ថ្ងៃនេះ
                 </span>
               </div>
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">វេនព្រឹក ០៧:០០ - ១១:០០ ({{ dayGroup.slots.length }} ម៉ោងសិក្សា)</p>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">{{ dayGroup.slots[0].start }} - {{ dayGroup.slots[dayGroup.slots.length - 1].end }} ({{ dayGroup.slots.length }} ម៉ោងសិក្សា)</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300 shrink-0">
@@ -189,15 +189,15 @@
               </div>
             </div>
 
-            <!-- Interleaved Recess Break (After period 2) -->
+            <!-- Lunch Break (after the morning session) -->
             <div 
-              v-if="idx === 1 && dayGroup.slots.length > 2" 
+              v-if="idx === 3 && dayGroup.slots.length > 4" 
               class="col-span-full py-2 px-4 rounded-xl bg-zinc-100/70 dark:bg-white/[0.03] text-zinc-500 dark:text-zinc-400 text-xs flex items-center justify-center gap-2"
             >
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              <span>ម៉ោងចេញលេងសម្រាក៖ <strong class="font-semibold">០៨:៤៥ - ០៩:១៥ ព្រឹក</strong> (៣០ នាទី)</span>
+              <span>ម៉ោងចេញលេងសម្រាក៖ <strong class="font-semibold">១១:០០ - ១៣:០០</strong> (២ ម៉ោង)</span>
             </div>
           </template>
         </div>
@@ -207,14 +207,14 @@
     <!-- 2. STUDENT WEEKLY TABLE (subject-only, ultra-clean) -->
     <div v-else-if="isStudent" class="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-zinc-200/80 dark:border-white/10 overflow-hidden shadow-sm">
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse min-w-[680px]">
+        <table class="table-fixed w-full border-collapse min-w-[680px]">
           <thead>
             <tr class="bg-zinc-50/80 dark:bg-white/[0.03] border-b border-zinc-200/80 dark:border-white/10 text-zinc-500 dark:text-zinc-400">
-              <th class="sticky left-0 z-20 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3 text-center text-[12px] font-medium w-24 border-r border-zinc-200/80 dark:border-white/10">ម៉ោងសិក្សា</th>
+              <th class="sticky left-0 z-20 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3 text-center font-medium whitespace-nowrap min-w-[110px] w-28 border-r border-zinc-200/80 dark:border-white/10">ម៉ោងសិក្សា</th>
               <th
                 v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']"
                 :key="d"
-                class="px-3 py-3 text-center text-[12px] font-medium"
+                class="px-3 py-3 text-center text-[12px] font-medium whitespace-nowrap w-[calc((100%-110px)/6)] border-r border-zinc-200/80 dark:border-white/10 last:border-r-0"
               >
                 <span class="flex flex-col items-center gap-1">
                   <span>ថ្ងៃ{{ d }}</span>
@@ -224,44 +224,25 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100 dark:divide-white/[0.06]">
-            <tr>
-              <td class="sticky left-0 z-10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3.5 text-center border-r border-zinc-100 dark:border-white/[0.06]">
-                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">07:00 - 07:50</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-3 py-3.5 text-center align-top">
-                <span v-if="getSlotForPeriod(d, '07:00')" class="block font-medium text-[13px] text-zinc-900 dark:text-zinc-100 leading-snug">{{ getSlotForPeriod(d, '07:00').subject }}</span>
-                <span v-else class="block text-zinc-300 dark:text-zinc-600">—</span>
-              </td>
-            </tr>
-            <tr>
-              <td class="sticky left-0 z-10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3.5 text-center border-r border-zinc-100 dark:border-white/[0.06]">
-                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">07:55 - 08:45</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-3 py-3.5 text-center align-top">
-                <span v-if="getSlotForPeriod(d, '07:55')" class="block font-medium text-[13px] text-zinc-900 dark:text-zinc-100 leading-snug">{{ getSlotForPeriod(d, '07:55').subject }}</span>
-                <span v-else class="block text-zinc-300 dark:text-zinc-600">—</span>
-              </td>
-            </tr>
-            <tr class="bg-zinc-50 dark:bg-white/[0.03]">
-              <td colspan="7" class="py-2 px-3 text-center text-[11px] text-zinc-400 dark:text-zinc-500">ម៉ោងចេញលេង · ០៨:៤៥ - ០៩:១៥</td>
-            </tr>
-            <tr>
-              <td class="sticky left-0 z-10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3.5 text-center border-r border-zinc-100 dark:border-white/[0.06]">
-                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">09:15 - 10:05</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-3 py-3.5 text-center align-top">
-                <span v-if="getSlotForPeriod(d, '09:15')" class="block font-medium text-[13px] text-zinc-900 dark:text-zinc-100 leading-snug">{{ getSlotForPeriod(d, '09:15').subject }}</span>
-                <span v-else class="block text-zinc-300 dark:text-zinc-600">—</span>
-              </td>
-            </tr>
-            <tr>
-              <td class="sticky left-0 z-10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3.5 text-center border-r border-zinc-100 dark:border-white/[0.06]">
-                <span class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">10:10 - 11:00</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-3 py-3.5 text-center align-top">
-                <span v-if="getSlotForPeriod(d, '10:10')" class="block font-medium text-[13px] text-zinc-900 dark:text-zinc-100 leading-snug">{{ getSlotForPeriod(d, '10:10').subject }}</span>
-                <span v-else class="block text-zinc-300 dark:text-zinc-600">—</span>
-              </td>
+            <template v-for="(slot, idx) in timeSlots" :key="`slot-${slot.start}`">
+              <tr>
+                <td class="sticky left-0 z-10 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-md px-3 py-3.5 text-center border-r border-zinc-100 dark:border-white/[0.06]">
+                  <span class="block tabular-nums text-xs font-medium text-zinc-800 dark:text-zinc-100 whitespace-nowrap">{{ slot.start }} - {{ slot.end }}</span>
+                  <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 whitespace-nowrap">ម៉ោងទី {{ khmerNum(idx + 1) }}</span>
+                </td>
+                <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-2 py-3 text-center align-top whitespace-nowrap">
+                  <span v-if="getSlotForPeriod(d, slot.start)" class="block font-medium text-[12px] text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">{{ getSlotForPeriod(d, slot.start).subject }}</span>
+                  <span v-else class="block text-zinc-300 dark:text-zinc-600 whitespace-nowrap">—</span>
+                </td>
+              </tr>
+              <tr v-if="idx === 3" :key="`lunch-${slot.start}`" class="bg-zinc-50/80 dark:bg-slate-800/40">
+                <td colspan="7" class="py-1.5 px-3 text-center text-[11px] text-zinc-400 dark:text-zinc-500 font-medium border-t border-zinc-100 dark:border-white/10 border-b border-zinc-100 dark:border-white/10">
+                  សម្រាកថ្ងៃត្រង់ • 11:00 - 13:00
+                </td>
+              </tr>
+            </template>
+            <tr v-if="timeSlots.length === 0">
+              <td colspan="7" class="py-8 px-3 text-center text-[12px] text-zinc-400 dark:text-zinc-500">មើលទើបបាន...</td>
             </tr>
           </tbody>
         </table>
@@ -271,14 +252,14 @@
     <!-- 3. WEEKLY MATRIX GRID VIEW (admin/teacher: soft tinted subject cards) -->
     <div v-else-if="viewMode === 'grid'" class="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse min-w-[760px]">
+        <table class="table-fixed w-full text-xs text-left border-collapse min-w-[760px]">
           <thead>
             <tr class="backdrop-blur-md bg-zinc-50/90 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-200 border-b border-black/[0.06] dark:border-white/[0.08]">
-              <th class="sticky left-0 z-20 bg-zinc-50/95 dark:bg-zinc-900/95 backdrop-blur-md py-3 px-3 font-semibold text-[12px] w-28 border-r border-black/[0.06] dark:border-white/[0.08] text-center">ម៉ោងសិក្សា</th>
+              <th class="sticky left-0 z-20 bg-zinc-50/95 dark:bg-zinc-900/95 backdrop-blur-md py-3 px-3 font-semibold text-[12px] whitespace-nowrap min-w-[110px] w-28 border-r border-black/[0.06] dark:border-white/[0.08] text-center">ម៉ោងសិក្សា</th>
               <th 
                 v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" 
                 :key="d" 
-                class="py-3 px-3 font-semibold text-[12px] text-zinc-600 dark:text-zinc-300 text-center border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0"
+                class="px-3 py-3 font-semibold text-[12px] text-zinc-600 dark:text-zinc-300 text-center whitespace-nowrap w-[calc((100%-110px)/6)] border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0"
               >
                 <span class="flex flex-col items-center gap-1">
                   <span>ថ្ងៃ{{ d }}</span>
@@ -288,80 +269,29 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-            <!-- Period 1: 07:00 - 07:50 -->
-            <tr>
-              <td class="sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] py-3 px-3 border-r border-black/[0.06] dark:border-white/[0.08] text-center">
-                <span class="block tabular-nums text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">07:00 - 07:50</span>
-                <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">ម៉ោងទី ១</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="p-2 border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0 align-top">
-                <div v-if="getSlotForPeriod(d, '07:00')" class="rounded-xl p-2.5 border-l-[3px] transition-all hover:scale-[1.01]" :class="getSubjectCardStyle(getSlotForPeriod(d, '07:00').subject)">
-                  <span class="block font-semibold text-[13px] text-zinc-900 dark:text-zinc-100 truncate">{{ getSlotForPeriod(d, '07:00').subject }}</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">{{ getSlotForPeriod(d, '07:00').teacher }}</span>
-                  <span class="inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">{{ getSlotForPeriod(d, '07:00').room_number || getSlotForPeriod(d, '07:00').room || 'បន្ទប់ 101' }}</span>
-                </div>
-                <div v-else class="h-14 flex items-center justify-center text-zinc-300 dark:text-white/20">-</div>
-              </td>
-            </tr>
-
-            <!-- Period 2: 07:55 - 08:45 -->
-            <tr>
-              <td class="sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] py-3 px-3 border-r border-black/[0.06] dark:border-white/[0.08] text-center">
-                <span class="block tabular-nums text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">07:55 - 08:45</span>
-                <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">ម៉ោងទី ២</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="p-2 border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0 align-top">
-                <div v-if="getSlotForPeriod(d, '07:55')" class="rounded-xl p-2.5 border-l-[3px] transition-all hover:scale-[1.01]" :class="getSubjectCardStyle(getSlotForPeriod(d, '07:55').subject)">
-                  <span class="block font-semibold text-[13px] text-zinc-900 dark:text-zinc-100 truncate">{{ getSlotForPeriod(d, '07:55').subject }}</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">{{ getSlotForPeriod(d, '07:55').teacher }}</span>
-                  <span class="inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">{{ getSlotForPeriod(d, '07:55').room_number || getSlotForPeriod(d, '07:55').room || 'បន្ទប់ 101' }}</span>
-                </div>
-                <div v-else class="h-14 flex items-center justify-center text-zinc-300 dark:text-white/20">-</div>
-              </td>
-            </tr>
-
-            <!-- Recess Break: 08:45 - 09:15 -->
-            <tr class="bg-zinc-100/70 dark:bg-white/[0.03]">
-              <td colspan="7" class="py-2 px-4 text-center text-zinc-500 dark:text-zinc-400 text-xs">
-                <span class="inline-flex items-center justify-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                  <span>ម៉ោងចេញលេងសម្រាក៖ ០៨:៤៥ ព្រឹក ដល់ ០៩:១៥ ព្រឹក (៣០ នាទី)</span>
-                </span>
-              </td>
-            </tr>
-
-            <!-- Period 3: 09:15 - 10:05 -->
-            <tr>
-              <td class="sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] py-3 px-3 border-r border-black/[0.06] dark:border-white/[0.08] text-center">
-                <span class="block tabular-nums text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">09:15 - 10:05</span>
-                <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">ម៉ោងទី ៣</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="p-2 border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0 align-top">
-                <div v-if="getSlotForPeriod(d, '09:15')" class="rounded-xl p-2.5 border-l-[3px] transition-all hover:scale-[1.01]" :class="getSubjectCardStyle(getSlotForPeriod(d, '09:15').subject)">
-                  <span class="block font-semibold text-[13px] text-zinc-900 dark:text-zinc-100 truncate">{{ getSlotForPeriod(d, '09:15').subject }}</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">{{ getSlotForPeriod(d, '09:15').teacher }}</span>
-                  <span class="inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">{{ getSlotForPeriod(d, '09:15').room_number || getSlotForPeriod(d, '09:15').room || 'បន្ទប់ 101' }}</span>
-                </div>
-                <div v-else class="h-14 flex items-center justify-center text-zinc-300 dark:text-white/20">-</div>
-              </td>
-            </tr>
-
-            <!-- Period 4: 10:10 - 11:00 -->
-            <tr>
-              <td class="sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] py-3 px-3 border-r border-black/[0.06] dark:border-white/[0.08] text-center">
-                <span class="block tabular-nums text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">10:10 - 11:00</span>
-                <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">ម៉ោងទី ៤</span>
-              </td>
-              <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="p-2 border-r border-black/[0.05] dark:border-white/[0.06] last:border-r-0 align-top">
-                <div v-if="getSlotForPeriod(d, '10:10')" class="rounded-xl p-2.5 border-l-[3px] transition-all hover:scale-[1.01]" :class="getSubjectCardStyle(getSlotForPeriod(d, '10:10').subject)">
-                  <span class="block font-semibold text-[13px] text-zinc-900 dark:text-zinc-100 truncate">{{ getSlotForPeriod(d, '10:10').subject }}</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">{{ getSlotForPeriod(d, '10:10').teacher }}</span>
-                  <span class="inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">{{ getSlotForPeriod(d, '10:10').room_number || getSlotForPeriod(d, '10:10').room || 'បន្ទប់ 101' }}</span>
-                </div>
-                <div v-else class="h-14 flex items-center justify-center text-zinc-300 dark:text-white/20">-</div>
-              </td>
+            <template v-for="(slot, idx) in timeSlots" :key="`slot-${slot.start}`">
+              <tr>
+                <td class="sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] py-3 px-3 border-r border-black/[0.06] dark:border-white/[0.08] text-center">
+                  <span class="block tabular-nums text-xs font-medium text-zinc-800 dark:text-zinc-100 whitespace-nowrap">{{ slot.start }} - {{ slot.end }}</span>
+                  <span class="block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5 whitespace-nowrap">ម៉ោងទី {{ khmerNum(idx + 1) }}</span>
+                </td>
+                <td v-for="d in ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍']" :key="d" class="px-2 py-2.5 align-top whitespace-nowrap">
+                  <div v-if="getSlotForPeriod(d, slot.start)" class="rounded-xl p-2 border-l-[3px] transition-all hover:scale-[1.01] border border-white/10 dark:border-white/5" :class="getSubjectCardStyle(getSlotForPeriod(d, slot.start).subject)">
+                    <span class="block font-semibold text-sm text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2">{{ getSlotForPeriod(d, slot.start).subject }}</span>
+                    <span class="block text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate whitespace-nowrap">{{ getSlotForPeriod(d, slot.start).teacher }}</span>
+                    <span class="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-md border border-black/5 text-zinc-600 dark:text-zinc-300 bg-white/70 dark:bg-black/20 whitespace-nowrap">{{ getSlotForPeriod(d, slot.start).room_number || getSlotForPeriod(d, slot.start).room || 'បន្ទប់ 101' }}</span>
+                  </div>
+                  <div v-else class="h-12 flex items-center justify-center text-zinc-300 dark:text-white/20">-</div>
+                </td>
+              </tr>
+              <tr v-if="idx === 3" class="bg-zinc-50/80 dark:bg-slate-800/40">
+                <td colspan="7" class="py-1.5 px-2 text-center text-[11px] text-zinc-400 dark:text-zinc-500 font-medium border-t border-black/10 dark:border-white/10 border-b border-black/10 dark:border-white/10">
+                  សម្រាកថ្ងៃត្រង់ • 11:00 - 13:00
+                </td>
+              </tr>
+            </template>
+            <tr v-if="timeSlots.length === 0">
+              <td colspan="7" class="py-10 text-center text-[12px] text-zinc-400 dark:text-zinc-500">មើលទើបបាន...</td>
             </tr>
           </tbody>
         </table>
@@ -441,7 +371,7 @@
         <div class="px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
           <h3 class="font-bold text-slate-800 dark:text-[#F5F5F7] text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            + បញ្ចូលកាលវិភាគបង្រៀនថ្មី
+            បញ្ចូលកាលវិភាគបង្រៀនថ្មី
           </h3>
           <button @click="showCreateModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-white text-lg cursor-pointer">&times;</button>
         </div>
@@ -484,49 +414,42 @@
             </select>
           </div>
 
-          <!-- Quick Period Presets for Morning Shift 07:00 - 11:00 -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-[#F5F5F7] mb-1.5">ជ្រើសរើសចន្លោះម៉ោងរហ័ស (វេនព្រឹក ០៧:០០ - ១១:០០):</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button 
-                type="button" 
-                @click="applyPeriodPreset('07:00', '07:50')"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
-                :class="createForm.start_time === '07:00' ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
-              >
-                <strong class="block">ម៉ោងទី ១</strong>
-                <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">07:00 - 07:50</span>
-              </button>
+          <!-- Quick Period Presets grouped by Morning and Afternoon (shared config) -->
+          <div class="space-y-3">
+            <!-- Morning Session -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1.5 uppercase tracking-wider">វេនព្រឹក ០៧:០០ - ១១:០០</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button 
+                  v-for="(slot, idx) in morningSlots" 
+                  :key="`m-${slot.start}`"
+                  type="button" 
+                  @click="applyPeriodPreset(slot.start, slot.end)"
+                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
+                  :class="createForm.start_time === slot.start ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
+                >
+                  <strong class="block">ម៉ោងទី {{ khmerNum(idx) }}</strong>
+                  <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">{{ slot.start }} - {{ slot.end }}</span>
+                </button>
+              </div>
+            </div>
 
-              <button 
-                type="button" 
-                @click="applyPeriodPreset('07:55', '08:45')"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
-                :class="createForm.start_time === '07:55' ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
-              >
-                <strong class="block">ម៉ោងទី ២</strong>
-                <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">07:55 - 08:45</span>
-              </button>
-
-              <button 
-                type="button" 
-                @click="applyPeriodPreset('09:15', '10:05')"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
-                :class="createForm.start_time === '09:15' ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
-              >
-                <strong class="block">ម៉ោងទី ៣</strong>
-                <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">09:15 - 10:05</span>
-              </button>
-
-              <button 
-                type="button" 
-                @click="applyPeriodPreset('10:10', '11:00')"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
-                :class="createForm.start_time === '10:10' ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
-              >
-                <strong class="block">ម៉ោងទី ៤</strong>
-                <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">10:10 - 11:00</span>
-              </button>
+            <!-- Afternoon Session -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1.5 uppercase tracking-wider">វេនរសៀល ១៣:០០ - ១៧:០០</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button 
+                  v-for="(slot, idx) in afternoonSlots" 
+                  :key="`a-${slot.start}`"
+                  type="button" 
+                  @click="applyPeriodPreset(slot.start, slot.end)"
+                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer"
+                  :class="createForm.start_time === slot.start ? 'bg-blue-50 dark:bg-[rgba(10,132,255,0.15)] border-blue-500 dark:border-[#0A84FF] text-blue-700 dark:text-[#0A84FF]' : 'bg-slate-50 dark:bg-[#2C2C2E] border-slate-200 dark:border-white/[0.09] text-slate-700 dark:text-[#8E8E93]'"
+                >
+                  <strong class="block">ម៉ោងទី {{ khmerNum(idx + 4) }}</strong>
+                  <span class="font-mono text-[11px] text-slate-500 dark:text-[#8E8E93]">{{ slot.start }} - {{ slot.end }}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -596,6 +519,7 @@ const timetablesList = ref([]);
 const classesList = ref([]);
 const subjectsList = ref([]);
 const teachersList = ref([]);
+const timeSlots = ref([]);
 
 // Khmer Days mapping for today's classes count
 const khmerDaysMap = ['អាទិត្យ', 'ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
@@ -649,7 +573,7 @@ const createForm = ref({
   teacher_id: '',
   day_of_week: 'ច័ន្ទ',
   start_time: '07:00',
-  end_time: '07:50',
+  end_time: '08:00',
   room_number: 'បន្ទប់ 101',
 });
 
@@ -658,6 +582,12 @@ const applyPeriodPreset = (startTime, endTime) => {
   createForm.value.end_time = endTime;
 };
 
+// Morning quick-range slots come from the shared timetable config (exposed by the API)
+const morningSlots = computed(() => timeSlots.value.filter(s => s.start < '12:00'));
+const afternoonSlots = computed(() => timeSlots.value.filter(s => s.start >= '13:00'));
+
+const khmerNum = (n) => ['១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩', '១០'][n] || String(n);
+
 const fetchTimetables = async () => {
   try {
     const res = await axios.get('/api/timetables');
@@ -665,6 +595,9 @@ const fetchTimetables = async () => {
     classesList.value = sortClassesNaturally(res.data.classes || []);
     subjectsList.value = res.data.subjects || [];
     teachersList.value = [...(res.data.teachers || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'km'));
+    if (Array.isArray(res.data.time_slots) && res.data.time_slots.length > 0) {
+      timeSlots.value = res.data.time_slots;
+    }
     if (isStudent.value) {
       selectedClass.value = studentClass.value;
     }
@@ -750,10 +683,14 @@ const getSubjectDotColor = (subject) => {
 
 const getPeriodLabel = (startTime, idx) => {
   if (startTime) {
-    if (startTime.startsWith('07:0') || startTime === '07:00') return 'ម៉ោងទី ១';
-    if (startTime.startsWith('07:5') || startTime === '07:50' || startTime === '07:55') return 'ម៉ោងទី ២';
-    if (startTime.startsWith('09:1') || startTime === '09:10' || startTime === '09:15') return 'ម៉ោងទី ៣';
-    if (startTime.startsWith('10:0') || startTime.startsWith('10:1') || startTime === '10:00' || startTime === '10:10') return 'ម៉ោងទី ៤';
+    if (startTime.startsWith('07:0')) return 'ម៉ោងទី ១';
+    if (startTime.startsWith('08:0')) return 'ម៉ោងទី ២';
+    if (startTime.startsWith('09:0')) return 'ម៉ោងទី ៣';
+    if (startTime.startsWith('10:0')) return 'ម៉ោងទី ៤';
+    if (startTime.startsWith('13:0')) return 'ម៉ោងទី ៥';
+    if (startTime.startsWith('14:0')) return 'ម៉ោងទី ៦';
+    if (startTime.startsWith('15:0')) return 'ម៉ោងទី ៧';
+    if (startTime.startsWith('16:0')) return 'ម៉ោងទី ៨';
   }
   return `ម៉ោងទី ${idx + 1}`;
 };
@@ -765,7 +702,7 @@ const openCreateModal = () => {
     teacher_id: teachersList.value[0]?.id || '',
     day_of_week: selectedDay.value !== 'all' ? selectedDay.value : 'ច័ន្ទ',
     start_time: '07:00',
-    end_time: '07:50',
+    end_time: '08:00',
     room_number: 'បន្ទប់ 101',
   };
   showCreateModal.value = true;
