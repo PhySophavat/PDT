@@ -356,6 +356,11 @@
             transform-style: preserve-3d;
         }
 
+        /* Animation wrapper: handles floatOrbit transform separately from positioning */
+        .orbit-anime {
+            display: inline-block;
+        }
+
         .orbit-book .orbit-book-cover {
             transform-style: preserve-3d;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
@@ -415,27 +420,25 @@
         }
 
         @media (max-width: 767px) {
-            /* Mobile: all books visible, sized w-16 to w-20, at outer edges framing center text */
+            /* Mobile: books sized smaller, positioned in top/bottom bands clear of center heading */
             .orbit-book .orbit-book-cover {
-                width: 64px !important;
-                height: 76px !important;
-                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                width: 40px;
+                height: 48px;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(15, 23, 42, 0.05);
                 opacity: 0.85;
             }
-            .hero-orbit-stage {
-                min-h-full !important;
-            }
-            /* Books positioned at outer edges around centered headline (400px mobile height) */
-            #floatingMiniBooks .orbit-book:nth-child(1) { left: 1% !important; top: 14% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(2) { left: 10% !important; top: 6% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(3) { left: 50% !important; top: 4% !important; transform: translateX(-50%) !important; }
-            #floatingMiniBooks .orbit-book:nth-child(4) { right: 10% !important; top: 6% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(5) { right: 1% !important; top: 14% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(6) { left: 1% !important; bottom: 14% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(7) { left: 10% !important; bottom: 6% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(8) { left: 50% !important; bottom: 4% !important; transform: translateX(-50%) !important; }
-            #floatingMiniBooks .orbit-book:nth-child(9) { right: 10% !important; bottom: 6% !important; }
-            #floatingMiniBooks .orbit-book:nth-child(10) { right: 1% !important; bottom: 14% !important; }
+
+            /* Books positioned in top and bottom bands — center zone stays clear for heading */
+            #floatingMiniBooks .orbit-book:nth-child(1)  { left: 4%;   top: 8%; }
+            #floatingMiniBooks .orbit-book:nth-child(2)  { left: 24%;  top: 6%; }
+            #floatingMiniBooks .orbit-book:nth-child(3)  { left: 50%;  top: 4%; transform: translateX(-50%); }
+            #floatingMiniBooks .orbit-book:nth-child(4)  { right: 24%; top: 6%; }
+            #floatingMiniBooks .orbit-book:nth-child(5)  { right: 4%;  top: 8%; }
+            #floatingMiniBooks .orbit-book:nth-child(6)  { left: 4%;   bottom: 1%; }
+            #floatingMiniBooks .orbit-book:nth-child(7)  { left: 24%;  bottom: 0%; }
+            #floatingMiniBooks .orbit-book:nth-child(8)  { left: 50%;  bottom: 0%; transform: translateX(-50%); }
+            #floatingMiniBooks .orbit-book:nth-child(9)  { right: 24%; bottom: 0%; }
+            #floatingMiniBooks .orbit-book:nth-child(10) { right: 4%;  bottom: 1%; }
         }
 
         /* Smooth scroll for anchor links */
@@ -467,59 +470,59 @@
 <body class="antialiased min-h-screen flex flex-col overflow-x-hidden">
 
 <!-- ============ PUBLIC HEADER ============ -->
-    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/70">
-<div class="max-w-7xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-16 sm:h-[72px]">
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/70 shadow-sm" id="mainHeader">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-14 sm:h-[72px]">
                 <!-- Logo + Branding -->
                 <div class="flex min-w-0 items-center gap-3 cursor-pointer" onclick="window.location.href='/'">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#0f2d59] rounded-xl flex items-center justify-center text-white shadow-md shadow-[#0f2d59]/20 shrink-0" style="width: 36px; height: 36px; min-width: 36px; min-height: 36px;">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-[#0f2d59] rounded-xl flex items-center justify-center text-white shadow-md shadow-[#0f2d59]/20 shrink-0">
                         <i class="fa-solid fa-school text-sm sm:text-base" style="font-size: 1rem;"></i>
                     </div>
                     <div class="min-w-0 leading-tight">
                         <div class="text-sm sm:text-base font-bold text-[#0f2d59] khmer-text tracking-tight truncate">{{ $school_name }}</div>
-                        <div class="text-[10px] sm:text-xs text-[#1e3a8a] font-semibold uppercase tracking-wider truncate">SALA PORTAL</div>
+                        <div class="text-[9px] sm:text-xs text-[#1e3a8a] font-semibold uppercase tracking-wider truncate">SALA PORTAL</div>
                     </div>
                 </div>
 
-<!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center bg-slate-100/80 p-1 rounded-full border border-slate-200/60">
-                    <a href="#home" data-nav-link="home" class="nav-link is-active px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59]">ទំព័រដើម</a>
-                    <a href="#library" data-nav-link="library" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59]">បណ្ណាល័យ</a>
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="#home" data-nav-link="home" class="nav-link is-active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">ទំព័រដើម</a>
+                    <a href="#library" data-nav-link="library" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">បណ្ណល័យ</a>
                     @guest
-                    <a href="#about" data-nav-link="about" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59]">គោលបំណង</a>
+                    <a href="#about" data-nav-link="about" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">គោលបំណង</a>
                     @else
-                    <a href="#about" data-nav-link="about" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59]">គោលបំណង</a>
+                    <a href="#about" data-nav-link="about" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">គោលបំណង</a>
                     @endguest
-                    <a href="#contact" data-nav-link="contact" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59]">ទំនាក់ទំនង</a>
+                    <a href="#contact" data-nav-link="contact" class="nav-link px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap hover:text-[#0f2d59] transition-colors duration-200">ទំនាក់ទំនង</a>
                 </nav>
 
                 <!-- Login Button + Mobile Menu -->
-                <div class="flex items-center gap-3">
-                    <a href="/login" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-[#0f2d59] hover:bg-[#163d75] text-white text-xs sm:text-sm font-bold rounded-full shadow-md shadow-[#0f2d59]/25 whitespace-nowrap transition-colors duration-200 active:scale-95">
-                        <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
+                <div class="flex items-center gap-2">
+                    <a href="/login" class="hidden sm:inline-flex items-center gap-2 px-4 py-1.5 bg-[#0f2d59] hover:bg-[#163d75] text-white text-xs sm:text-sm font-bold rounded-full shadow-md shadow-[#0f2d59]/25 whitespace-nowrap transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#0f2d59]/50">
+                        <i class="fa-solid fa-right-to-bracket text-[10px] sm:text-xs"></i>
                         <span>ចូលប្រើប្រព័ន្ធ</span>
                     </a>
-                    <button id="mobileMenuToggle" class="md:hidden shrink-0 p-2 text-slate-600 hover:text-[#0f2d59] rounded-lg transition-colors duration-200" aria-label="បើកម៉ិញ្ញាម">
+                    <button id="mobileMenuToggle" class="md:hidden shrink-0 p-2 text-slate-600 hover:text-[#0f2d59] rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#0f2d59]/50" aria-label="បើកម៉ិញ្ញាម" aria-expanded="false">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Mobile Navigation Drawer -->
-            <div class="md:hidden bg-white border-b border-slate-200 overflow-hidden transition-all max-h-0 duration-300" id="mobileMenu">
-                <div class="px-6 py-3 space-y-1 border-b border-slate-200 pb-3">
-                    <a href="#home" data-nav-link="home" class="nav-mobile-link is-active block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0f2d59] whitespace-nowrap">ទំព័រដើម</a>
-                    <a href="#library" data-nav-link="library" class="nav-mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0f2d59] whitespace-nowrap">បណ្ណាល័យ</a>
+            <div class="md:hidden bg-white border-t border-slate-200 overflow-hidden transition-all max-h-0 duration-300 ease-out" id="mobileMenu" aria-hidden="true">
+                <div class="px-4 py-4 space-y-2">
+                    <a href="#home" data-nav-link="home" class="nav-mobile-link is-active block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 bg-[#0f2d59]/10 text-[#0f2d59] whitespace-nowrap">ទំព័រដើម</a>
+                    <a href="#library" data-nav-link="library" class="nav-mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f2d59] transition-all duration-200 whitespace-nowrap">បណ្ណល័យ</a>
                     @guest
-                    <a href="#about" data-nav-link="about" class="nav-mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0f2d59] whitespace-nowrap">គោលបំណង</a>
+                    <a href="#about" data-nav-link="about" class="nav-mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f2d59] transition-all duration-200 whitespace-nowrap">គោលបំណង</a>
                     @else
-                    <a href="#about" data-nav-link="about" class="nav-mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0f2d59] whitespace-nowrap">គោលបំណង</a>
+                    <a href="#about" data-nav-link="about" class="nav-mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f2d59] transition-all duration-200 whitespace-nowrap">គោលបំណង</a>
                     @endguest
-                    <a href="#contact" data-nav-link="contact" class="nav-mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-[#0f2d59] whitespace-nowrap">ទំនាក់ទំនង</a>
+                    <a href="#contact" data-nav-link="contact" class="nav-mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0f2d59] transition-all duration-200 whitespace-nowrap">ទំនាក់ទំនង</a>
                 </div>
-                <div class="px-6 py-4">
-                    <a href="/login" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0f2d59] hover:bg-[#163d75] text-white text-xs sm:text-sm font-bold rounded-full shadow-md shadow-[#0f2d59]/25 whitespace-nowrap transition-colors duration-200 active:scale-95">
-                        <i class="fa-solid fa-right-to-bracket text-[12px]"></i>
+                <div class="px-4 py-4">
+                    <a href="/login" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#0f2d59] hover:bg-[#163d75] text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-[#0f2d59]/25 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#0f2d59]/50 whitespace-nowrap">
+                        <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
                         ចូលប្រើប្រព័ន្ធ
                     </a>
                 </div>
@@ -536,10 +539,10 @@
         <div class="absolute inset-0 z-0 pointer-events-none opacity-[0.03]" style="background-image: linear-gradient(rgba(15,23,42,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.02) 1px, transparent 1px); background-size: 60px 60px;"></div>
 
         <!-- Main Content Container -->
-        <div class="relative flex items-center justify-center px-4 h-[400px] overflow-hidden md:h-auto md:min-h-[520px] bg-slate-50/50">
+        <div class="relative flex items-center justify-center px-4 h-[360px] overflow-hidden md:h-auto md:min-h-[520px] bg-slate-50/50">
             
             <!-- Hero Orbit Stage: Single relative container for books + text -->
-            <div class="hero-orbit-stage relative z-20 w-full min-h-full px-0 py-0 sm:min-h-[500px] sm:px-6 sm:py-[60px]">
+            <div class="hero-orbit-stage relative z-20 w-full h-full px-0 py-0 sm:min-h-[500px] sm:px-6 sm:py-[60px]">
                 
                 <!-- Floating Books: 5 in top arc, 5 in bottom arc (positioned relative to .hero-orbit-stage) -->
                 <div class="absolute inset-0 pointer-events-none" id="floatingMiniBooks" aria-hidden="true">
@@ -549,26 +552,26 @@
                         // Top arc (5 books) - using top percentages
                         // Bottom arc (5 books) - using bottom percentages
                         $orbitPositions = [
-                            // Top arc - Book 1
-                            ['left' => '4%',  'top' => '22%', 'rotate' => '-16deg', 'delay' => '0s',    'duration' => '7s', 'z' => '10'],
-                            // Top arc - Book 2
-                            ['left' => '20%', 'top' => '6%',  'rotate' => '-9deg',  'delay' => '0.5s',  'duration' => '8s', 'z' => '10'],
-                            // Top arc - Book 3
-                            ['left' => '47%', 'top' => '2%',  'rotate' => '4deg',   'delay' => '1s',    'duration' => '7.5s', 'z' => '12', 'transform' => 'translateX(-50%)'],
-                            // Top arc - Book 4
-                            ['right' => '20%', 'top' => '6%',  'rotate' => '9deg',   'delay' => '1.5s',  'duration' => '8s', 'z' => '10'],
-                            // Top arc - Book 5
-                            ['right' => '4%',  'top' => '22%', 'rotate' => '16deg',  'delay' => '2s',    'duration' => '7s', 'z' => '10'],
-                            // Bottom arc - Book 6
-                            ['left' => '4%',  'bottom' => '20%', 'rotate' => '14deg',  'delay' => '2.5s', 'duration' => '7.5s', 'z' => '10'],
-                            // Bottom arc - Book 7
-                            ['left' => '20%', 'bottom' => '6%',  'rotate' => '-8deg',  'delay' => '3s',   'duration' => '8s', 'z' => '10'],
-                            // Bottom arc - Book 8
-                            ['left' => '47%', 'bottom' => '2%',  'rotate' => '-4deg',  'delay' => '3.5s', 'duration' => '7.5s', 'z' => '12', 'transform' => 'translateX(-50%)'],
-                            // Bottom arc - Book 9
-                            ['right' => '20%', 'bottom' => '6%',  'rotate' => '8deg',   'delay' => '4s',   'duration' => '8s', 'z' => '10'],
-                            // Bottom arc - Book 10
-                            ['right' => '4%',  'bottom' => '20%', 'rotate' => '-14deg', 'delay' => '4.5s', 'duration' => '7s', 'z' => '10'],
+                            // Top arc - Upper left
+                            ['left' => '4%',   'top' => '3%',   'rotate' => '-16deg', 'delay' => '0s',    'duration' => '7s', 'z' => '10'],
+                            // Top arc - Upper left-center
+                            ['left' => '24%',  'top' => '1%',   'rotate' => '-9deg',  'delay' => '0.5s',  'duration' => '8s', 'z' => '10'],
+                            // Top arc - Upper center
+                            ['left' => '50%',  'top' => '1%',   'rotate' => '4deg',   'delay' => '1s',    'duration' => '7.5s', 'z' => '12', 'transform' => 'translateX(-50%)'],
+                            // Top arc - Upper right-center
+                            ['right' => '24%', 'top' => '1%',   'rotate' => '9deg',   'delay' => '1.5s',  'duration' => '8s', 'z' => '10'],
+                            // Top arc - Upper right
+                            ['right' => '4%',  'top' => '3%',   'rotate' => '16deg',  'delay' => '2s',    'duration' => '7s', 'z' => '10'],
+                            // Bottom arc - Lower left
+                            ['left' => '4%',   'bottom' => '3%',  'rotate' => '14deg',  'delay' => '2.5s', 'duration' => '7.5s', 'z' => '10'],
+                            // Bottom arc - Lower left-center
+                            ['left' => '24%',  'bottom' => '1%', 'rotate' => '-8deg',  'delay' => '3s',   'duration' => '8s', 'z' => '10'],
+                            // Bottom arc - Lower center
+                            ['left' => '50%',  'bottom' => '1%', 'rotate' => '-4deg',  'delay' => '3.5s', 'duration' => '7.5s', 'z' => '12', 'transform' => 'translateX(-50%)'],
+                            // Bottom arc - Lower right-center
+                            ['right' => '24%', 'bottom' => '1%', 'rotate' => '8deg',   'delay' => '4s',   'duration' => '8s', 'z' => '10'],
+                            // Bottom arc - Lower right
+                            ['right' => '4%',  'bottom' => '3%', 'rotate' => '-14deg', 'delay' => '4.5s', 'duration' => '7s', 'z' => '10'],
                         ];
                     @endphp
                     @foreach($orbitBooks as $index => $book)
@@ -581,40 +584,44 @@
                         ?>
                         <a href="{{ $bookLink }}" 
                            class="orbit-book absolute"
-                           style="
-                               {{ isset($pos['left']) ? 'left: ' . $pos['left'] . ';' : '' }}
-                               {{ isset($pos['right']) ? 'right: ' . $pos['right'] . ';' : '' }}
-                               {{ isset($pos['top']) ? 'top: ' . $pos['top'] . ';' : '' }}
-                               {{ isset($pos['bottom']) ? 'bottom: ' . $pos['bottom'] . ';' : '' }}
-                               z-index: {{ $pos['z'] }};
-                               animation: floatOrbit {{ $pos['duration'] }} ease-in-out infinite;
-                               animation-delay: {{ $pos['delay'] }};
-                               transform-origin: center center;
-                               {{ isset($pos['transform']) ? 'transform: ' . $pos['transform'] . ';' : '' }}
-                           "
+                            style="
+                                {{ isset($pos['left']) ? 'left: ' . $pos['left'] . ';' : '' }}
+                                {{ isset($pos['right']) ? 'right: ' . $pos['right'] . ';' : '' }}
+                                {{ isset($pos['top']) ? 'top: ' . $pos['top'] . ';' : '' }}
+                                {{ isset($pos['bottom']) ? 'bottom: ' . $pos['bottom'] . ';' : '' }}
+                                {{ isset($pos['transform']) ? 'transform: ' . $pos['transform'] . ';' : '' }}
+                                z-index: {{ $pos['z'] }};
+                            "
                            title="{{ $book['title'] }}"
                            aria-label="{{ $book['title'] }} by {{ $book['author'] ?? 'Unknown' }}">
-                             <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
-                                 <img src="{{ $coverUrl }}" 
-                                      alt="{{ $book['title'] }}" 
-                                      loading="lazy"
-                                      referrerpolicy="no-referrer"
-                                      class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
-                                      onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
-                                <div class="orbit-book-glare"></div>
-                            </div>
+                              <div class="orbit-anime" style="
+                                  animation: floatOrbit {{ $pos['duration'] }} ease-in-out infinite;
+                                  animation-delay: {{ $pos['delay'] }};
+                              ">
+                                <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
+                                    <img src="{{ $coverUrl }}" 
+                                         alt="{{ $book['title'] }}" 
+                                         loading="lazy"
+                                         referrerpolicy="no-referrer"
+                                         class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
+                                         onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
+                                    <div class="orbit-book-glare"></div>
+                                </div>
+                              </div>
                         </a>
                     @endforeach
                 </div>
 
                 <!-- CENTER: Text Content (z-30, above books) -->
-                <div class="relative z-20 flex flex-col items-center justify-center text-center min-h-0 sm:min-h-[280px] gap-4 sm:gap-6">
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-2 sm:mb-4 tracking-tight">
-                        Explore. Learn. <span class="bg-gradient-to-r from-[#0f2d59] to-blue-600 bg-clip-text text-transparent">Grow.</span>
-                    </h1>
-                    <p class="hidden md:block text-sm sm:text-xl text-slate-600 font-medium khmer-text leading-relaxed max-w-xl mx-auto">
-                        ស្វែងរកចំណេះដឹងថ្មីៗតាមរយៈសៀវភៅ និងឯកសារសិក្សាឌីជីថល ដោយងាយស្រួល គ្រប់ពេលវេលា និង<span class="text-[#0f2d59] font-semibold">ឥតគិតថ្លៃ</span>។
-                    </p>
+                <div class="relative z-30 flex-1 h-full flex flex-col items-center justify-center text-center min-h-0 px-4">
+                    <div class="hero-center flex flex-col items-center justify-center text-center gap-4 sm:gap-6">
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-2 sm:mb-4 tracking-tight">
+                            Explore. Learn. <span class="bg-gradient-to-r from-[#0f2d59] to-blue-600 bg-clip-text text-transparent">Grow.</span>
+                        </h1>
+                        <p class="hidden md:block text-sm sm:text-xl text-slate-600 font-medium khmer-text leading-relaxed max-w-xl mx-auto">
+                            ស្វែងរកចំណេះដឹងថ្មីៗតាមរយៈសៀវភៅ និងឯកសារសិក្សាឌីជីថល ដោយងាយស្រួល គ្រប់ពេលវេលា និង<span class="text-[#0f2d59] font-semibold">ឥតគិតថ្លៃ</span>។
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -704,7 +711,7 @@
                     <i class="fa-solid fa-copyright text-[10px]"></i>
                     គោលបំណង និងការគោរពសិទ្ធិ
                 </div>
-                <h2 class="text-4xl sm:text-5xl font-bold text-brand-900 khmer-text leading-tight mb-4 sm:mb-6 tracking-tight">ការគោរពសិទ្ធិអ្នកនិពន្ធ និងម្ចាស់ស្នាដៃ</h2>
+                <h2 class="text-[22px] sm:text-[26px] md:text-[32px] font-bold text-brand-900 khmer-text leading-[1.6] md:leading-[1.5] mb-4 sm:mb-6 px-4 max-w-full">ការគោរពសិទ្ធិអ្នកនិពន្ធ និងម្ចាស់ស្នាដៃ</h2>
 
                 <div class="space-y-4 text-left sm:text-center">
                     <p class="text-sm sm:text-base leading-relaxed">
@@ -776,15 +783,55 @@
         }
 
         // Mobile menu toggle
-        document.getElementById('mobileMenuToggle')?.addEventListener('click', function() {
-            const menu = document.getElementById('mobileMenu');
-            const currentHeight = menu.style.maxHeight;
-            if (currentHeight && currentHeight !== '0px') {
-                menu.style.maxHeight = '0';
-            } else {
-                menu.style.maxHeight = menu.scrollHeight + 'px';
-            }
-        });
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        if (mobileMenuToggle && mobileMenu) {
+            mobileMenuToggle.addEventListener('click', function() {
+                const isOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+                mobileMenuToggle.setAttribute('aria-expanded', !isOpen);
+                mobileMenu.setAttribute('aria-hidden', isOpen);
+                document.body.style.overflow = isOpen ? '' : 'hidden';
+
+                if (!isOpen) {
+                    mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+                } else {
+                    mobileMenu.style.maxHeight = '0';
+                }
+            });
+
+            // Close menu when clicking a nav link
+            mobileMenu.querySelectorAll('[data-nav-link]').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                    mobileMenu.setAttribute('aria-hidden', 'true');
+                    mobileMenu.style.maxHeight = '0';
+                    document.body.style.overflow = '';
+                });
+            });
+
+            // Close menu on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mobileMenuToggle.getAttribute('aria-expanded') === 'true') {
+                    mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                    mobileMenu.setAttribute('aria-hidden', 'true');
+                    mobileMenu.style.maxHeight = '0';
+                    document.body.style.overflow = '';
+                }
+            });
+        }
+
+        // Header scroll shadow
+        const mainHeader = document.getElementById('mainHeader');
+        if (mainHeader) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 10) {
+                    mainHeader.classList.add('shadow-md');
+                } else {
+                    mainHeader.classList.remove('shadow-md');
+                }
+            });
+        }
 
         // Active navigation pill tracking
         (function () {
