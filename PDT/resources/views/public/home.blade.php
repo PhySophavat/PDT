@@ -406,7 +406,7 @@
             align-items: center;
         }
 
-        /* Responsive: Floating Mini Books (10 books in oval frame - top & bottom arcs) */
+        /* Responsive: Floating Mini Books — mobile-first (all visible, evenly framing centered headline) */
         @media (max-width: 1024px) {
             .orbit-book .orbit-book-cover {
                 width: 72px;
@@ -414,44 +414,28 @@
             }
         }
 
-        @media (max-width: 768px) {
-            /* Hide inner books on mobile: keep corners (1, 5, 6, 10) + top-center (3) + bottom-center (8) */
-            #floatingMiniBooks .orbit-book:nth-child(2),
-            #floatingMiniBooks .orbit-book:nth-child(4),
-            #floatingMiniBooks .orbit-book:nth-child(7),
-            #floatingMiniBooks .orbit-book:nth-child(9) {
-                display: none;
-            }
+        @media (max-width: 767px) {
+            /* Mobile: all books visible, sized w-16 to w-20, at outer edges framing center text */
             .orbit-book .orbit-book-cover {
-                width: 52px;
-                height: 72px;
+                width: 64px !important;
+                height: 76px !important;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                opacity: 0.85;
             }
-        }
-
-        @media (max-width: 480px) {
-            /* On very small screens, keep only 4 corners */
-            #floatingMiniBooks .orbit-book:nth-child(3),
-            #floatingMiniBooks .orbit-book:nth-child(8) {
-                display: none;
+            .hero-orbit-stage {
+                min-h-full !important;
             }
-            .orbit-book .orbit-book-cover {
-                width: 46px;
-                height: 64px;
-            }
-        }
-
-        @media (max-width: 640px) {
-            /* Keep the mobile hero compact and free of overlapping decorations */
-            #floatingMiniBooks {
-                display: none;
-            }
-        }
-
-        @media (max-width: 360px) {
-            .orbit-book .orbit-book-cover {
-                width: 40px;
-                height: 56px;
-            }
+            /* Books positioned at outer edges around centered headline (400px mobile height) */
+            #floatingMiniBooks .orbit-book:nth-child(1) { left: 1% !important; top: 14% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(2) { left: 10% !important; top: 6% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(3) { left: 50% !important; top: 4% !important; transform: translateX(-50%) !important; }
+            #floatingMiniBooks .orbit-book:nth-child(4) { right: 10% !important; top: 6% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(5) { right: 1% !important; top: 14% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(6) { left: 1% !important; bottom: 14% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(7) { left: 10% !important; bottom: 6% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(8) { left: 50% !important; bottom: 4% !important; transform: translateX(-50%) !important; }
+            #floatingMiniBooks .orbit-book:nth-child(9) { right: 10% !important; bottom: 6% !important; }
+            #floatingMiniBooks .orbit-book:nth-child(10) { right: 1% !important; bottom: 14% !important; }
         }
 
         /* Smooth scroll for anchor links */
@@ -552,10 +536,10 @@
         <div class="absolute inset-0 z-0 pointer-events-none opacity-[0.03]" style="background-image: linear-gradient(rgba(15,23,42,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.02) 1px, transparent 1px); background-size: 60px 60px;"></div>
 
         <!-- Main Content Container -->
-        <div class="relative z-10 flex flex-col items-center justify-center px-4 pt-8 pb-8 sm:min-h-[55vh] sm:min-h-[440px] sm:px-6 lg:px-8 sm:py-14">
+        <div class="relative flex items-center justify-center px-4 h-[400px] overflow-hidden md:h-auto md:min-h-[520px] bg-slate-50/50">
             
             <!-- Hero Orbit Stage: Single relative container for books + text -->
-            <div class="hero-orbit-stage relative z-20 w-full max-w-[1120px] px-0 py-0 sm:min-h-[500px] sm:px-6 sm:py-[60px]">
+            <div class="hero-orbit-stage relative z-20 w-full min-h-full px-0 py-0 sm:min-h-[500px] sm:px-6 sm:py-[60px]">
                 
                 <!-- Floating Books: 5 in top arc, 5 in bottom arc (positioned relative to .hero-orbit-stage) -->
                 <div class="absolute inset-0 pointer-events-none" id="floatingMiniBooks" aria-hidden="true">
@@ -624,11 +608,11 @@
                 </div>
 
                 <!-- CENTER: Text Content (z-30, above books) -->
-                <div class="relative z-30 flex flex-col items-center justify-center text-center min-h-0 sm:min-h-[280px]">
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-4 tracking-tight">
+                <div class="relative z-20 flex flex-col items-center justify-center text-center min-h-0 sm:min-h-[280px] gap-4 sm:gap-6">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 khmer-text leading-tight mb-2 sm:mb-4 tracking-tight">
                         Explore. Learn. <span class="bg-gradient-to-r from-[#0f2d59] to-blue-600 bg-clip-text text-transparent">Grow.</span>
                     </h1>
-                    <p class="text-sm sm:text-xl text-slate-600 font-medium khmer-text leading-relaxed max-w-xl mx-auto">
+                    <p class="hidden md:block text-sm sm:text-xl text-slate-600 font-medium khmer-text leading-relaxed max-w-xl mx-auto">
                         ស្វែងរកចំណេះដឹងថ្មីៗតាមរយៈសៀវភៅ និងឯកសារសិក្សាឌីជីថល ដោយងាយស្រួល គ្រប់ពេលវេលា និង<span class="text-[#0f2d59] font-semibold">ឥតគិតថ្លៃ</span>។
                     </p>
                 </div>
@@ -637,23 +621,23 @@
     </section>
 
     <!-- ============ QUICK STATS BAR ============ -->
-    <section class="py-12 bg-white border-y border-black/5">
-        <div class="max-w-5xl mx-auto px-6">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div class="flex flex-col items-center justify-center text-center py-10 px-6 rounded-3xl bg-[#f5f5f7] border border-black/5 transition duration-300 hover:bg-[#ededf0]">
-                    <i class="fa-solid fa-book text-[#86868b] text-xl sm:text-2xl mb-4"></i>
-                    <div class="text-[#1d1d1f] text-4xl sm:text-5xl font-semibold tracking-tight">{{ $stats['books_formatted'] }}</div>
-                    <div class="text-[#6e6e73] text-sm sm:text-base font-medium mt-2">សៀវភៅឌីជីថល</div>
+    <section class="py-4 sm:py-12 bg-white border-y border-black/5 dark:bg-[#0B0D12]">
+        <div class="max-w-5xl mx-auto px-2 sm:px-6">
+            <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                <div class="flex flex-col items-center justify-center text-center py-2 sm:py-4 px-2 sm:px-6 rounded-2xl sm:rounded-3xl bg-[#f5f5f7] dark:bg-white/[0.03] border border-black/5 dark:border-white/10 sm:transition duration-300 sm:hover:bg-[#ededf0]">
+                    <i class="fa-solid fa-book text-[#86868b] text-lg sm:text-xl mb-1 sm:mb-2 dark:text-slate-400"></i>
+                    <div class="text-[#1d1d1f] text-xl sm:text-4xl font-bold tracking-tight dark:text-white">{{ $stats['books_formatted'] }}</div>
+                    <div class="text-[#6e6e73] text-[11px] sm:text-sm font-medium mt-0.5 sm:mt-2 dark:text-slate-400 leading-tight">សៀវភៅឌីជីថល</div>
                 </div>
-                <div class="flex flex-col items-center justify-center text-center py-10 px-6 rounded-3xl bg-[#f5f5f7] border border-black/5 transition duration-300 hover:bg-[#ededf0]">
-                    <i class="fa-solid fa-users text-[#86868b] text-xl sm:text-2xl mb-4"></i>
-                    <div class="text-[#1d1d1f] text-4xl sm:text-5xl font-semibold tracking-tight">{{ $stats['students_formatted'] }}</div>
-                    <div class="text-[#6e6e73] text-sm sm:text-base font-medium mt-2">សិស្សានុសិស្ស</div>
+                <div class="flex flex-col items-center justify-center text-center py-2 sm:py-4 px-2 sm:px-6 rounded-2xl sm:rounded-3xl bg-[#f5f5f7] dark:bg-white/[0.03] border border-black/5 dark:border-white/10 sm:transition duration-300 sm:hover:bg-[#ededf0]">
+                    <i class="fa-solid fa-users text-[#86868b] text-lg sm:text-xl mb-1 sm:mb-2 dark:text-slate-400"></i>
+                    <div class="text-[#1d1d1f] text-xl sm:text-4xl font-bold tracking-tight dark:text-white">{{ $stats['students_formatted'] }}</div>
+                    <div class="text-[#6e6e73] text-[11px] sm:text-sm font-medium mt-0.5 sm:mt-2 dark:text-slate-400 leading-tight">សិស្សានុសិស្ស</div>
                 </div>
-                <div class="flex flex-col items-center justify-center text-center py-10 px-6 rounded-3xl bg-[#f5f5f7] border border-black/5 transition duration-300 hover:bg-[#ededf0]">
-                    <i class="fa-solid fa-circle-check text-[#0071e3] text-xl sm:text-2xl mb-4"></i>
-                    <div class="text-[#1d1d1f] text-4xl sm:text-5xl font-semibold tracking-tight">100%</div>
-                    <div class="text-[#6e6e73] text-sm sm:text-base font-medium mt-2">ឥតគិតថ្លៃ</div>
+                <div class="flex flex-col items-center justify-center text-center py-2 sm:py-4 px-2 sm:px-6 rounded-2xl sm:rounded-3xl bg-[#f5f5f7] dark:bg-white/[0.03] border border-black/5 dark:border-white/10 sm:transition duration-300 sm:hover:bg-[#ededf0]">
+                    <i class="fa-solid fa-circle-check text-[#0071e3] text-lg sm:text-xl mb-1 sm:mb-2 dark:text-blue-400"></i>
+                    <div class="text-[#1d1d1f] text-xl sm:text-4xl font-bold tracking-tight dark:text-white">100%</div>
+                    <div class="text-[#6e6e73] text-[11px] sm:text-sm font-medium mt-0.5 sm:mt-2 dark:text-slate-400 leading-tight">ឥតគិតថ្លៃ</div>
                 </div>
             </div>
         </div>
@@ -664,7 +648,7 @@
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 sm:mb-12">
                 <div>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-brand-900 khmer-text mb-3 tracking-tight">សៀវភៅឌីជីថលពេញនិយម</h2>
+                    <h2 class="text-[22px] sm:text-[26px] md:text-[32px] font-bold text-brand-900 khmer-text mb-3 leading-[1.6] md:leading-[1.5] px-4 max-w-full">សៀវភៅឌីជីថលពេញនិយម</h2>
                     <p class="text-brand-500 text-sm sm:text-base">សៀវភៅ និងឯកសារអប់រំអនឡាញដែលមានអ្នកអានច្រើនបំផុត។</p>
                 </div>
 @guest
@@ -677,27 +661,27 @@
                     </a>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5" id="bookGrid" role="tabpanel">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" id="bookGrid" role="tabpanel">
                 @foreach($featured_books as $book)
-<div class="book-card card h-full flex flex-col overflow-hidden group" data-subject="{{ $book['grade'] ?: 'និងកីឡា' }}">
-                    <img src="{{ $book['cover_image'] ? '/api/library/image-proxy?url=' . urlencode($book['cover_image']) : 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover' }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full aspect-[4/5] object-cover bg-gradient-to-br from-slate-100 to-slate-100/80">
-                    <div class="p-3 sm:p-6 flex-1 flex flex-col">
-                        <span class="text-[10px] sm:text-xs font-medium text-navy uppercase tracking-wider block mb-2">{{ $book['grade'] ?: 'និងកីឡា' }}</span>
-                        <h3 class="text-sm sm:text-base font-semibold text-brand-900 line-clamp-2 leading-tight mb-3 break-words group-hover:text-navy transition-colors">{{ $book['title'] }}</h3>
-                        <p class="text-xs text-brand-500">{{ $book['author'] ?: 'អ្នកនិពន្ធគ្រូបង្រៀន' }}</p>
-                        @auth
-                            <a href="{{ $book['link'] }}#book-{{ $book['id'] }}" class="inline-flex mt-auto w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold hover:bg-blue-900 hover:text-white hover:border-blue-900 transition-all duration-200 active:scale-[0.98]">
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                អានបានក្នុងបណ្ណល័យ
-                            </a>
-                        @else
-                            <a href="/login?redirect=/library#book-{{ $book['id'] }}" class="inline-flex mt-auto w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold hover:bg-blue-900 hover:text-white hover:border-blue-900 transition-all duration-200 active:scale-[0.98]">
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                ចូលដើម្បីអាន
-                            </a>
-                        @endauth
-                    </div>
-                </div>
+                    @php
+                        $bookLink = auth()->check() ? (($book['link'] ?? '/library') . '#book-' . $book['id']) : '/login?redirect=/library#book-' . $book['id'];
+                    @endphp
+                    <a href="{{ $bookLink }}" class="block h-full">
+                        <div class="book-card card h-full flex flex-col overflow-hidden group" data-subject="{{ $book['grade'] ?: 'និងកីឡា' }}">
+                            <div class="relative aspect-[3/4] w-full rounded-lg overflow-hidden border-b border-slate-100 dark:border-white/10 bg-gradient-to-br from-slate-100 to-slate-100/80 group-hover:border-blue-200/50 dark:group-hover:border-blue-900/30 transition-colors">
+                                <img src="{{ $book['cover_image'] ? '/api/library/image-proxy?url=' . urlencode($book['cover_image']) : 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover' }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
+                                <span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold bg-slate-900/75 text-white rounded-md backdrop-blur-sm dark:bg-white/90 dark:text-slate-900">{{ $book['grade'] ?: 'និងកីឡា' }}</span>
+                            </div>
+                            <div class="p-2.5 flex-1 flex flex-col">
+                                <h3 class="text-[13px] font-semibold text-brand-900 dark:text-white line-clamp-2 leading-snug mb-2 group-hover:text-navy dark:group-hover:text-blue-400 transition-colors">{{ $book['title'] }}</h3>
+                                <p class="truncate text-[11px] text-slate-500 dark:text-slate-400 mb-2">{{ $book['author'] ?: 'អ្នកនិពន្ធគ្រូបង្រៀន' }}</p>
+                                <span class="mt-auto h-8 w-full rounded-lg bg-blue-50 text-blue-600 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-blue-600 hover:text-white transition-colors">
+                                    <i class="fa-solid fa-book-open-reader text-[10px]"></i>
+                                    អាន
+                                </span>
+                            </div>
+                        </div>
+                    </a>
                 @endforeach
                 @if(empty($featured_books))
                     <div class="col-span-full py-16 text-center card">
@@ -748,37 +732,34 @@
     </section>
 
     <!-- ============ FOOTER ============ -->
-    <footer class="bg-slate-100 border-t border-slate-200 py-8 px-4 sm:py-16 sm:px-0">
-        <div class="max-w-7xl mx-auto px-0 sm:px-6">
-            <div class="flex flex-col space-y-6 md:grid md:grid-cols-3 md:gap-10 md:space-y-0 mb-12 sm:mb-16">
-                <div class="col-span-1 md:col-span-1">
-                    <div class="flex items-center gap-2 mb-5">
+    <footer class="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0B0D12] py-6 sm:py-8 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto">
+            <!-- Brand + Navigation -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-6 sm:mb-8">
+                <div class="flex flex-col items-center sm:items-start gap-2.5 text-center sm:text-left">
+                    <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 bg-navy rounded-xl flex items-center justify-center text-white">
                             <i class="fa-solid fa-school text-xs sm:text-sm"></i>
                         </div>
-                        <div class="text-base sm:text-lg font-bold text-brand-900 khmer-text whitespace-nowrap">{{ $school_name }}</div>
-                    </div>
-                    <p class="text-sm text-brand-500 leading-relaxed max-w-sm">
-                        ប្រព័ន្ធគ្រប់គ្រងសាលារៀន និងបណ្ណាល័យ សម្រាប់សិស្សានុសិស្ស លោកគ្រូ អ្នកគ្រូ និងការសិក្សាស្រាវជ្រាវនៅសាលារៀន ជំនាន់ថ្មី។
-                    </p>
-                </div>
-                <div class="col-span-1 md:col-span-1">
-                    <h4 class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider mb-6 whitespace-nowrap">មេនុយប្រើប្រាស់</h4>
-                    <ul class="space-y-3">
-                        <li><a href="#home" class="text-sm text-brand-500 hover:text-navy transition-colors whitespace-nowrap">ទំព័រដើម</a></li>
-                        <li><a href="#library" class="text-sm text-brand-500 hover:text-navy transition-colors whitespace-nowrap">បណ្ណាល័យ</a></li>
-                        <li><a href="#about" class="text-sm text-brand-500 hover:text-navy transition-colors whitespace-nowrap">គោលបំណង</a></li>
-                        <li><a href="/login" class="text-sm text-brand-500 hover:text-navy transition-colors whitespace-nowrap">ចូលប្រើប្រព័ន្ធ</a></li>
-                    </ul>
-                </div>
-                <!-- Right: Contact section + Social icons (left-aligned) -->
-                <div id="contact" class="col-span-1 md:col-span-1 flex flex-col gap-6">
-                    <div class="space-y-3 w-full">
-                        <h4 class="text-[10px] sm:text-xs font-bold text-brand-700 uppercase tracking-wider mb-6 whitespace-nowrap">ទំនាក់ទំនង</h4>
-                        <div class="flex items-start gap-3 min-w-0 text-sm text-brand-500/60">
-                            <span class="break-words">មិនទាន់ដាក់បង្ហាញ</span>
+                        <div class="flex flex-col">
+                            <div class="text-sm font-semibold text-slate-900 dark:text-white khmer-text whitespace-nowrap">{{ $school_name }}</div>
+                            <div class="text-[11px] tracking-wider text-slate-500 dark:text-zinc-400 uppercase">{{ $school_name_en }}</div>
                         </div>
                     </div>
+                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-6 justify-center sm:justify-end">
+                    <a href="#home" class="text-xs sm:text-sm text-slate-600 hover:text-blue-600 transition-colors">ទំព័រដើម</a>
+                    <a href="#library" class="text-xs sm:text-sm text-slate-600 hover:text-blue-600 transition-colors">បណ្ណល័យ</a>
+                    <a href="#about" class="text-xs sm:text-sm text-slate-600 hover:text-blue-600 transition-colors">គោលបំណង</a>
+                    <a href="/login" class="text-xs sm:text-sm text-slate-600 hover:text-blue-600 transition-colors">ចូលប្រើប្រព័ន្ធ</a>
+                </nav>
+            </div>
+
+            <!-- Copyright bar -->
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-zinc-500 text-center sm:text-left">
+                    <span>© {{ date('Y') }} {{ $school_name }}. All rights reserved.</span>
+                    <span>ក្រោយអាននៅលើ Sala Portal</span>
                 </div>
             </div>
         </div>

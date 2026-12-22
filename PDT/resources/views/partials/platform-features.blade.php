@@ -59,7 +59,7 @@ $salaFeatures = [
             <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#0f2d59]/15 bg-[#0f2d59]/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0f2d59]">
                 <i class="fa-solid fa-sparkles text-[10px]"></i> មុខងារពិសេស
             </span>
-            <h2 class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-[#0f172a] khmer-text sm:text-4xl lg:text-5xl">
+            <h2 class="mb-4 text-[22px] sm:text-[26px] md:text-[32px] font-bold text-[#0f172a] khmer-text leading-[1.6] md:leading-[1.5] px-4 max-w-full">
                 មុខងារពិសេសរបស់ Sala Portal
             </h2>
             <p class="mx-auto max-w-2xl text-base font-medium leading-relaxed text-slate-600 khmer-text sm:text-lg">
