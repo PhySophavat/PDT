@@ -93,17 +93,14 @@ class TimetableController extends Controller
         try {
             $teacherId = $validated['teacher_id'] ?? null;
 
-            // 1. Conflict Check: Teacher schedule conflict on the same day & overlapping time
+            // 1. Conflict Check: Teacher schedule conflict on the same day & overlapping time.
+            // Strict bounds: only reject when ranges truly overlap, not when one ends where the other starts.
             $teacherConflict = $teacherId
                 ? Timetable::where('teacher_id', $teacherId)
                     ->where('day_of_week', $validated['day_of_week'])
                     ->where(function ($q) use ($validated) {
-                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhere(function ($sub) use ($validated) {
-                              $sub->where('start_time', '<=', $validated['start_time'])
-                                  ->where('end_time', '>=', $validated['end_time']);
-                          });
+                        $q->where('start_time', '<', $validated['end_time'])
+                          ->where('end_time', '>', $validated['start_time']);
                     })
                     ->first()
                 : null;
@@ -117,8 +114,8 @@ class TimetableController extends Controller
                 $roomConflict = Timetable::where('room_number', $validated['room_number'])
                     ->where('day_of_week', $validated['day_of_week'])
                     ->where(function ($q) use ($validated) {
-                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                        $q->where('start_time', '<', $validated['end_time'])
+                          ->where('end_time', '>', $validated['start_time']);
                     })
                     ->first();
 
@@ -211,12 +208,8 @@ class TimetableController extends Controller
                     ->where('day_of_week', $validated['day_of_week'])
                     ->where('id', '!=', $timetable->id)
                     ->where(function ($q) use ($validated) {
-                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhere(function ($sub) use ($validated) {
-                              $sub->where('start_time', '<=', $validated['start_time'])
-                                  ->where('end_time', '>=', $validated['end_time']);
-                          });
+                        $q->where('start_time', '<', $validated['end_time'])
+                          ->where('end_time', '>', $validated['start_time']);
                     })
                     ->first()
                 : null;
@@ -230,8 +223,8 @@ class TimetableController extends Controller
                     ->where('day_of_week', $validated['day_of_week'])
                     ->where('id', '!=', $timetable->id)
                     ->where(function ($q) use ($validated) {
-                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                        $q->where('start_time', '<', $validated['end_time'])
+                          ->where('end_time', '>', $validated['start_time']);
                     })
                     ->first();
 

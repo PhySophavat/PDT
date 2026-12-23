@@ -102,6 +102,166 @@ class TimetableOptionalTeacherTest extends TestCase
         $res->assertStatus(422)->assertJson(['success' => false]);
     }
 
+    public function test_api_store_rejects_overlapping_period_for_same_teacher_and_class(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $teacher = Teacher::create([
+            'name_khmer' => 'គ្រូ បង្រៀន',
+            'name_latin' => 'Test Teacher',
+        ]);
+        $this->actingAsApi($this->makeUser());
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $res = $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '07:30',
+            'end_time' => '08:30',
+        ]));
+
+        $res->assertStatus(422)->assertJson(['success' => false]);
+    }
+
+    public function test_api_store_allows_back_to_back_period_for_same_teacher_and_class(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $teacher = Teacher::create([
+            'name_khmer' => 'គ្រូ បង្រៀន',
+            'name_latin' => 'Test Teacher',
+        ]);
+        $this->actingAsApi($this->makeUser());
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseCount('timetables', 2);
+    }
+
+    public function test_web_store_allows_back_to_back_period_for_same_teacher_and_class(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $teacher = Teacher::create([
+            'name_khmer' => 'គ្រូ បង្រៀន',
+            'name_latin' => 'Test Teacher',
+        ]);
+        $this->actingAs($this->makeAdmin())->withSession(['session_version' => 0]);
+
+        $this->post('/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+            'room_number' => '12F-A',
+        ]))->assertRedirect();
+
+        $this->post('/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+            'room_number' => '12F-B',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseCount('timetables', 2);
+        $this->assertDatabaseHas('timetables', [
+            'class_name' => '12F',
+            'teacher_id' => $teacher->id,
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]);
+    }
+
+    public function test_web_update_excludes_current_record_and_enforces_strict_overlap(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $teacher = Teacher::create([
+            'name_khmer' => 'គ្រូ បង្រៀន',
+            'name_latin' => 'Test Teacher',
+        ]);
+        $this->actingAs($this->makeAdmin())->withSession(['session_version' => 0]);
+
+        $payload = [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'Test Teacher',
+            'day_of_week' => 'ច័ន្ទ',
+            'room_number' => '12F-A',
+        ];
+
+        Timetable::create(array_merge($payload, ['start_time' => '07:00', 'end_time' => '08:00']));
+        $second = Timetable::create(array_merge($payload, [
+            'room_number' => '12F-B',
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]));
+
+        // Updating the second record to its own slot must not conflict with itself.
+        $this->put("/timetables/{$second->id}", array_merge($payload, [
+            'room_number' => '12F-B',
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]))->assertRedirect();
+        $this->assertDatabaseHas('timetables', [
+            'id' => $second->id,
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]);
+
+        // A real overlap with the other record must be rejected.
+        $this->put("/timetables/{$second->id}", array_merge($payload, [
+            'room_number' => '12F-B',
+            'start_time' => '07:30',
+            'end_time' => '08:30',
+        ]))->assertRedirect()->assertSessionHas('error');
+        $this->assertDatabaseHas('timetables', [
+            'id' => $second->id,
+            'start_time' => '08:00',
+            'end_time' => '09:00',
+        ]);
+
+        // Back-to-back after the other record must be allowed.
+        $this->put("/timetables/{$second->id}", array_merge($payload, [
+            'room_number' => '12F-B',
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]))->assertRedirect();
+        $this->assertDatabaseHas('timetables', [
+            'id' => $second->id,
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]);
+    }
+
     private function makeAdmin(): User
     {
         $user = $this->makeUser();

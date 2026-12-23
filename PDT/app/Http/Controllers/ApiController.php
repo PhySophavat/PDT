@@ -4572,13 +4572,14 @@ class ApiController extends Controller
         try {
             $teacherId = $validated['teacher_id'] ?? null;
 
-            // Conflict check on teacher (skipped when the teacher is free text / not provided)
+            // Conflict check on teacher (skipped when the teacher is free text / not provided).
+            // Strict bounds: reject only when ranges truly overlap, so back-to-back periods are allowed.
             $teacherConflict = $teacherId
                 ? Timetable::where('teacher_id', $teacherId)
                     ->where('day_of_week', $validated['day_of_week'])
                     ->where(function ($q) use ($validated) {
-                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                        $q->where('start_time', '<', $validated['end_time'])
+                          ->where('end_time', '>', $validated['start_time']);
                     })
                     ->first()
                 : null;
