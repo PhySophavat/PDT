@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
+use App\Mail\GoogleRegistrationReceivedMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Laravel\Socialite\Facades\Socialite;
@@ -204,6 +207,36 @@ class GoogleAuthController extends Controller
             $this->establishSession($request, $result['user']);
 
             return redirect('/')->with('success', 'សូមស្វាគមន៍ប្អូន! អ្នកបានចូលប្រព័ន្ធដោយជោគជ័យ។');
+        }
+
+        $newUser = $result['user'];
+        $newStudent = $result['student'] ?? null;
+
+        if ($newUser->wasRecentlyCreated && $newStudent !== null) {
+            $mailDiagnosticContext = [
+                'mailable' => GoogleRegistrationReceivedMail::class,
+                'recipient' => $newUser->email,
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'port' => config('mail.mailers.smtp.port'),
+                'encryption' => config('mail.mailers.smtp.encryption'),
+                'from' => config('mail.from.address'),
+                'queue' => config('queue.default'),
+                'has_smtp_password' => !empty((string) config('mail.mailers.smtp.password')),
+            ];
+
+            try {
+                Log::info('[mail-diagnostic] Google registration acknowledgement triggered', $mailDiagnosticContext);
+                Mail::to($newUser->email)->send(new GoogleRegistrationReceivedMail($newUser, $newStudent->grade));
+                Log::info('[mail-diagnostic] Google registration acknowledgement handed off to SMTP server', $mailDiagnosticContext);
+            } catch (\Throwable $e) {
+                Log::error('[mail-diagnostic] Failed to send Google registration acknowledgement', $mailDiagnosticContext + [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'previous_exception' => $e->getPrevious() ? get_class($e->getPrevious()) : null,
+                    'previous_message' => $e->getPrevious()?->getMessage(),
+                ]);
+            }
         }
 
         return redirect()->route('login')->with('success',

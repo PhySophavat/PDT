@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\GoogleRegistrationReceivedMail;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
 use Tests\TestCase;
@@ -138,6 +140,28 @@ class GoogleRegistrationApprovalTest extends TestCase
         $this->assertNull($student->gender);
 
         $this->assertNull(session('pending_google_user'));
+    }
+
+    public function test_complete_registration_sends_registration_acknowledgement(): void
+    {
+        Mail::fake();
+
+        $this->mockGoogleUser();
+        $this->get('/auth/google/callback')->assertRedirect(route('google.select-class'));
+
+        $class = SchoolClass::ordered()->first();
+
+        $response = $this->post(route('google.complete-registration'), [
+            'class_id' => $class->id,
+        ]);
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success');
+
+        Mail::assertSent(GoogleRegistrationReceivedMail::class, function (GoogleRegistrationReceivedMail $mail) {
+            return $mail->user->email === 'new.student@gmail.com'
+                && $mail->grade === '7A';
+        });
     }
 
     public function test_complete_registration_requires_class(): void
