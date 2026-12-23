@@ -102,7 +102,12 @@ class GoogleRegistrationApprovalTest extends TestCase
         $response->assertSee('csrf-token', false);
 
         $firstClass = SchoolClass::ordered()->first();
-        $response->assertSee('value="' . $firstClass->id . '"', false);
+        $response->assertSee('data-class-id="' . $firstClass->id . '"', false);
+        $response->assertSee('name="class_id"', false);
+        $response->assertSee('role="combobox"', false);
+        $response->assertSee('aria-haspopup="listbox"', false);
+        $response->assertSee('max-height: 280px', false);
+        $response->assertSee('សូមជ្រើសរើសថ្នាក់រៀនដែលអ្នកចង់ចូលរៀន', false);
     }
 
     public function test_complete_registration_creates_pending_user_and_student(): void

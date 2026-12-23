@@ -110,6 +110,9 @@ class GoogleAuthController extends Controller
             ->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
+                'grade' => $c->grade,
+                'section' => $c->section,
+                'room_number' => $c->room_number,
                 'label' => trim($c->name . ' · ថ្នាក់ ' . $c->grade . ($c->section ? ' ផ្សេងទៅសាលា ' . $c->section : '')),
             ]);
 
