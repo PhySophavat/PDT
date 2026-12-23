@@ -27,6 +27,15 @@ class GoogleAuthController extends Controller
      */
     public function redirect(): RedirectResponse
     {
+        $clientId = config('services.google.client_id');
+        $redirectUri = config('services.google.redirect');
+
+        if (blank($clientId) || blank($redirectUri)) {
+            return redirect()->route('login')->with('error',
+                'Google login is not configured on the server. Please set GOOGLE_CLIENT_ID and GOOGLE_REDIRECT_URI.'
+            );
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
