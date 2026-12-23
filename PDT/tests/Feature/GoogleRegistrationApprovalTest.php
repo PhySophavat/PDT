@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Mockery;
 use Tests\TestCase;
 
@@ -211,6 +212,48 @@ class GoogleRegistrationApprovalTest extends TestCase
 
         $response->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_invalid_oauth_state_falls_back_to_stateless_callback(): void
+    {
+        $user = User::create([
+            'name' => 'Stateless Student',
+            'email' => 'stateless@gmail.com',
+            'password' => 'irrelevant',
+            'status' => 'active',
+            'is_approved' => true,
+        ]);
+
+        $googleUser = new class
+        {
+            public function getId(): string { return 'google-stateless'; }
+            public function getEmail(): string { return 'stateless@gmail.com'; }
+            public function getName(): string { return 'Stateless Student'; }
+            public function getAvatar(): ?string { return null; }
+        };
+
+        $normalDriver = Mockery::mock();
+        $normalDriver->shouldReceive('user')
+            ->andThrow(new InvalidStateException());
+
+        $statelessDriver = Mockery::mock();
+        $statelessDriver->shouldReceive('user')
+            ->andReturn($googleUser);
+
+        $fallbackProvider = Mockery::mock();
+        $fallbackProvider->shouldReceive('stateless')
+            ->andReturn($statelessDriver);
+
+        Socialite::shouldReceive('driver')
+            ->with('google')
+            ->twice()
+            ->andReturn($normalDriver, $fallbackProvider);
+
+        $response = $this->get('/auth/google/callback');
+
+        $response->assertRedirect('/');
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('google-stateless', $user->fresh()->google_id);
     }
 
     public function test_google_login_sets_session_version_so_middleware_does_not_revoke(): void

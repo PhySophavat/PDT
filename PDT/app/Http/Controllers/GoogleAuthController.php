@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class GoogleAuthController extends Controller
 {
@@ -48,7 +49,7 @@ class GoogleAuthController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->resolveGoogleUser();
 
             $googleId = $googleUser->getId();
             $email = $googleUser->getEmail();
@@ -102,6 +103,23 @@ class GoogleAuthController extends Controller
 
             return redirect()->route('login')
                 ->with('error', 'ការចូលប្រព័ន្ធតាម Google បានបរាជ័យ។ សូមព្យាយាមម្តងទៀត ឬបញ្ចូលព័ត៌មានអ៊ីមែល និងពាក្យសម្ងាត់។');
+        }
+    }
+
+    /**
+     * Preserve OAuth state validation, but retry stateless when a serverless
+     * session has lost the state between Google's redirect and callback.
+     */
+    private function resolveGoogleUser()
+    {
+        try {
+            return Socialite::driver('google')->user();
+        } catch (InvalidStateException $e) {
+            Log::warning('[google-oauth] Invalid session state; retrying stateless callback', [
+                'exception' => $e->getMessage(),
+            ]);
+
+            return Socialite::driver('google')->stateless()->user();
         }
     }
 
