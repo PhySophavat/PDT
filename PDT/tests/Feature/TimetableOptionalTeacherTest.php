@@ -162,6 +162,56 @@ class TimetableOptionalTeacherTest extends TestCase
         $this->assertDatabaseCount('timetables', 2);
     }
 
+    public function test_api_store_rejects_class_conflict_with_specific_reason(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'room_number' => 'B-101',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]))->assertOk();
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'room_number' => 'B-102',
+            'start_time' => '07:30',
+            'end_time' => '08:30',
+        ]))->assertStatus(422)->assertJson([
+            'success' => false,
+            'message' => 'ថ្នាក់ 12F មានកាលវិភាគក្នុងចន្លោះម៉ោងនេះរួចហើយ!',
+        ]);
+    }
+
+    public function test_api_store_rejects_room_conflict_with_specific_reason(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'room_number' => 'B-101',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]))->assertOk();
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12G',
+            'course_subject_id' => $subject->id,
+            'room_number' => 'B-101',
+            'start_time' => '07:30',
+            'end_time' => '08:30',
+        ]))->assertStatus(422)->assertJson([
+            'success' => false,
+            'message' => 'បន្ទប់ B-101 ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ 12F ក្នុងចន្លោះម៉ោងនេះរួចហើយ!',
+        ]);
+    }
+
     public function test_web_store_allows_back_to_back_period_for_same_teacher_and_class(): void
     {
         $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
@@ -367,6 +417,28 @@ class TimetableOptionalTeacherTest extends TestCase
         $this->assertSame('07:00', $stored->start_time);
         $this->assertSame('08:00', $stored->end_time);
         $this->assertNull($stored->room_number);
+    }
+
+    public function test_api_store_normalizes_twelve_hour_times(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $res = $this->postJson('/api/timetables', [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => '08:00 AM',
+            'end_time' => '09:00 AM',
+            'room_number' => null,
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+
+        $res->assertOk()->assertJson(['success' => true]);
+        $stored = Timetable::where('class_name', '12F')->first();
+        $this->assertSame('08:00', $stored->start_time);
+        $this->assertSame('09:00', $stored->end_time);
     }
 
     public function test_api_store_returns_422_for_invalid_time_format(): void

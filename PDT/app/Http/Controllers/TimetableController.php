@@ -91,37 +91,9 @@ class TimetableController extends Controller
         ]);
 
         try {
-            $teacherId = $validated['teacher_id'] ?? null;
-
-            // 1. Conflict Check: Teacher schedule conflict on the same day & overlapping time.
-            // Strict bounds: only reject when ranges truly overlap, not when one ends where the other starts.
-            $teacherConflict = $teacherId
-                ? Timetable::where('teacher_id', $teacherId)
-                    ->where('day_of_week', $validated['day_of_week'])
-                    ->where(function ($q) use ($validated) {
-                        $q->where('start_time', '<', $validated['end_time'])
-                          ->where('end_time', '>', $validated['start_time']);
-                    })
-                    ->first()
-                : null;
-
-            if ($teacherConflict) {
-                return $this->timetableError($request, "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
-            }
-
-            // 2. Conflict Check: Classroom schedule conflict
-            if (!empty($validated['room_number'])) {
-                $roomConflict = Timetable::where('room_number', $validated['room_number'])
-                    ->where('day_of_week', $validated['day_of_week'])
-                    ->where(function ($q) use ($validated) {
-                        $q->where('start_time', '<', $validated['end_time'])
-                          ->where('end_time', '>', $validated['start_time']);
-                    })
-                    ->first();
-
-                if ($roomConflict) {
-                    return $this->timetableError($request, "បន្ទប់ {$validated['room_number']} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ {$roomConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
-                }
+            $conflict = $this->findTimetableConflict($validated);
+            if ($conflict) {
+                return $this->timetableError($request, $conflict['message']);
             }
 
             $entry = Timetable::create($validated);
@@ -153,6 +125,15 @@ class TimetableController extends Controller
                 if ($value === '') {
                     return null;
                 }
+                if (preg_match('/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i', $value, $matches)) {
+                    $hour = (int) $matches[1];
+                    $minute = (int) $matches[2];
+                    $period = strtoupper($matches[3]);
+                    if ($hour >= 1 && $hour <= 12 && $minute <= 59) {
+                        $hour = ($hour % 12) + ($period === 'PM' ? 12 : 0);
+                        return sprintf('%02d:%02d', $hour, $minute);
+                    }
+                }
                 if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $value)) {
                     return substr($value, 0, 5);
                 }
@@ -167,6 +148,47 @@ class TimetableController extends Controller
             'start_time' => $normalize($request->input('start_time')),
             'end_time' => $normalize($request->input('end_time')),
         ]);
+    }
+
+    private function findTimetableConflict(array $validated, ?int $excludeId = null): ?array
+    {
+        $overlap = function ($query) use ($validated, $excludeId) {
+            $query->where('day_of_week', $validated['day_of_week'])
+                ->where('start_time', '<', $validated['end_time'])
+                ->where('end_time', '>', $validated['start_time']);
+
+            if ($excludeId) {
+                $query->where('id', '!=', $excludeId);
+            }
+        };
+
+        $classConflict = Timetable::query();
+        $overlap($classConflict);
+        $classConflict = $classConflict->where('class_name', $validated['class_name'])->first();
+        if ($classConflict) {
+            return ['message' => "ថ្នាក់ {$validated['class_name']} មានកាលវិភាគក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
+        }
+
+        $teacherId = $validated['teacher_id'] ?? null;
+        if ($teacherId) {
+            $teacherConflict = Timetable::query();
+            $overlap($teacherConflict);
+            $teacherConflict = $teacherConflict->where('teacher_id', $teacherId)->first();
+            if ($teacherConflict) {
+                return ['message' => "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
+            }
+        }
+
+        if (!empty($validated['room_number'])) {
+            $roomConflict = Timetable::query();
+            $overlap($roomConflict);
+            $roomConflict = $roomConflict->where('room_number', $validated['room_number'])->first();
+            if ($roomConflict) {
+                return ['message' => "បន្ទប់ {$validated['room_number']} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ {$roomConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
+            }
+        }
+
+        return null;
     }
 
     private function timetableError(Request $request, string $message)
@@ -201,36 +223,9 @@ class TimetableController extends Controller
         ]);
 
         try {
-            $teacherId = $validated['teacher_id'] ?? null;
-
-            $teacherConflict = $teacherId
-                ? Timetable::where('teacher_id', $teacherId)
-                    ->where('day_of_week', $validated['day_of_week'])
-                    ->where('id', '!=', $timetable->id)
-                    ->where(function ($q) use ($validated) {
-                        $q->where('start_time', '<', $validated['end_time'])
-                          ->where('end_time', '>', $validated['start_time']);
-                    })
-                    ->first()
-                : null;
-
-            if ($teacherConflict) {
-                return $this->timetableError($request, "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
-            }
-
-            if (!empty($validated['room_number'])) {
-                $roomConflict = Timetable::where('room_number', $validated['room_number'])
-                    ->where('day_of_week', $validated['day_of_week'])
-                    ->where('id', '!=', $timetable->id)
-                    ->where(function ($q) use ($validated) {
-                        $q->where('start_time', '<', $validated['end_time'])
-                          ->where('end_time', '>', $validated['start_time']);
-                    })
-                    ->first();
-
-                if ($roomConflict) {
-                    return $this->timetableError($request, "បន្ទប់ {$validated['room_number']} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ {$roomConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
-                }
+            $conflict = $this->findTimetableConflict($validated, $timetable->id);
+            if ($conflict) {
+                return $this->timetableError($request, $conflict['message']);
             }
 
             $timetable->update($validated);

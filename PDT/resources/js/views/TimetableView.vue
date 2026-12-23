@@ -719,6 +719,74 @@ const openCreateModal = () => {
   showCreateModal.value = true;
 };
 
+const normalizeTimeToMinutes = (value) => {
+  if (typeof value !== 'string') return null;
+
+  const trimmed = value.trim();
+  const twelveHour = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (twelveHour) {
+    let hour = Number(twelveHour[1]);
+    const minute = Number(twelveHour[2]);
+    const period = twelveHour[3].toUpperCase();
+    if (hour < 1 || hour > 12 || minute > 59) return null;
+    hour = (hour % 12) + (period === 'PM' ? 12 : 0);
+    return hour * 60 + minute;
+  }
+
+  const twentyFourHour = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (!twentyFourHour) return null;
+  const hour = Number(twentyFourHour[1]);
+  const minute = Number(twentyFourHour[2]);
+  if (hour > 23 || minute > 59) return null;
+  return hour * 60 + minute;
+};
+
+const findTimetableConflict = (payload) => {
+  const newStart = normalizeTimeToMinutes(payload.start_time);
+  const newEnd = normalizeTimeToMinutes(payload.end_time);
+  if (newStart === null || newEnd === null || newEnd <= newStart) return null;
+
+  const matchingDay = timetablesList.value.filter(
+    (t) => (t.day_of_week || t.day) === payload.day_of_week
+  );
+
+  const overlaps = (t) => {
+    const existingStart = normalizeTimeToMinutes(t.start_time);
+    const existingEnd = normalizeTimeToMinutes(t.end_time);
+    return existingStart !== null
+      && existingEnd !== null
+      && newStart < existingEnd
+      && newEnd > existingStart;
+  };
+
+  const classConflict = matchingDay.find(
+    (t) => (t.class_name || t.class) === payload.class_name && overlaps(t)
+  );
+  if (classConflict) {
+    return `ថ្នាក់ ${payload.class_name} មានកាលវិភាគក្នុងចន្លោះម៉ោងនេះរួចហើយ!`;
+  }
+
+  if (payload.teacher_id) {
+    const teacherConflict = matchingDay.find(
+      (t) => t.teacher_id === payload.teacher_id && overlaps(t)
+    );
+    if (teacherConflict) {
+      return `គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ ${teacherConflict.class_name || teacherConflict.class} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!`;
+    }
+  }
+
+  if (payload.room_number) {
+    const roomConflict = matchingDay.find(
+      (t) => t.room_number === payload.room_number && overlaps(t)
+    );
+    if (roomConflict) {
+      return `បន្ទប់ ${payload.room_number} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ ${roomConflict.class_name || roomConflict.class} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!`;
+    }
+  }
+
+  return null;
+};
+
 const submitCreateTimetable = async () => {
     isSubmitting.value = true;
     try {
@@ -732,6 +800,11 @@ const submitCreateTimetable = async () => {
         teacher_name: teacherName || null,
         room_number: createForm.value.room_number === '' ? null : (createForm.value.room_number ?? null),
       };
+      const conflictMessage = findTimetableConflict(payload);
+      if (conflictMessage) {
+        alert(conflictMessage);
+        return;
+      }
       const res = await axios.post('/api/timetables', payload);
     showCreateModal.value = false;
     alert(res.data.message || 'បានបញ្ចូលកាលវិភាគជោគជ័យ!');
