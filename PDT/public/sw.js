@@ -1,7 +1,7 @@
 // School Portal High-Performance Service Worker for PWA (v5)
 // Cache-busting version: increment on every deploy to force old cache cleanup.
-const CACHE_NAME = 'sala-portal-v5';
-const PRECACHE_VERSION = 'v5';
+const CACHE_NAME = 'sala-portal-v6';
+const PRECACHE_VERSION = 'v6';
 
 // Core assets to pre-cache immediately on install for instant offline shell
 const PRECACHE_ASSETS = [
@@ -87,7 +87,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. CACHE-FIRST for Immutable Vite Bundles (/build/assets/)
+  // 2. NETWORK-FIRST for /storage/ images (book covers from server)
+  // These are NOT immutable - covers can change when books are updated.
+  // Cache-first would serve stale placeholder images from before a fix.
+  const isStorageImage = url.pathname.startsWith('/storage/');
+  if (isStorageImage) {
+    event.respondWith(
+      fetch(request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, responseClone);
+          });
+        }
+        return networkResponse;
+      }).catch(() => {
+        return caches.match(request) || new Response('', { status: 404 });
+      })
+    );
+    return;
+  }
+
+  // 3. CACHE-FIRST for Immutable Vite Bundles (/build/assets/)
   // Filenames contain content hashes; they are immutable. Cache-first with
   // background network revalidation to pick up new deploys.
   const isViteAsset = url.pathname.startsWith('/build/assets/');

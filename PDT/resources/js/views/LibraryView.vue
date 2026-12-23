@@ -168,21 +168,32 @@
                 </span>
               </button>
 
-              <!-- BacII Exam Papers Pill -->
+              <!-- BacII Science Pill -->
               <button 
                 type="button"
-                @click="selectGrade('បាក់ឌុប')"
-                :class="[
-                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all',
-                  selectedGrade === 'បាក់ឌុប' 
-                    ? 'bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow-amber-500/25 ring-2 ring-amber-400/50' 
-                    : 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
-                ]"
-                title="កម្រងវិញ្ញាសា និងឯកសារត្រៀមប្រឡងបាក់ឌុប"
+                @click="selectGrade('bacii_science')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-sm font-medium whitespace-nowrap transition"
+                :class="selectedGrade === 'bacii_science'
+                  ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
               >
-                <i class="fa-solid fa-award text-amber-500 text-[11px]" :class="selectedGrade === 'បាក់ឌុប' ? 'text-white' : 'text-amber-600'"></i>
-                <span class="ml-1">វិញ្ញាសាបាក់ឌុប</span>
-                <span v-if="countForGrade('បាក់ឌុប') > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="selectedGrade === 'បាក់ឌុប' ? 'bg-white/20 text-white' : 'bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-200'">{{ countForGrade('បាក់ឌុប') }}</span>
+                <i class="fa-solid fa-flask text-[11px]" :class="selectedGrade === 'bacii_science' ? 'text-white' : 'text-amber-500'"></i>
+                <span>វិទ្យាសាស្ត្រ</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded-full leading-none" :class="selectedGrade === 'bacii_science' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'">{{ scienceExamCount }}</span>
+              </button>
+
+              <!-- BacII Social Pill -->
+              <button 
+                type="button"
+                @click="selectGrade('bacii_social')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-sm font-medium whitespace-nowrap transition"
+                :class="selectedGrade === 'bacii_social'
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+              >
+                <i class="fa-solid fa-book-open text-[11px]" :class="selectedGrade === 'bacii_social' ? 'text-white' : 'text-blue-500'"></i>
+                <span>សង្គម</span>
+                <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded-full leading-none" :class="selectedGrade === 'bacii_social' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'">{{ socialExamCount }}</span>
               </button>
             </div>
           </div>
@@ -234,10 +245,10 @@
         </div>
         <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">
           <template v-if="selectedGrade && selectedSubjectId">
-            មិនទាន់មានសៀវភៅមុខវិជ្ជា {{ currentSubjectName }} សម្រាប់{{ selectedGrade === 'បាក់ឌុប' ? 'វិញ្ញាសាបាក់ឌុប' : 'ថ្នាក់ទី ' + selectedGrade }} នៅឡើយទេ
+            មិនទាន់មានសៀវភៅមុខវិជ្ជា {{ currentSubjectName }} សម្រាប់{{ selectedGrade === 'bacii_science' ? 'វិទ្យាសាស្ត្រ (បាក់ឌុប)' : selectedGrade === 'bacii_social' ? 'សង្គម (បាក់ឌុប)' : selectedGrade === 'បាក់ឌុប' ? 'វិញ្ញាសាបាក់ឌុប' : 'ថ្នាក់ទី ' + selectedGrade }} នៅឡើយទេ
           </template>
           <template v-else-if="selectedGrade">
-            មិនទាន់មានសៀវភៅសម្រាប់{{ selectedGrade === 'បាក់ឌុប' ? 'វិញ្ញាសាបាក់ឌុប' : 'ថ្នាក់ទី ' + selectedGrade }} នៅឡើយទេ
+            មិនទាន់មានសៀវភៅសម្រាប់{{ selectedGrade === 'bacii_science' ? 'វិទ្យាសាស្ត្រ (បាក់ឌុប)' : selectedGrade === 'bacii_social' ? 'សង្គម (បាក់ឌុប)' : selectedGrade === 'បាក់ឌុប' ? 'វិញ្ញាសាបាក់ឌុប' : 'ថ្នាក់ទី ' + selectedGrade }} នៅឡើយទេ
           </template>
           <template v-else-if="selectedSubjectId">
             មិនទាន់មានសៀវភៅសម្រាប់មុខវិជ្ជា {{ currentSubjectName }} នៅឡើយទេ
@@ -1817,6 +1828,37 @@ const isLitBook = (b) => {
   return b.grade === 'ទូទៅ' || b.level === 'អក្សរសិល្ប៍' || (b.subject_name && b.subject_name.includes('អក្សរសិល្ប៍')) || (b.subject_code && b.subject_code === 'LIT-01') || (b.name && b.name.includes('អក្សរសិល្ប៍')) || (b.code && b.code === 'LIT-01');
 };
 
+const isBaciiStream = (book, targetStream) => {
+  if (!book) return false;
+  // Only BacII exams
+  if (normalizeGrade(book.grade) !== 'បាក់ឌុប') return false;
+
+  // First priority: explicit stream field
+  if (book.stream === 'science' || book.stream === 'social') {
+    return book.stream === targetStream;
+  }
+
+  const title = book.title || '';
+  const subject = book.subject_name || book.subject || '';
+
+  // Second priority: title contains សង្គម → social; វិទ្យាសាស្ត្រ (without សង្គម) → science
+  if (title.includes('សង្គម')) {
+    return targetStream === 'social';
+  }
+  if (title.includes('វិទ្យាសាស្ត្រ') && !title.includes('សង្គម')) {
+    return targetStream === 'science';
+  }
+
+  // Third priority: fallback by subject
+  const scienceSubjects = ['រូបវិទ្យា', 'គីមីវិទ្យា', 'ជីវវិទ្យា', 'ផែនដី និងបរិស្ថានវិទ្យា'];
+  const socialSubjects = ['ប្រវត្តិវិទ្យា', 'ភូមិវិទ្យា', 'សីលធម៌-ពលរដ្ឋវិជ្ជា'];
+
+  if (scienceSubjects.includes(subject)) return targetStream === 'science';
+  if (socialSubjects.includes(subject)) return targetStream === 'social';
+
+  return false;
+};
+
 const CANONICAL_SUBJECT_ORDER = {
   'LIT-01': 1,
   'អក្សរសិល្ប៍': 1,
@@ -1922,6 +1964,12 @@ const isLiteratureSubject = (subjId) => {
 };
 
 const countForGrade = (grade) => {
+  if (grade === 'bacii_science') {
+    return eLibraryBooks.value.filter(b => isBaciiStream(b, 'science')).length;
+  }
+  if (grade === 'bacii_social') {
+    return eLibraryBooks.value.filter(b => isBaciiStream(b, 'social')).length;
+  }
   const target = normalizeGrade(grade);
   const f = elibraryFacets.value;
   if (f && f.by_grade) {
@@ -1941,6 +1989,9 @@ const countForGrade = (grade) => {
   }
   return eLibraryBooks.value.filter(b => normalizeGrade(b.grade) === target).length;
 };
+
+const scienceExamCount = computed(() => eLibraryBooks.value.filter(b => isBaciiStream(b, 'science')).length);
+const socialExamCount = computed(() => eLibraryBooks.value.filter(b => isBaciiStream(b, 'social')).length);
 
 const countForSubject = (subjectId) => {
   const f = elibraryFacets.value;
@@ -2098,13 +2149,9 @@ const selectSubject = (subId) => {
 
 const selectGrade = (grade) => {
   selectedGrade.value = grade;
+  // Reset subject whenever switching grade/stream chips
+  selectedSubjectId.value = '';
   if (!grade) return;
-
-  // If user picks a specific grade while viewing literature, reset subject so grade textbooks show
-  if (isLiteratureSubject(selectedSubjectId.value)) {
-    selectedSubjectId.value = '';
-    return;
-  }
 };
 
 const filterByGradeFromDashboard = (grade) => {
@@ -2124,11 +2171,20 @@ const resetFilters = () => {
 
 const filteredELibraryBooks = computed(() => {
   // Server already filters (grade/subject/level/search/ids) and orders canonically.
+  let books = elibraryBooks.value;
+
+  // Client-side stream filter for BacII science/social chips
+  if (selectedGrade.value === 'bacii_science') {
+    books = books.filter(b => isBaciiStream(b, 'science'));
+  } else if (selectedGrade.value === 'bacii_social') {
+    books = books.filter(b => isBaciiStream(b, 'social'));
+  }
+
   if (subFilter.value === 'recent') {
     const order = recentlyViewedIds.value;
-    return [...elibraryBooks.value].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    return [...books].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   }
-  return elibraryBooks.value;
+  return books;
 });
 
 const filteredBooks = computed(() => {
@@ -2388,7 +2444,12 @@ const buildElibraryParams = (pageNum) => {
   const params = { paginate: 1, per_page: ELIB_PER_PAGE, page: pageNum, digital_only: 1 };
   const q = debouncedSearch.value.trim();
   if (q) params.search = q;
-  if (selectedGrade.value) params.grade = normalizeGrade(selectedGrade.value);
+  if (selectedGrade.value) {
+    const g = selectedGrade.value === 'bacii_science' || selectedGrade.value === 'bacii_social'
+      ? 'បាក់ឌុប'
+      : selectedGrade.value;
+    params.grade = normalizeGrade(g);
+  }
   if (selectedSubjectId.value) params.subject_id = selectedSubjectId.value;
   if (selectedLevel.value) params.level = selectedLevel.value;
   if (subFilter.value === 'bookmarks' && bookmarkedIds.value.length > 0) params.ids = bookmarkedIds.value.join(',');

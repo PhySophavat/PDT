@@ -240,7 +240,7 @@
       <!-- 2. MAIN CONTENT AREA -->
       <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header class="sticky top-0 z-40 h-14 px-4 sm:px-6 md:px-8 flex items-center justify-between border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 flex-shrink-0 transition-all pt-[env(safe-area-inset-top)]">
+        <header :style="{ transform: hideHeader ? 'translateY(-100%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }" class="sticky top-0 z-40 h-14 px-4 sm:px-6 md:px-8 flex items-center justify-between border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 flex-shrink-0 pt-[env(safe-area-inset-top)]">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->
@@ -605,7 +605,7 @@
         </header>
 
         <!-- View Body Content (Scrollable Full Height with bottom padding for mobile bar) -->
-        <div class="flex-1 overflow-y-auto overflow-x-hidden max-w-full min-w-0 p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 space-y-4 sm:space-y-6">
+        <div ref="scrollContainerRef" class="flex-1 overflow-y-auto overflow-x-hidden max-w-full min-w-0 p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 space-y-4 sm:space-y-6">
           <slot />
         </div>
       </main>
@@ -615,6 +615,7 @@
 <!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
     <nav 
       v-show="!sidebarOpen"
+      :style="{ transform: hideBottomNav ? 'translateY(120%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }"
       class="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-4 right-4 max-w-md mx-auto z-50 rounded-full px-2 py-1.5 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/40 dark:ring-white/10 flex items-center justify-around"
       aria-label="Mobile Bottom Navigation"
     >
@@ -861,6 +862,55 @@ const router = useRouter();
 const sidebarOpen = ref(true);
 const isFullscreen = ref(false);
 const openDropdowns = ref(['attendance', 'account_settings']);
+
+// Scroll hide/show (Facebook-style mobile bars)
+const scrollContainerRef = ref(null);
+const hideHeader = ref(false);
+const hideBottomNav = ref(false);
+let lastScrollY = 0;
+let scrollTicking = false;
+const SCROLL_DELTA_THRESHOLD = 8;
+const NEAR_TOP_THRESHOLD = 50;
+
+const handleScroll = (scrollY) => {
+  // iOS Safari bounce: never hide at or very near the top
+  if (scrollY <= 0 || scrollY < NEAR_TOP_THRESHOLD) {
+    hideHeader.value = false;
+    hideBottomNav.value = false;
+    lastScrollY = scrollY;
+    return;
+  }
+
+  const delta = scrollY - lastScrollY;
+  lastScrollY = scrollY;
+
+  // Ignore tiny movements / jitter
+  if (Math.abs(delta) < SCROLL_DELTA_THRESHOLD) {
+    return;
+  }
+
+  // Scrolling DOWN: hide both bars
+  if (delta > 0) {
+    hideHeader.value = true;
+    hideBottomNav.value = true;
+  } 
+  // Scrolling UP: show both bars immediately
+  else {
+    hideHeader.value = false;
+    hideBottomNav.value = false;
+  }
+};
+
+const onScroll = (e) => {
+  const scrollY = e.target.scrollTop;
+  if (!scrollTicking) {
+    requestAnimationFrame(() => {
+      handleScroll(scrollY);
+      scrollTicking = false;
+    });
+    scrollTicking = true;
+  }
+};
 
 // Notification System (Pending Students, Teachers, and Leave Requests)
 const showNotificationDropdown = ref(false);
@@ -1361,6 +1411,12 @@ onMounted(() => {
   loadReadNotificationIds();
   fetchPendingNotifications(true);
 
+  // Facebook-style scroll hide/show for mobile header + bottom nav
+  const scrollContainer = scrollContainerRef.value;
+  if (scrollContainer) {
+    scrollContainer.addEventListener('scroll', onScroll, { passive: true });
+  }
+
   // Poll every 60 seconds (optimized from 30s)
   const notifInterval = setInterval(() => {
     fetchPendingNotifications();
@@ -1386,6 +1442,10 @@ onMounted(() => {
     clearInterval(notifInterval);
     window.removeEventListener('pdt-data-updated', handleDataUpdated);
     window.removeEventListener('pdt-notif-remove', handleNotifRemove);
+    const scrollContainer = scrollContainerRef.value;
+    if (scrollContainer) {
+      scrollContainer.removeEventListener('scroll', onScroll);
+    }
   });
 });
 

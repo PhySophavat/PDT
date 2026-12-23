@@ -2546,18 +2546,7 @@ class ApiController extends Controller
             $grade = $khmerToArabic[$rawGrade] ?? $rawGrade;
         }
 
-        $coverUrl = null;
-        if ($b->cover_image) {
-            if (str_contains($b->cover_image, 'saladigital.org')) {
-                $coverUrl = '/api/library/image-proxy?url=' . urlencode($b->cover_image);
-            } else {
-                $coverUrl = str_starts_with($b->cover_image, 'http')
-                    ? $b->cover_image
-                    : '/storage/' . ltrim($b->cover_image, '/');
-            }
-        } elseif ($b->external_pdf_url && (preg_match('/drive\.google\.com.*\/d\/([a-zA-Z0-9_-]{20,})/', $b->external_pdf_url, $m) || preg_match('/id=([a-zA-Z0-9_-]{20,})/', $b->external_pdf_url, $m))) {
-            $coverUrl = "https://drive.google.com/thumbnail?id={$m[1]}&sz=w600";
-        }
+        $coverUrl = $b->resolveCoverUrl();
 
         return [
             'id' => $b->id,
