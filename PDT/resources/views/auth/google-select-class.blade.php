@@ -254,7 +254,6 @@
             font-size: 0.75rem; font-weight: 700; letter-spacing: 0.01em;
         }
         [data-theme="light"] .combo-code { background: rgba(37, 99, 235, 0.10); }
-        .combo-value-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
         .combo-chevron {
             position: absolute; right: 0.875rem; top: 50%;
             transform: translateY(-50%);
@@ -278,21 +277,6 @@
         }
         .combo-panel[hidden] { display: none; }
 
-        .combo-search {
-            display: flex; align-items: center; gap: 0.5rem;
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid var(--border);
-        }
-        .combo-search svg { flex-shrink: 0; width: 1rem; height: 1rem; color: var(--muted); }
-        .combo-search input {
-            flex: 1; min-width: 0;
-            border: 0; background: transparent; outline: none;
-            color: var(--text);
-            font-size: 0.875rem;
-            padding: 0.25rem 0;
-        }
-        .combo-search input::placeholder { color: var(--muted); }
-
         .combo-options {
             max-height: 280px;      /* requirement: 280px */
             overflow-y: auto;
@@ -309,14 +293,6 @@
             border: 2px solid var(--surface);
         }
 
-        .combo-group { }
-        .combo-group[hidden] { display: none; }
-        .combo-group-label {
-            padding: 0.5rem 0.5rem 0.25rem;
-            font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
         .combo-option {
             width: 100%;
             display: flex; align-items: center; gap: 0.625rem;
@@ -345,19 +321,8 @@
             background: rgba(59, 130, 246, 0.25);
             color: var(--primary);
         }
-        .combo-option-text { display: flex; flex-direction: column; gap: 0.0625rem; min-width: 0; }
-        .combo-option-title { font-size: 0.8125rem; font-weight: 500; color: var(--text); }
-        .combo-option-sub { font-size: 0.6875rem; color: var(--muted); }
         .combo-check { margin-left: auto; flex-shrink: 0; width: 1rem; height: 1rem; color: var(--primary); opacity: 0; }
         .combo-option.is-selected .combo-check { opacity: 1; }
-
-        .combo-empty {
-            padding: 1.25rem 1rem;
-            text-align: center;
-            font-size: 0.8125rem;
-            color: var(--muted);
-        }
-        .combo-empty[hidden] { display: none; }
 
         .feedback { min-height: 1.25rem; font-size: 0.75rem; font-weight: 500; }
         .feedback > div { display: none; }
@@ -498,16 +463,16 @@
                             type="button"
                             id="class-trigger"
                             class="combo-trigger"
+                            role="combobox"
                             aria-haspopup="listbox"
                             aria-expanded="false"
-                            aria-controls="class-listbox"
+                            aria-controls="class-options"
                             aria-labelledby="class-label"
                             aria-describedby="class-help class-feedback"
                         >
                             <span id="class-placeholder" class="combo-placeholder">— ជ្រើសរើសថ្នាក់រៀន —</span>
                             <span id="class-value" class="combo-value" hidden>
                                 <span id="class-value-code" class="combo-code"></span>
-                                <span id="class-value-meta" class="combo-value-meta"></span>
                             </span>
                             <svg id="class-chevron" class="combo-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path d="M5 7.5 10 12.5 15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -515,64 +480,30 @@
                         </button>
 
                         <div id="class-listbox" class="combo-panel" hidden>
-                            <div class="combo-search">
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m17 17-3.5-3.5" stroke-linecap="round"/></svg>
-                                <input
-                                    id="class-search"
-                                    type="text"
-                                    role="combobox"
-                                    aria-expanded="false"
-                                    aria-controls="class-options"
-                                    aria-label="ស្វែងរកថ្នាក់"
-                                    autocomplete="off"
-                                    spellcheck="false"
-                                    placeholder="ស្វែងរកថ្នាក់..."
-                                >
-                            </div>
                             <div id="class-options" class="combo-options" role="listbox" aria-label="បញ្ជីថ្នាក់រៀន">
-                                @foreach ($classes->groupBy('grade') as $grade => $group)
-                                    <div class="combo-group" role="group" aria-label="ថ្នាក់ {{ $grade }}">
-                                        <div class="combo-group-label">ថ្នាក់ {{ $grade }}</div>
-                                        @foreach ($group as $c)
-                                            @php
-                                                $search = strtolower($c['name'] . ' ' . $c['grade'] . ' ' . $c['section'] . ' ' . ($c['room_number'] ?? ''));
-                                                $meta = 'ថ្នាក់ ' . $c['grade'] . ' · ផ្សេងទៅសាលា ' . $c['section'];
-                                                if (! empty($c['room_number'])) { $meta .= ' · ' . $c['room_number']; }
-                                                $label = $c['name'] . ' · ' . $meta;
-                                            @endphp
-                                            <div
-                                                class="combo-option"
-                                                id="class-option-{{ $c['id'] }}"
-                                                role="option"
-                                                tabindex="-1"
-                                                aria-selected="false"
-                                                data-class-id="{{ $c['id'] }}"
-                                                data-code="{{ $c['name'] }}"
-                                                data-meta="{{ $meta }}"
-                                                data-label="{{ $label }}"
-                                                data-search="{{ $search }}"
-                                            >
-                                                <span class="combo-option-code">{{ $c['name'] }}</span>
-                                                <span class="combo-option-text">
-                                                    <span class="combo-option-title">ថ្នាក់ {{ $c['grade'] }} · ផ្សេងទៅសាលា {{ $c['section'] }}</span>
-                                                    @if (! empty($c['room_number']))
-                                                        <span class="combo-option-sub">បន្ទប់ {{ $c['room_number'] }}</span>
-                                                    @endif
-                                                </span>
-                                                <svg class="combo-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m4 10.5 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                            </div>
-                                        @endforeach
+                                @foreach ($classes as $c)
+                                    <div
+                                        class="combo-option"
+                                        id="class-option-{{ $c['id'] }}"
+                                        role="option"
+                                        tabindex="-1"
+                                        aria-selected="false"
+                                        data-class-id="{{ $c['id'] }}"
+                                        data-code="{{ $c['name'] }}"
+                                        data-label="{{ $c['name'] }}"
+                                    >
+                                        <span class="combo-option-code">{{ $c['name'] }}</span>
+                                        <svg class="combo-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m4 10.5 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     </div>
                                 @endforeach
                             </div>
-                            <div id="class-empty" class="combo-empty" hidden>រកមិនឃើញថ្នាក់ដែលកំណត់។ សូមសាកមួយទៀត។</div>
                         </div>
 
                         <input type="hidden" id="class_id" name="class_id" value="">
                     </div>
 
                     <p id="class-help" class="card-desc" style="margin:0;font-size:0.75rem;line-height:1.5;">
-                        ចុងកាន់ដែលគេចុះឈ្មោះ នឹងត្រូវអនុម័តដោយគណពលរដ្ឋាភិបាលសាលា។
+                        សូមជ្រើសរើសថ្នាក់រៀនមួយក្នុងចំណូល។
                     </p>
 
                     <div id="class-feedback" class="feedback" aria-live="polite">
@@ -621,11 +552,7 @@
             var placeholder = document.getElementById('class-placeholder');
             var value = document.getElementById('class-value');
             var valueCode = document.getElementById('class-value-code');
-            var valueMeta = document.getElementById('class-value-meta');
-            var chevron = document.getElementById('class-chevron');
-            var search = document.getElementById('class-search');
             var optionsBox = document.getElementById('class-options');
-            var empty = document.getElementById('class-empty');
             var hidden = document.getElementById('class_id');
             var feedback = document.getElementById('class-feedback');
             var summary = document.getElementById('class-summary');
@@ -640,56 +567,33 @@
             var activeIndex = -1;
 
             function isOpen() { return panel && !panel.hidden; }
-            function visibleOptions() {
-                return allOptions.filter(function (o) { return o.hidden !== true; });
-            }
             function clearActive() {
                 allOptions.forEach(function (o) { o.classList.remove('is-active'); });
                 activeIndex = -1;
-                if (search) search.removeAttribute('aria-activedescendant');
+                if (trigger) trigger.removeAttribute('aria-activedescendant');
             }
             function setActive(idx) {
-                var vis = visibleOptions();
-                if (!vis.length) { clearActive(); return; }
+                if (!allOptions.length) { clearActive(); return; }
                 if (idx < 0) idx = 0;
-                if (idx >= vis.length) idx = vis.length - 1;
+                if (idx >= allOptions.length) idx = allOptions.length - 1;
                 clearActive();
                 activeIndex = idx;
-                var opt = vis[idx];
+                var opt = allOptions[idx];
                 opt.classList.add('is-active');
-                search.setAttribute('aria-activedescendant', opt.id);
+                trigger.setAttribute('aria-activedescendant', opt.id);
                 if (opt.scrollIntoView) opt.scrollIntoView({ block: 'nearest' });
-            }
-            function applyFilter(q) {
-                q = (q || '').trim().toLowerCase();
-                var any = false;
-                Array.prototype.forEach.call(optionsBox.querySelectorAll('.combo-group'), function (g) {
-                    var opts = Array.prototype.slice.call(g.querySelectorAll('.combo-option'));
-                    var match = opts.filter(function (o) {
-                        return !q || (o.getAttribute('data-search') || '').indexOf(q) !== -1;
-                    });
-                    opts.forEach(function (o) { o.hidden = match.indexOf(o) === -1; });
-                    g.hidden = match.length === 0;
-                    if (match.length) any = true;
-                });
-                if (empty) empty.hidden = any;
-                activeIndex = -1;
-                clearActive();
             }
             function open() {
                 if (isOpen()) return;
                 panel.hidden = false;
                 trigger.setAttribute('aria-expanded', 'true');
                 combo.classList.add('combo-open');
-                applyFilter('');
-                var selected = allOptions.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0];
-                if (selected) {
-                    var vis = visibleOptions();
-                    setActive(vis.indexOf(selected));
-                } else {
-                    clearActive();
+                var selected = null;
+                for (var i = 0; i < allOptions.length; i++) {
+                    if (allOptions[i].getAttribute('aria-selected') === 'true') { selected = allOptions[i]; break; }
                 }
-                search.focus();
+                setActive(selected ? allOptions.indexOf(selected) : 0);
+                trigger.focus();
             }
             function close(returnFocus) {
                 if (!isOpen()) return;
@@ -697,13 +601,12 @@
                 trigger.setAttribute('aria-expanded', 'false');
                 combo.classList.remove('combo-open');
                 clearActive();
-                if (returnFocus !== false) trigger.focus();
+                if (returnFocus !== false && trigger) trigger.focus();
             }
             function selectOption(opt) {
                 if (!opt) return;
                 hidden.value = opt.getAttribute('data-class-id');
                 valueCode.textContent = opt.getAttribute('data-code') || '';
-                valueMeta.textContent = opt.getAttribute('data-meta') || '';
                 placeholder.hidden = true;
                 value.hidden = false;
                 allOptions.forEach(function (o) {
@@ -712,12 +615,12 @@
                     o.classList.toggle('is-selected', on);
                 });
                 if (summaryText) summaryText.textContent = opt.getAttribute('data-label') || '';
-                if (summary) { summary.style.display = 'flex'; }
+                if (summary) summary.style.display = 'flex';
                 feedback.classList.remove('is-error');
                 feedback.classList.add('is-summary');
                 if (errorBox) errorBox.style.display = 'none';
                 trigger.removeAttribute('aria-invalid');
-                close();
+                close(true);
             }
             function showError(message) {
                 if (!message) return;
@@ -732,26 +635,18 @@
 
             if (trigger) {
                 trigger.addEventListener('click', function () { if (isOpen()) close(); else open(); });
-                trigger.addEventListener('keydown', function (e) {
-                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
-                });
             }
-            if (search) {
-                search.addEventListener('input', function () { applyFilter(search.value); });
-                search.addEventListener('keydown', function (e) {
-                    var vis = visibleOptions();
-                    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
-                    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
-                    else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
-                    else if (e.key === 'End') { e.preventDefault(); setActive(vis.length - 1); }
-                    else if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (activeIndex >= 0 && vis[activeIndex]) selectOption(vis[activeIndex]);
-                        else if (vis.length) selectOption(vis[0]);
-                    } else if (e.key === 'Escape') { e.preventDefault(); close(); }
-                    else if (e.key === 'Tab') { if (isOpen()) close(false); }
-                });
-            }
+            combo.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') { e.preventDefault(); if (isOpen()) setActive(activeIndex + 1); else open(); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); if (isOpen()) setActive(activeIndex - 1); else open(); }
+                else if (e.key === 'Home') { if (isOpen()) { e.preventDefault(); setActive(0); } }
+                else if (e.key === 'End') { if (isOpen()) { e.preventDefault(); setActive(allOptions.length - 1); } }
+                else if (e.key === 'Enter' || e.key === ' ') {
+                    if (isOpen()) { e.preventDefault(); if (activeIndex >= 0) selectOption(allOptions[activeIndex]); else if (allOptions.length) selectOption(allOptions[0]); }
+                }
+                else if (e.key === 'Escape') { if (isOpen()) { e.preventDefault(); close(); } }
+                else if (e.key === 'Tab') { if (isOpen()) close(false); }
+            });
             if (optionsBox) {
                 optionsBox.addEventListener('mousedown', function (e) {
                     var opt = e.target.closest ? e.target.closest('.combo-option') : null;
@@ -765,13 +660,6 @@
             document.addEventListener('click', function (e) {
                 if (isOpen() && !combo.contains(e.target)) close(false);
             });
-            if (search) {
-                search.addEventListener('focusout', function () {
-                    setTimeout(function () {
-                        if (isOpen() && !combo.contains(document.activeElement)) close(false);
-                    }, 0);
-                });
-            }
 
             function setLoading(on) {
                 if (!submitBtn) return;

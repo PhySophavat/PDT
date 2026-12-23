@@ -60,13 +60,17 @@ class SelectClassHttpTest extends TestCase
 
         $response = $this->get(route('google.select-class'))->assertStatus(200);
 
-        // 48 options across 6 grade groups
+        // 48 options, flat list (no grouping), codes only
         preg_match_all('/data-class-id="(\d+)"/', $response->getContent(), $m);
         $this->assertCount(48, $m[1]);
-        $this->assertSame(6, substr_count($response->getContent(), 'class="combo-group"'));
+        $this->assertSame(0, substr_count($response->getContent(), 'class="combo-group"'));
 
-        // Single chevron (only the svg one, no FontAwesome arrow)
-        $this->assertStringNotContainsString('fa-chevron-down', $response->getContent());
+        // No search, no descriptions, no FontAwesome, single chevron
+        $this->assertStringNotContainsString('class-search', $response->getContent());
+        $this->assertStringNotContainsString('ផ្សេងទៅសាលា', $response->getContent());
+        $this->assertStringNotContainsString('បន្ទប់', $response->getContent());
+        $this->assertStringNotContainsString('fa-', $response->getContent());
+        $this->assertSame(1, substr_count($response->getContent(), 'class="combo-chevron"'));
 
         // Hidden input carries the numeric id and is the posted field
         $response->assertSee('name="class_id"', false);
