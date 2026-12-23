@@ -367,8 +367,8 @@
 
     <!-- Modal: Add Timetable Entry Modal -->
     <div v-if="showCreateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl w-full max-w-lg shadow-2xl border border-slate-100 dark:border-white/[0.09] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl w-full max-w-lg max-h-[90vh] shadow-2xl border border-slate-100 dark:border-white/[0.09] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+        <div class="shrink-0 px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.03]">
           <h3 class="font-bold text-slate-800 dark:text-[#F5F5F7] text-base flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
             បញ្ចូលកាលវិភាគបង្រៀនថ្មី
@@ -376,7 +376,8 @@
           <button @click="showCreateModal = false" class="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-white text-lg cursor-pointer">&times;</button>
         </div>
 
-        <form @submit.prevent="submitCreateTimetable" class="p-6 space-y-4">
+        <form @submit.prevent="submitCreateTimetable" class="flex min-h-0 flex-1 flex-col">
+          <div class="min-h-0 flex-1 overflow-y-auto px-6 py-6 space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 dark:text-[#F5F5F7] mb-1">ថ្នាក់រៀន *</label>
@@ -478,7 +479,8 @@
             <input v-model="createForm.room_number" type="text" placeholder="ឧ. បន្ទប់ 101" class="w-full px-3 py-2 bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.09] dark:text-[#F5F5F7] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+          </div>
+          <div class="shrink-0 border-t border-slate-100 dark:border-white/[0.08] px-6 pb-6 pt-3 flex items-center justify-end gap-2">
             <button type="button" @click="showCreateModal = false" class="px-4 py-2 bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-[#8E8E93] rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-[#3A3A3C] dark:hover:text-[#F5F5F7] cursor-pointer">
               បោះបង់
             </button>
