@@ -92,9 +92,7 @@ class PublicRegistrationController extends Controller
         if ($request->filled('phone')) {
             $request->merge(['phone' => $normalizeKhmerNumbers($request->input('phone'))]);
         }
-        if ($request->filled('parent_phone')) {
-            $request->merge(['parent_phone' => $normalizeKhmerNumbers($request->input('parent_phone'))]);
-        }
+        // parent_phone normalization removed - guardian section no longer required
 
         // 2. Strict Server-Side Input Validation & Type Enforcement
         $validated = $request->validate([
@@ -108,12 +106,6 @@ class PublicRegistrationController extends Controller
             'grade' => 'required|string|max:50',
             'address' => 'required|string|min:3|max:500',
             'photo' => 'nullable|file|image|mimes:jpeg,png,jpg,webp|mimetypes:image/jpeg,image/png,image/webp|max:3072',
-            'father_name' => 'required|string|min:2|max:100',
-            'mother_name' => 'required|string|min:2|max:100',
-            'parent_name' => 'nullable|string|min:2|max:100',
-            'parent_relationship' => 'nullable|string|max:100',
-            'parent_occupation' => 'nullable|string|max:150',
-            'parent_phone' => ['required', 'string', 'regex:/^0[0-9]{8,9}$/'],
         ], [
             'student_id_card.unique' => 'អត្តលេខសិស្សនេះមានក្នុងប្រព័ន្ធរួចហើយ សូមពិនិត្យ ឬជ្រើសរើសអត្តលេខផ្សេង',
             'student_id_card.max' => 'អត្តលេខសិស្សមិនត្រូវលើសពី ៥០ តួអក្សរឡើយ',
@@ -144,15 +136,6 @@ class PublicRegistrationController extends Controller
             'photo.mimes' => 'រូបថតទទួលស្គាល់តែប្រភេទ JPG, JPEG, PNG ឬ WebP ប៉ុណ្ណោះ',
             'photo.mimetypes' => 'ប្រភេទ Content (MIME) របស់ឯកសារត្រូវតែជារូបភាពពិតប្រាកដ',
             'photo.max' => 'ទំហំរូបថតមិនត្រូវលើសពី 3MB ឡើយ ដើម្បីការពារសុវត្ថិភាពម៉ាស៊ីនបម្រើ',
-            'father_name.required' => 'សូមបញ្ចូលឈ្មោះឪពុក',
-            'father_name.min' => 'ឈ្មោះឪពុកត្រូវមានយ៉ាងតិច ២ តួអក្សរ',
-            'father_name.max' => 'ឈ្មោះឪពុកមិនត្រូវលើសពី ១០០ តួអក្សរឡើយ',
-            'mother_name.required' => 'សូមបញ្ចូលឈ្មោះម្តាយ',
-            'mother_name.min' => 'ឈ្មោះម្តាយត្រូវមានយ៉ាងតិច ២ តួអក្សរ',
-            'mother_name.max' => 'ឈ្មោះម្តាយមិនត្រូវលើសពី ១០០ តួអក្សរឡើយ',
-            'parent_occupation.max' => 'មុខរបរមិនត្រូវលើសពី ១៥០ តួអក្សរឡើយ',
-            'parent_phone.required' => 'សូមបញ្ចូលលេខទូរស័ព្ទអាណាព្យាបាល',
-            'parent_phone.regex' => 'លេខទូរស័ព្ទអាណាព្យាបាលត្រូវតែជាលេខជាភាសាអង់គ្លេស (0-9) ចាប់ផ្ដើមដោយលេខ 0 មាន 9 ទៅ 10 ខ្ទង់ (ឧ. 012345678 មិនប្រើលេខខ្មែរ ០-៩ ឡើយ)',
         ]);
 
         // 3. File Upload Security: Extension & MIME Verification + UUID Renaming
@@ -194,11 +177,7 @@ class PublicRegistrationController extends Controller
         $cleanKhmerName = strip_tags(trim($validated['name_khmer']));
         $cleanLatinName = strip_tags(trim($validated['name_latin']));
         $cleanAddress = strip_tags(trim($validated['address']));
-        $cleanFatherName = strip_tags(trim($validated['father_name']));
-        $cleanMotherName = strip_tags(trim($validated['mother_name']));
-        $cleanOccupation = !empty($validated['parent_occupation']) ? strip_tags(trim($validated['parent_occupation'])) : null;
         $cleanPhone = preg_replace('/[^\d]/', '', trim($validated['phone']));
-        $cleanParentPhone = preg_replace('/[^\d]/', '', trim($validated['parent_phone']));
 
         $studentData = [
             'student_id_card' => $studentIdCard,
@@ -212,18 +191,18 @@ class PublicRegistrationController extends Controller
             'address' => $cleanAddress,
             'province' => $cleanAddress,
             'photo' => $photoPath,
-            'father_name' => $cleanFatherName,
-            'father_phone' => $cleanParentPhone,
-            'mother_name' => $cleanMotherName,
-            'mother_phone' => $cleanParentPhone,
-            'parent_name' => $cleanFatherName ?: $cleanMotherName,
-            'parent_relationship' => 'ឪពុក/ម្តាយ',
-            'parent_occupation' => $cleanOccupation,
-            'parent_phone' => $cleanParentPhone,
+            'father_name' => null,
+            'father_phone' => null,
+            'mother_name' => null,
+            'mother_phone' => null,
+            'parent_name' => null,
+            'parent_relationship' => null,
+            'parent_occupation' => null,
+            'parent_phone' => null,
             'status' => 'pending',
             'academic_year_id' => $activeYear?->id,
             'enrollment_date' => Carbon::today(),
-            'emergency_contact' => $cleanParentPhone,
+            'emergency_contact' => $cleanPhone,
         ];
 
         $student = Student::create($studentData);
@@ -283,7 +262,7 @@ class PublicRegistrationController extends Controller
         }
 
         $botUsername = config('services.telegram.bot_username', 'SalaParentAlertBot');
-        $telegramDeepLink = $cleanParentPhone ? "https://t.me/{$botUsername}?start=reg_{$cleanParentPhone}" : null;
+        $telegramDeepLink = null;
 
         return redirect()->route('public.register-student')->with([
             'registration_success' => true,
@@ -292,8 +271,6 @@ class PublicRegistrationController extends Controller
             'registered_name_latin' => $student->name_latin,
             'registered_email' => $student->email,
             'registered_phone' => $student->phone,
-            'registered_parent_phone' => $cleanParentPhone,
-            'telegram_deep_link' => $telegramDeepLink,
             'registered_grade' => $student->grade,
             'registered_gender' => $student->gender === 'female' ? 'ស្រី' : 'ប្រុស',
             'registered_dob' => Carbon::parse($student->date_of_birth)->format('d/m/Y'),

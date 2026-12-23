@@ -220,29 +220,6 @@
           </div>
         </div>
 
-        @if (session('telegram_deep_link'))
-        <!-- Telegram 1-Click Auto Connect Banner -->
-        <div class="max-w-xl mx-auto mb-6 p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-xl text-left shadow-sm">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
-              <i class="fa-brands fa-telegram"></i>
-            </div>
-            <div class="flex-1">
-              <h4 class="font-bold text-slate-900 text-sm mb-1 font-khmer">ភ្ជាប់ Telegram ទទួលដំណឹងវត្តមាន</h4>
-              <p class="text-slate-600 text-[12px] font-khmer">បើក Telegram ដើម្បីទទួលការអាវុគ្រប់ជាសុខភាពនិងការកំណត់អ្នកនិងមេឃរុញ្ញ</p>
-            </div>
-            <a
-              href="{{ session('telegram_deep_link') }}"
-              target="_blank"
-              class="mt-3 sm:mt-0 w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-full transition flex items-center justify-center gap-2"
-            >
-              <i class="fa-brands fa-telegram text-sm"></i>
-              <span>បើក Telegram</span>
-            </a>
-          </div>
-        </div>
-        @endif
-
         <!-- Action Buttons -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
           <a
@@ -269,31 +246,7 @@
           <p class="text-slate-500 text-xs sm:text-sm font-khmer">ឆ្នាំសិក្សា ២០២៦</p>
         </div>
 
-        <!-- STEPPER -->
-        <div class="relative px-3 sm:px-4 pt-2 sm:pt-4 pb-4 sm:pb-6 border-b border-slate-200 flex items-center justify-between max-w-md mx-auto">
-          <!-- Background connecting line -->
-          <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 -translate-y-1/2 -z-10"></div>
-          <!-- Dynamic filled progress line -->
-          <div id="step-progress-line" class="absolute top-1/2 left-0 h-0.5 bg-blue-600 -translate-y-1/2 -z-10 transition-all duration-500 ease-out" style="width: 0%;"></div>
-
-          <!-- Step 1 -->
-          <div class="step-nav-item relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(1)" role="button" tabindex="0" aria-label="ជំហាន ១ សិស្ស">
-            <div id="step-circle-1" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm ring-4 ring-blue-100 scale-105 transition-all duration-300 ease-out">1</div>
-            <span id="step-label-1" class="text-xs sm:text-sm font-bold text-blue-600 mt-2 whitespace-nowrap font-khmer">សិស្ស</span>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="step-nav-item relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(2)" role="button" tabindex="0" aria-label="ជំហាន ២ អាណាព្យាបាល">
-            <div id="step-circle-2" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-white text-slate-400 border-2 border-slate-200 shadow-sm transition-all duration-300 ease-out">2</div>
-            <span id="step-label-2" class="text-xs sm:text-sm font-medium text-slate-500 mt-2 whitespace-nowrap font-khmer">អាណាព្យាបាល</span>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="step-nav-item relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(3)" role="button" tabindex="0" aria-label="ជំហាន ៣ ផ្ទៀងផ្ទាត់">
-            <div id="step-circle-3" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-white text-slate-400 border-2 border-slate-200 shadow-sm transition-all duration-300 ease-out">3</div>
-            <span id="step-label-3" class="text-xs sm:text-sm font-medium text-slate-500 mt-2 whitespace-nowrap font-khmer">ផ្ទៀងផ្ទាត់</span>
-          </div>
-        </div>
+        <!-- Stepper removed: single-page form -->
 
         @if ($errors->any())
           <div class="p-4 mx-4 sm:mx-6 mt-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
@@ -321,7 +274,7 @@
           <!-- ============================================== -->
           <!-- STEP 1: STUDENT INFORMATION                   -->
           <!-- ============================================== -->
-          <div id="step-pane-1" class="space-y-5 animate-fade-in">
+          <div class="space-y-5 animate-fade-in">
             <!-- Section Header -->
             <div class="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100 mb-3">
               <div class="flex items-center gap-2">
@@ -585,232 +538,20 @@
               </div>
             </div>
 
-            <!-- Step 1 Navigation -->
-            <div class="pt-3 sm:pt-4 border-t border-slate-100 mt-4 sm:mt-5 flex items-center justify-end">
-              <button
-                type="button"
-                onclick="validateAndGoNext(1)"
-                class="w-full sm:w-auto sm:ml-auto rounded-full px-6 sm:px-8 py-2.5 text-sm text-white bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <span>បន្ត៖ អាណាព្យាបាល</span>
-                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- ============================================== -->
-          <!-- STEP 2: GUARDIAN INFORMATION                  -->
-          <!-- ============================================== -->
-          <div id="step-pane-2" class="space-y-5 hidden animate-fade-in">
-            <!-- Section Header -->
-            <div class="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-blue-600/10 text-blue-600 flex items-center justify-center font-bold text-[10px] sm:text-xs font-khmer">២</span>
-                <h2 class="text-sm sm:text-base font-bold text-slate-900 font-khmer">ព័ត៌មានអាណាព្យាបាល</h2>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <!-- Father Name -->
-              <div class="md:col-span-1">
-                <label for="father_name" class="block text-[11px] sm:text-xs font-semibold text-slate-600 tracking-wide mb-1 font-khmer">
-                  ឈ្មោះឪពុក <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="father_name"
-                  name="father_name"
-                  value="{{ old('father_name') }}"
-                  placeholder="ឈ្មោះពេញរបស់ឪពុក"
-                  class="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition"
-                />
-                <p id="error-father_name" class="hidden text-[10px] sm:text-xs text-rose-500 mt-1 font-medium font-khmer">
-                  សូមបញ្ចូលឈ្មោះឪពុក
-                </p>
-              </div>
-
-              <!-- Mother Name -->
-              <div class="md:col-span-1">
-                <label for="mother_name" class="block text-[11px] sm:text-xs font-semibold text-slate-600 tracking-wide mb-1 font-khmer">
-                  ឈ្មោះម្តាយ <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="mother_name"
-                  name="mother_name"
-                  value="{{ old('mother_name') }}"
-                  placeholder="ឈ្មោះពេញរបស់ម្តាយ"
-                  class="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition"
-                />
-                <p id="error-mother_name" class="hidden text-[10px] sm:text-xs text-rose-500 mt-1 font-medium font-khmer">
-                  សូមបញ្ចូលឈ្មោះម្តាយ
-                </p>
-              </div>
-
-              <!-- Guardian Phone -->
-              <div class="md:col-span-1">
-                <label for="parent_phone" class="block text-[11px] sm:text-xs font-semibold text-slate-600 tracking-wide mb-1 font-khmer">
-                  លេខទូរស័ព្ទអាណាព្យាបាល <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  id="parent_phone"
-                  name="parent_phone"
-                  value="{{ old('parent_phone') }}"
-                  placeholder="012 888 999"
-                  class="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-mono focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition"
-                />
-                <p id="error-parent_phone" class="hidden text-[10px] sm:text-xs text-rose-500 mt-1 font-medium font-khmer">
-                  លេខទូរស័ព្ទមិនត្រឹមត្រូវ (ឧ. 012345678)
-                </p>
-              </div>
-
-              <!-- Guardian Occupation -->
-              <div class="md:col-span-1">
-                <label for="parent_occupation" class="block text-[11px] sm:text-xs font-semibold text-slate-600 tracking-wide mb-1 font-khmer">
-                  មុខរបរអាណាព្យាបាល
-                </label>
-                <input
-                  type="text"
-                  id="parent_occupation"
-                  name="parent_occupation"
-                  value="{{ old('parent_occupation') }}"
-                  placeholder="ឧ. មន្ត្រីរាជការ, អាជីវករ, កសិករ"
-                  class="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition"
-                />
-              </div>
-            </div>
-
-            <!-- Step 2 Navigation -->
-            <div class="pt-3 sm:pt-4 border-t border-slate-100 mt-4 sm:mt-5 flex items-center justify-between gap-2 sm:gap-3">
-              <button
-                type="button"
-                onclick="goToStep(1)"
-                class="w-full sm:w-auto text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm"></i>
-                <span>ត្រឡប់ក្រោយ</span>
-              </button>
-              <button
-                type="button"
-                onclick="validateAndGoNext(2)"
-                class="w-full sm:w-auto rounded-full px-6 sm:px-8 py-2.5 text-sm text-white bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <span>បន្ត៖ ផ្ទៀងផ្ទាត់ & បញ្ជូន</span>
-                <i class="fa-solid fa-arrow-right text-[11px] sm:text-sm"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- ============================================== -->
-          <!-- STEP 3: REVIEW & SUBMIT                       -->
-          <!-- ============================================== -->
-          <div id="step-pane-3" class="space-y-5 hidden animate-fade-in">
-            <!-- Section Header -->
-            <div class="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-[10px] sm:text-xs font-khmer">៣</span>
-                <h2 class="text-sm sm:text-base font-bold text-slate-900 font-khmer">ផ្ទៀងផ្ទាត់ព័ត៌មាន និងបញ្ជូនពាក្យ</h2>
-              </div>
-            </div>
-
-            <!-- Review Summary Cards -->
-            <div class="space-y-3 sm:space-y-4">
-              <!-- Student Review Card -->
-              <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
-                <!-- Section Header -->
-                <div class="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex items-center justify-between">
-                  <h3 class="text-[10px] sm:text-xs font-semibold text-blue-600 uppercase tracking-wide flex items-center gap-1 font-khmer">
-                    <i class="fa-solid fa-user-graduate text-[10px]"></i>
-                    <span>ព័ត៌មានសិស្ស</span>
-                  </h3>
-                  <button type="button" onclick="goToStep(1)" class="text-blue-600 text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-1 rounded-full hover:bg-blue-600/10 transition-colors flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-pen-to-square text-[10px]"></i>
-                    <span>កែសម្រួល</span>
-                  </button>
-                </div>
-                <!-- Data Rows -->
-                <div class="p-3 sm:p-4 space-y-2 sm:space-y-3">
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">ឈ្មោះពេញ (ខ្មែរ / Latin)</span>
-                    <span id="review-names" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">ភេទ / ថ្ងៃខែឆ្នាំកំណើត</span>
-                    <span id="review-gender-dob" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">លេខទូរស័ព្ទ / អ៊ីមែល</span>
-                    <span id="review-contact" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">ថ្នាក់ដែលស្នើសុំចូលរៀន</span>
-                    <span id="review-grade" class="inline-flex px-2 py-0.5 bg-blue-600/10 text-blue-600 rounded-full text-[10px] sm:text-xs font-sans font-semibold text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">អាសយដ្ឋានបច្ចុប្បន្ន</span>
-                    <span id="review-address" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Guardian Review Card -->
-              <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
-                <!-- Section Header -->
-                <div class="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex items-center justify-between">
-                  <h3 class="text-[10px] sm:text-xs font-semibold text-emerald-600 uppercase tracking-wide flex items-center gap-1 font-khmer">
-                    <i class="fa-solid fa-people-roof text-[10px]"></i>
-                    <span>ព័ត៌មានអាណាព្យាបាល</span>
-                  </h3>
-                  <button type="button" onclick="goToStep(2)" class="text-emerald-600 text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-1 rounded-full hover:bg-emerald-600/10 transition-colors flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-pen-to-square text-[10px]"></i>
-                    <span>កែសម្រួល</span>
-                  </button>
-                </div>
-                <!-- Data Rows -->
-                <div class="p-3 sm:p-4 space-y-2 sm:space-y-3">
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">ឈ្មោះឪពុក</span>
-                    <span id="review-father-name" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">ឈ្មោះម្តាយ</span>
-                    <span id="review-mother-name" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">លេខទូរស័ព្ទអាណាព្យាបាល</span>
-                    <span id="review-parent-phone" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-1.5 py-1.5 sm:py-2 border-t border-slate-200">
-                    <span class="text-[10px] sm:text-xs font-normal text-slate-500 font-sans">មុខរបរ</span>
-                    <span id="review-parent-occ" class="text-sm font-medium text-slate-900 tabular-nums font-sans text-right sm:text-left leading-relaxed">---</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <!-- Agreement Checkbox -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 flex items-start gap-3 hover:border-blue-200 transition-colors">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 flex items-start gap-3 hover:border-blue-200 transition-colors mt-6">
               <input type="checkbox" id="terms_agree" required class="w-5 h-5 mt-0.5 rounded-md border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500/25 cursor-pointer">
               <label for="terms_agree" class="flex-1 leading-relaxed text-sm text-slate-900 font-khmer cursor-pointer">
                 ខ្ញុំសូមបញ្ជាក់ថាព័ត៌មានដែលបានបំពេញខាងលើទាំងអស់ពិតជាត្រឹមត្រូវពិតប្រាកដមែន ហើយយល់ព្រមគោរពតាមបទបញ្ជាផ្ទៃក្នុងរបស់សាលារៀន។
               </label>
             </div>
 
-            <!-- Step 3 Navigation -->
-            <div class="pt-3 sm:pt-4 border-t border-slate-100 mt-4 sm:mt-5 flex flex-col-reverse sm:flex-row gap-2 sm:gap-3">
-              <button
-                type="button"
-                onclick="goToStep(2)"
-                class="w-full sm:w-auto text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <i class="fa-solid fa-arrow-left text-[11px] sm:text-sm"></i>
-                <span>ត្រឡប់ក្រោយ</span>
-              </button>
+            <!-- Submit Button -->
+            <div class="pt-3 sm:pt-4 border-t border-slate-100 mt-4 sm:mt-5 flex items-center justify-end">
               <button
                 type="submit"
                 id="submit-btn"
-                class="w-full sm:flex-1 rounded-full px-6 sm:px-8 py-2.5 text-sm text-white bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition flex items-center justify-center gap-2 whitespace-nowrap"
+                class="w-full sm:w-auto sm:ml-auto rounded-full px-6 sm:px-8 py-2.5 text-sm text-white bg-blue-600 hover:bg-blue-500 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <i class="fa-solid fa-paper-plane text-[11px] sm:text-sm"></i>
                 <span>បញ្ជូនពាក្យចុះឈ្មោះ</span>
@@ -832,15 +573,10 @@
 
   <!-- MULTI-STEP LOGIC & FORM VALIDATION SCRIPT -->
   <script>
-    let currentStep = 1;
+    // Single-page form: no step navigation
 
     // Elements
-    const stepLine = document.getElementById('step-progress-line');
-    const panes = [
-      document.getElementById('step-pane-1'),
-      document.getElementById('step-pane-2'),
-      document.getElementById('step-pane-3')
-    ];
+    const panes = [];
 
     // Calculate Age helper
     function calculateStudentAge(birthDateStr) {
@@ -868,11 +604,8 @@
       phone: (val) => /^0[0-9]{8,9}$/.test(val.replace(/[\s-]/g, '')),
       email: (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()),
       grade: (val) => val.trim() !== '',
-      address: (val) => val.trim().length >= 3,
-      father_name: (val) => val.trim().length >= 2,
-      mother_name: (val) => val.trim().length >= 2,
-      parent_phone: (val) => /^0[0-9]{8,9}$/.test(val.replace(/[\s-]/g, ''))
-    };
+       address: (val) => val.trim().length >= 3,
+     };
 
     function validateField(fieldId) {
       const input = document.getElementById(fieldId);
@@ -959,7 +692,7 @@
       }).join('');
     }
 
-    ['phone', 'parent_phone'].forEach(fieldId => {
+    ['phone'].forEach(fieldId => {
       const el = document.getElementById(fieldId);
       if (el) {
         el.addEventListener('input', (e) => {
@@ -970,37 +703,6 @@
         });
       }
     });
-
-    // Real-Time Telegram Deep Link for Step 2
-    const parentPhoneInput = document.getElementById('parent_phone');
-    const step2TelegramBtn = document.getElementById('step2TelegramBtn');
-    const step2TelegramText = document.getElementById('step2TelegramText');
-
-    function updateTelegramDeepLink() {
-      if (!parentPhoneInput || !step2TelegramBtn) return;
-      const clean = parentPhoneInput.value.replace(/[^0-9]/g, '');
-      if (clean && clean.length >= 8) {
-        step2TelegramBtn.href = `https://t.me/SalaParentAlertBot?start=reg_${clean}`;
-        if (step2TelegramText) {
-          step2TelegramText.textContent = `🚀 បើក Telegram & ភ្ជាប់ (${clean})`;
-        }
-        step2TelegramBtn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
-        step2TelegramBtn.classList.add('bg-blue-600', 'hover:bg-blue-700', 'ring-2', 'ring-blue-400/40');
-      } else {
-        step2TelegramBtn.href = 'https://t.me/SalaParentAlertBot';
-        if (step2TelegramText) {
-          step2TelegramText.textContent = 'បើក Telegram @SalaParentAlertBot';
-        }
-        step2TelegramBtn.classList.add('bg-sky-600', 'hover:bg-sky-700');
-        step2TelegramBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'ring-2', 'ring-blue-400/40');
-      }
-    }
-
-    if (parentPhoneInput) {
-      parentPhoneInput.addEventListener('input', updateTelegramDeepLink);
-      parentPhoneInput.addEventListener('change', updateTelegramDeepLink);
-      updateTelegramDeepLink();
-    }
 
     // Photo Upload Dropzone
     const photoInput = document.getElementById('photo-input');
@@ -1095,13 +797,13 @@
       }
     });
 
-    // Step 1 Validation
-    function validateStep1() {
-      const fields = ['name_khmer', 'name_latin', 'date_of_birth', 'phone', 'email', 'grade', 'address'];
+    // Validate all fields together
+    function validateAll() {
+      const studentFields = ['name_khmer', 'name_latin', 'date_of_birth', 'phone', 'email', 'grade', 'address'];
       let allValid = true;
       let firstInvalid = null;
 
-      fields.forEach(field => {
+      studentFields.forEach(field => {
         const ok = validateField(field);
         if (!ok && allValid) {
           allValid = false;
@@ -1122,128 +824,15 @@
       return allValid;
     }
 
-    // Step 2 Validation
-    function validateStep2() {
-      const fields = ['father_name', 'mother_name', 'parent_phone'];
-      let allValid = true;
-      let firstInvalid = null;
-
-      fields.forEach(field => {
-        const ok = validateField(field);
-        if (!ok && allValid) {
-          allValid = false;
-          firstInvalid = document.getElementById(field);
-        }
-      });
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-      }
-      return allValid;
-    }
-
-    function validateAndGoNext(fromStep) {
-      if (fromStep === 1) {
-        if (validateStep1()) {
-          goToStep(2);
-        }
-      } else if (fromStep === 2) {
-        if (validateStep2()) {
-          updateReviewSummary();
-          goToStep(3);
-        }
-      }
-    }
-
-    function goToStep(step) {
-      // Prevent skipping ahead without validating previous steps
-      if (step === 2 && !validateStep1()) return;
-      if (step === 3 && (!validateStep1() || !validateStep2())) return;
-
-      currentStep = step;
-
-      // Update Panes Visibility
-      panes.forEach((pane, idx) => {
-        if (pane) {
-          if (idx + 1 === step) {
-            pane.classList.remove('hidden');
-          } else {
-            pane.classList.add('hidden');
-          }
-        }
-      });
-
-      // Update Stepper Progress Line
-      if (stepLine) {
-        const progressPercentages = { 1: '0%', 2: '50%', 3: '100%' };
-        stepLine.style.width = progressPercentages[step] || '0%';
-      }
-
-      // Update Step Circles & Labels
-      for (let i = 1; i <= 3; i++) {
-        const circle = document.getElementById(`step-circle-${i}`);
-        const label = document.getElementById(`step-label-${i}`);
-
-        if (i < step) {
-          // Completed step
-          circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm ring-4 ring-blue-100 transition-all duration-300 ease-out';
-          circle.innerHTML = '<i class="fa-solid fa-check text-xs sm:text-sm"></i>';
-          label.className = 'text-xs sm:text-sm font-bold text-blue-600 mt-2 whitespace-nowrap font-khmer';
-        } else if (i === step) {
-          // Active step
-          circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm ring-4 ring-blue-100 scale-105 transition-all duration-300 ease-out';
-          circle.innerHTML = `${i}`;
-          label.className = 'text-xs sm:text-sm font-bold text-blue-600 mt-2 whitespace-nowrap font-khmer';
-        } else {
-          // Inactive upcoming step
-          circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm bg-white text-slate-400 border-2 border-slate-200 shadow-sm transition-all duration-300 ease-out';
-          circle.innerHTML = `${i}`;
-          label.className = 'text-xs sm:text-sm font-medium text-slate-500 mt-2 whitespace-nowrap font-khmer';
-        }
-      }
-
-      // Scroll smoothly to top of form
-      window.scrollTo({ top: 120, behavior: 'smooth' });
-    }
-
-    // Update Step 3 Review Screen with filled values
-    function updateReviewSummary() {
-      const getVal = (id) => document.getElementById(id)?.value || '---';
-      const gender = document.querySelector('input[name="gender"]:checked')?.value === 'female' ? 'ស្រី' : 'ប្រុស';
-
-      const revNames = document.getElementById('review-names');
-      if (revNames) revNames.textContent = `${getVal('name_khmer')} (${getVal('name_latin').toUpperCase()})`;
-
-      const revGenderDob = document.getElementById('review-gender-dob');
-      if (revGenderDob) revGenderDob.innerHTML = `${gender} <span class="text-slate-300 mx-1.5">•</span> ${getVal('date_of_birth')}`;
-
-      const revContact = document.getElementById('review-contact');
-      if (revContact) revContact.innerHTML = `${getVal('phone')} <span class="text-slate-300 mx-1.5">•</span> ${getVal('email')}`;
-
-      const revGrade = document.getElementById('review-grade');
-      if (revGrade) revGrade.textContent = `ថ្នាក់ទី ${getVal('grade')}`;
-
-      const revAddress = document.getElementById('review-address');
-      if (revAddress) revAddress.textContent = getVal('address');
-
-      const revFatherName = document.getElementById('review-father-name');
-      if (revFatherName) revFatherName.textContent = getVal('father_name');
-
-      const revMotherName = document.getElementById('review-mother-name');
-      if (revMotherName) revMotherName.textContent = getVal('mother_name');
-
-      const revParentPhone = document.getElementById('review-parent-phone');
-      if (revParentPhone) revParentPhone.textContent = getVal('parent_phone');
-
-      const revParentOcc = document.getElementById('review-parent-occ');
-      if (revParentOcc) revParentOcc.textContent = getVal('parent_occupation') || 'ទូទៅ';
-    }
-
     // Form Submit Loading Feedback
     const regForm = document.getElementById('registration-form');
     const submitBtn = document.getElementById('submit-btn');
     if (regForm && submitBtn) {
-      regForm.addEventListener('submit', function() {
+      regForm.addEventListener('submit', function(e) {
+        if (!validateAll()) {
+          e.preventDefault();
+          return;
+        }
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i><span>កំពុងបញ្ជូនទិន្នន័យ...</span>';
       });

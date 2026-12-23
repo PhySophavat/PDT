@@ -240,7 +240,7 @@
       <!-- 2. MAIN CONTENT AREA -->
       <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header class="relative z-40 h-16 px-4 py-3 sm:px-6 md:px-8 flex items-center justify-between border-b border-slate-200/60 dark:border-white/[0.12] bg-white/80 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] flex-shrink-0 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none"             style="min-height: calc(4rem + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);">
+        <header class="sticky top-0 z-40 h-14 px-4 sm:px-6 md:px-8 flex items-center justify-between border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 flex-shrink-0 transition-all pt-[env(safe-area-inset-top)]">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->
@@ -257,10 +257,10 @@
 
             <!-- Brand Title with School Logo (hidden on lg+ when expanded sidebar already shows branding) -->
             <div class="flex items-center gap-2.5 min-w-0" :class="{ 'lg:hidden': sidebarOpen }">
-              <div class="w-8 h-8 rounded-xl overflow-hidden border border-slate-100 dark:border-white/10 bg-white dark:bg-slate-900 p-0.5 ring-2 ring-blue-500/30 shadow-lg shadow-blue-500/10 flex-shrink-0 flex items-center justify-center transition-transform duration-300 hover:scale-105">
-                <img :src="schoolLogo || '/images/logo.png'" alt="Logo" class="w-full h-full object-contain transition-transform duration-300 hover:scale-105" />
+              <div class="w-9 h-9 rounded-xl overflow-hidden ring-1 ring-black/5 dark:ring-white/15 bg-white/90 dark:bg-white/[0.06] flex-shrink-0 flex items-center justify-center">
+                <img :src="schoolLogo || '/images/logo.png'" alt="Logo" class="w-full h-full object-contain" />
               </div>
-              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-100 truncate max-w-[200px] sm:max-w-none leading-tight font-khmer">
+              <span class="text-[15px] font-semibold tracking-tight leading-normal text-slate-900 dark:text-white truncate max-w-[200px] sm:max-w-none">
                 {{ currentLocale === 'en' ? (schoolNameEn || 'New Generation School PDT') : (schoolName || 'សាលារៀន ជំនាន់ថ្មី PDT') }}
               </span>
             </div>
@@ -273,7 +273,7 @@
               <button 
                 type="button"
                 @click.stop="toggleNotificationDropdown"
-                class="group/bell relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border border-slate-200/80 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center active:scale-90 transition-all duration-200 shadow-2xs cursor-pointer backdrop-blur-md"
+                class="group/bell relative w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.1] border border-black/5 dark:border-white/15 text-slate-600 dark:text-slate-400 flex items-center justify-center active:scale-95 transition-transform duration-150 cursor-pointer"
                 title="ការជូនដំណឹង"
               >
                 <svg class="w-4 h-4 transition-transform duration-300 group-hover/bell:rotate-[15deg] group-hover/bell:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -605,7 +605,7 @@
         </header>
 
         <!-- View Body Content (Scrollable Full Height with bottom padding for mobile bar) -->
-        <div class="flex-1 overflow-y-auto overflow-x-hidden max-w-full min-w-0 p-3 sm:p-6 lg:p-8 pb-24 md:pb-8 space-y-4 sm:space-y-6">
+        <div class="flex-1 overflow-y-auto overflow-x-hidden max-w-full min-w-0 p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 space-y-4 sm:space-y-6">
           <slot />
         </div>
       </main>
@@ -615,8 +615,7 @@
 <!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
     <nav 
       v-show="!sidebarOpen"
-      class="md:hidden fixed bottom-0 inset-x-0 bg-white/85 dark:bg-[rgba(28,28,30,0.75)] [backdrop-filter:blur(20px)_saturate(180%)] border-t border-slate-200/70 dark:border-white/[0.12] px-2 py-1.5 z-40 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.04)]"
-      style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
+      class="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-4 right-4 max-w-md mx-auto z-50 rounded-full px-2 py-1.5 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/40 dark:ring-white/10 flex items-center justify-around"
       aria-label="Mobile Bottom Navigation"
     >
       <!-- 1. Dashboard -->
@@ -624,45 +623,40 @@
         to="/dashboard" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
           isActive('/dashboard') 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="isActive('/dashboard') ? '-translate-y-0.5 scale-110' : ''"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/dashboard') ? '-translate-y-0.5 scale-105' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'ផ្ទាំងដើម' : 'Home' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'ផ្ទាំងដើម' : 'Home' }}</span>
       </router-link>
 
-      <!-- 2. Attendance (Clipboard-Check Icon) -->
+      <!-- 2. Calendar (CalendarDays Icon) -->
       <router-link 
-        to="/attendance" 
+        to="/calendar" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
-          (isActive('/attendance') || isActive('/teacher-attendance')) 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
+          isActive('/calendar') 
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
-        <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="(isActive('/attendance') || isActive('/teacher-attendance')) ? '-translate-y-0.5 scale-110' : ''"
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-        </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'វត្តមាន' : 'Attendance' }}</span>
+        <CalendarDays 
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/calendar') ? '-translate-y-0.5 scale-105' : ''"
+        />
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'ប្រតិទិន' : 'Calendar' }}</span>
       </router-link>
 
       <!-- 3. Timetables (for Students) OR Students (for Admin / Teacher) -->
@@ -671,22 +665,22 @@
         to="/timetables" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
           isActive('/timetables') 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="isActive('/timetables') ? '-translate-y-0.5 scale-110' : ''"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/timetables') ? '-translate-y-0.5 scale-105' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'កាលវិភាគ' : 'Timetable' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'កាលវិភាគ' : 'Timetable' }}</span>
       </router-link>
 
       <router-link 
@@ -694,22 +688,22 @@
         to="/students" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
           isActive('/students') 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="isActive('/students') ? '-translate-y-0.5 scale-110' : ''"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/students') ? '-translate-y-0.5 scale-105' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'សិស្ស' : 'Students' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'សិស្ស' : 'Students' }}</span>
       </router-link>
 
       <!-- 4. Teachers (for Admin / Teacher) OR Library (for Students) -->
@@ -718,22 +712,22 @@
         to="/library" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
           isActive('/library') 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="isActive('/library') ? '-translate-y-0.5 scale-110' : ''"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/library') ? '-translate-y-0.5 scale-105' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'បណ្ណាល័យ' : 'Library' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'បណ្ណាល័យ' : 'Library' }}</span>
       </router-link>
 
       <router-link 
@@ -741,22 +735,22 @@
         to="/teachers" 
         @click="sidebarOpen = false"
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
           isActive('/teachers') 
-            ? 'text-[#0071E3] dark:text-[#0A84FF] font-bold' 
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
+            : 'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
-          :class="isActive('/teachers') ? '-translate-y-0.5 scale-110' : ''"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
+          :class="isActive('/teachers') ? '-translate-y-0.5 scale-105' : ''"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'គ្រូ' : 'Teachers' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'គ្រូ' : 'Teachers' }}</span>
       </router-link>
 
       <!-- 5. All Menu (Opens sidebar drawer) -->
@@ -764,19 +758,19 @@
         type="button" 
         @click="sidebarOpen = true" 
         :class="[
-          'relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-300 ease-out text-[10px] min-w-[58px] active:scale-90 cursor-pointer select-none',
-          'text-slate-500 dark:text-slate-400'
+          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
+          'text-slate-700/80 dark:text-slate-300/80'
         ]"
       >
         <svg 
-          class="w-5 h-5 mb-0.5 transition-transform duration-300 ease-out"
+          class="w-5 h-5 mb-0.5 transition-all duration-200"
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
-        <span class="tracking-tight">{{ currentLocale === 'km' ? 'មុខងារ' : 'Modules' }}</span>
+        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'មុខងារ' : 'Modules' }}</span>
       </button>
     </nav>
 
