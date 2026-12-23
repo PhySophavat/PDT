@@ -53,21 +53,10 @@ class PublicHomeController extends Controller
             ->where('allow_download', true)
             ->whereNotNull('cover_image')
             ->where('cover_image', '!=', '')
-            ->where('cover_image', 'not like', '%REPLACE_WITH%')
-            ->where('title', 'not like', '%PENDING%')
             ->latest('id')
-            ->take(10)
             ->get()
-            ->filter(function ($b) {
-                $cover = trim($b->cover_image ?? '');
-                if ($cover === '') {
-                    return false;
-                }
-                if (str_contains(strtoupper($cover), 'PENDING') || str_contains(strtoupper($cover), 'REPLACE_WITH')) {
-                    return false;
-                }
-                return true;
-            })
+            ->filter(fn ($b) => $b->hasUsableCover())
+            ->take(10)
             ->map(function ($b) {
                 return [
                     'id' => $b->id,
@@ -75,6 +64,7 @@ class PublicHomeController extends Controller
                     'author' => $b->author,
                     'grade' => $b->grade,
                     'cover_image' => $b->cover_image,
+                    'cover_url' => $b->resolveCoverUrl(),
                     'views_count' => $b->views_count,
                     'link' => '/library',
                 ];

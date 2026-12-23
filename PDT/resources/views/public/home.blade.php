@@ -693,41 +693,31 @@
                     @foreach($orbitBooks as $index => $book)
                         <?php
                             $pos = $orbitPositions[$index] ?? ['left' => '50%', 'top' => '50%', 'rotate' => '0deg', 'delay' => '0s', 'duration' => '7s', 'z' => '10'];
-                            $rawCover = trim((string) ($book['cover_image'] ?? ''));
-                            if ($rawCover !== '') {
-                                if (str_contains($rawCover, 'saladigital.org')) {
-                                    $coverUrl = '/api/library/image-proxy?url=' . urlencode($rawCover);
-                                } elseif (str_starts_with($rawCover, 'http://') || str_starts_with($rawCover, 'https://') || str_starts_with($rawCover, '/')) {
-                                    $coverUrl = $rawCover;
-                                } else {
-                                    $coverUrl = '/storage/' . ltrim($rawCover, '/');
-                                }
-                            } else {
-                                $coverUrl = 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
-                            }
+                            $coverUrl = $book['cover_url'] ?? 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
                             $bookLink = '/library?search=' . urlencode($book['title']);
                         ?>
                         <a href="{{ $bookLink }}" 
                            class="orbit-book absolute"
                            style="z-index: {{ $pos['z'] }};"
                            title="{{ $book['title'] }}"
-                           aria-label="{{ $book['title'] }} by {{ $book['author'] ?? 'Unknown' }}">
-                              <div class="orbit-anime" style="
-                                  animation: floatOrbit {{ $pos['duration'] }} ease-in-out infinite;
-                                  animation-delay: {{ $pos['delay'] }};
-                              ">
-                                <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
-                                    <img src="{{ $coverUrl }}" 
-                                         alt="{{ $book['title'] }}" 
-                                         loading="lazy"
-                                         referrerpolicy="no-referrer"
-                                         class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
-                                         onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
-                                    <div class="orbit-book-glare"></div>
-                                </div>
-                              </div>
-                        </a>
-                    @endforeach
+                           aria-label="{{ $book['title'] }} by {{ $book['author'] ?? 'Unknown' }}"
+                           data-book-id="{{ $book['id'] }}">
+                               <div class="orbit-anime" style="
+                                   animation: floatOrbit {{ $pos['duration'] }} ease-in-out infinite;
+                                   animation-delay: {{ $pos['delay'] }};
+                               ">
+                                 <div class="orbit-book-cover" style="transform: rotate({{ $pos['rotate'] }});">
+                                     <img src="{{ $coverUrl }}"
+                                          alt="{{ $book['title'] }}"
+                                          loading="lazy"
+                                          referrerpolicy="no-referrer"
+                                          class="w-full h-auto rounded-lg border-2 border-white shadow-[0_4px_14px_-2px_rgba(15,23,42,0.15),_0_0_0_1px_rgba(15,23,42,0.05)]"
+                                          onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
+                                     <div class="orbit-book-glare"></div>
+                                 </div>
+                               </div>
+                         </a>
+                     @endforeach
                 </div>
 
                 <!-- CENTER: Text Content (z-30, above books) -->
@@ -790,20 +780,9 @@
                 @foreach($featured_books as $book)
                     @php
                         $bookLink = auth()->check() ? (($book['link'] ?? '/library') . '#book-' . $book['id']) : '/login?redirect=/library#book-' . $book['id'];
-                        $rawCardCover = trim((string) ($book['cover_image'] ?? ''));
-                        if ($rawCardCover !== '') {
-                            if (str_contains($rawCardCover, 'saladigital.org')) {
-                                $cardCoverUrl = '/api/library/image-proxy?url=' . urlencode($rawCardCover);
-                            } elseif (str_starts_with($rawCardCover, 'http://') || str_starts_with($rawCardCover, 'https://') || str_starts_with($rawCardCover, '/')) {
-                                $cardCoverUrl = $rawCardCover;
-                            } else {
-                                $cardCoverUrl = '/storage/' . ltrim($rawCardCover, '/');
-                            }
-                        } else {
-                            $cardCoverUrl = 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
-                        }
+                        $cardCoverUrl = $book['cover_url'] ?? 'https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';
                     @endphp
-                    <a href="{{ $bookLink }}" class="block h-full">
+                    <a href="{{ $bookLink }}" class="block h-full" data-book-id="{{ $book['id'] }}">
                         <div class="book-card card h-full flex flex-col overflow-hidden group" data-subject="{{ $book['grade'] ?: 'និងកីឡា' }}">
                             <div class="relative aspect-[3/4] w-full rounded-lg overflow-hidden border-b border-slate-100 dark:border-white/10 bg-gradient-to-br from-slate-100 to-slate-100/80 group-hover:border-blue-200/50 dark:group-hover:border-blue-900/30 transition-colors">
                                 <img src="{{ $cardCoverUrl }}" alt="{{ $book['title'] }}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/120x160/f1f5f9/94a3b8?text=No+Cover';">
