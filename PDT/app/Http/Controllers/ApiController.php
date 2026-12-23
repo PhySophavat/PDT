@@ -1167,6 +1167,10 @@ class ApiController extends Controller
         $user->name = $baseName;
         $user->email = $loginEmail;
         $user->password = Hash::make($plainPassword);
+        // Activate the linked account (covers Google users created with status=pending)
+        // so a single admin approval on the student record activates the login.
+        $user->status = 'active';
+        $user->is_approved = true;
         $user->save();
 
         $studentRole = Role::where('name', 'student')->first();

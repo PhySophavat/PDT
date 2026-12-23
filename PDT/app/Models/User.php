@@ -36,6 +36,7 @@ class User extends Authenticatable
         'position',
         'is_approved',
         'avatar',
+        'google_id',
     ];
 
     protected $hidden = [

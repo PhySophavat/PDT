@@ -52,6 +52,12 @@ Route::get('/login', function (\Illuminate\Http\Request $request) {
 })->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 
+    // Google OAuth (Laravel Socialite)
+    Route::get('/auth/google/redirect', [App\Http\Controllers\GoogleAuthController::class, 'redirect'])->name('google.login');
+    Route::get('/auth/google/callback', [App\Http\Controllers\GoogleAuthController::class, 'callback']);
+    Route::get('/auth/google/select-class', [App\Http\Controllers\GoogleAuthController::class, 'showSelectClass'])->name('google.select-class');
+    Route::post('/auth/google/complete-registration', [App\Http\Controllers\GoogleAuthController::class, 'completeRegistration'])->name('google.complete-registration');
+
 // Public Registration Landing Page
 Route::get('/register', function (\Illuminate\Http\Request $request) {
     if (Auth::check()) {
