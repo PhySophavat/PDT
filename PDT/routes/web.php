@@ -377,6 +377,7 @@ Route::middleware(['auth', 'session.version'])->group(function () use ($spa) {
     // 7. Timetable Management
     Route::get('/timetables', $spa)->name('timetables.index');
     Route::post('/timetables', [TimetableController::class, 'store'])->middleware('role:admin,super_admin,teacher')->name('timetables.store');
+    Route::put('/timetables/{timetable}', [TimetableController::class, 'update'])->middleware('role:admin,super_admin,teacher')->name('timetables.update');
     Route::delete('/timetables/{timetable}', [TimetableController::class, 'destroy'])->middleware('role:admin,super_admin,teacher')->name('timetables.destroy');
 
     // 7.1 Academic & Khmer Lunar Calendar

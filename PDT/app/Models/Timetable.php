@@ -10,6 +10,7 @@ class Timetable extends Model
         'class_name',
         'course_subject_id',
         'teacher_id',
+        'teacher_name',
         'day_of_week',
         'start_time',
         'end_time',

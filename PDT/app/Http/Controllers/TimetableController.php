@@ -80,7 +80,8 @@ class TimetableController extends Controller
         $validated = $request->validate([
             'class_name' => 'required|string|max:50',
             'course_subject_id' => 'required|exists:course_subjects,id',
-            'teacher_id' => 'required|exists:teachers,id',
+            'teacher_id' => 'nullable|exists:teachers,id',
+            'teacher_name' => 'nullable|string|max:150',
             'day_of_week' => 'required|string',
             'start_time' => 'required',
             'end_time' => 'required|after:start_time',
@@ -88,18 +89,22 @@ class TimetableController extends Controller
             'academic_year_id' => 'nullable|exists:academic_years,id',
         ]);
 
+        $teacherId = $validated['teacher_id'] ?? null;
+
         // 1. Conflict Check: Teacher schedule conflict on the same day & overlapping time
-        $teacherConflict = Timetable::where('teacher_id', $validated['teacher_id'])
-            ->where('day_of_week', $validated['day_of_week'])
-            ->where(function ($q) use ($validated) {
-                $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                  ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
-                  ->orWhere(function ($sub) use ($validated) {
-                      $sub->where('start_time', '<=', $validated['start_time'])
-                          ->where('end_time', '>=', $validated['end_time']);
-                  });
-            })
-            ->first();
+        $teacherConflict = $teacherId
+            ? Timetable::where('teacher_id', $teacherId)
+                ->where('day_of_week', $validated['day_of_week'])
+                ->where(function ($q) use ($validated) {
+                    $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhere(function ($sub) use ($validated) {
+                          $sub->where('start_time', '<=', $validated['start_time'])
+                              ->where('end_time', '>=', $validated['end_time']);
+                      });
+                })
+                ->first()
+            : null;
 
         if ($teacherConflict) {
             return back()->with('error', "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
@@ -133,6 +138,58 @@ class TimetableController extends Controller
     public function update(Request $request, Timetable $timetable)
     {
         $this->authorizeTimetableManagement();
+
+        $validated = $request->validate([
+            'class_name' => 'required|string|max:50',
+            'course_subject_id' => 'required|exists:course_subjects,id',
+            'teacher_id' => 'nullable|exists:teachers,id',
+            'teacher_name' => 'nullable|string|max:150',
+            'day_of_week' => 'required|string',
+            'start_time' => 'required',
+            'end_time' => 'required|after:start_time',
+            'room_number' => 'nullable|string|max:50',
+            'academic_year_id' => 'nullable|exists:academic_years,id',
+        ]);
+
+        $teacherId = $validated['teacher_id'] ?? null;
+
+        $teacherConflict = $teacherId
+            ? Timetable::where('teacher_id', $teacherId)
+                ->where('day_of_week', $validated['day_of_week'])
+                ->where('id', '!=', $timetable->id)
+                ->where(function ($q) use ($validated) {
+                    $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhere(function ($sub) use ($validated) {
+                          $sub->where('start_time', '<=', $validated['start_time'])
+                              ->where('end_time', '>=', $validated['end_time']);
+                      });
+                })
+                ->first()
+            : null;
+
+        if ($teacherConflict) {
+            return back()->with('error', "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
+        }
+
+        if (!empty($validated['room_number'])) {
+            $roomConflict = Timetable::where('room_number', $validated['room_number'])
+                ->where('day_of_week', $validated['day_of_week'])
+                ->where('id', '!=', $timetable->id)
+                ->where(function ($q) use ($validated) {
+                    $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                })
+                ->first();
+
+            if ($roomConflict) {
+                return back()->with('error', "បន្ទប់ {$validated['room_number']} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ {$roomConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!");
+            }
+        }
+
+        $timetable->update($validated);
+
+        return back()->with('success', 'បានកែប្រែកាលវិភាគបង្រៀនដោយជោគជ័យ!');
     }
 
     public function destroy(Timetable $timetable)

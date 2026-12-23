@@ -407,11 +407,20 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-[#F5F5F7] mb-1">គ្រូបង្រៀន *</label>
-            <select v-model="createForm.teacher_id" required class="w-full px-3 py-2 bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.09] dark:text-[#F5F5F7] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-              <option value="">-- ជ្រើសរើសគ្រូបង្រៀន --</option>
-              <option v-for="t in teachersList" :key="t.id" :value="t.id">{{ t.name }}</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-700 dark:text-[#F5F5F7] mb-1">
+              គ្រូបង្រៀន
+              <span class="font-normal text-slate-400 dark:text-slate-500">(មិនបង្ខំ)</span>
+            </label>
+            <input
+              v-model="createForm.teacher_name"
+              type="text"
+              list="teacher-options"
+              placeholder="ឈ្មោះគ្រូបង្រៀន..."
+              class="w-full px-3 py-2 bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/[0.09] dark:text-[#F5F5F7] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+            <datalist id="teacher-options">
+              <option v-for="t in teachersList" :key="t.id" :value="t.name"></option>
+            </datalist>
           </div>
 
           <!-- Quick Period Presets grouped by Morning and Afternoon (shared config) -->
@@ -570,7 +579,7 @@ const isSubmitting = ref(false);
 const createForm = ref({
   class_name: '',
   course_subject_id: '',
-  teacher_id: '',
+  teacher_name: '',
   day_of_week: 'ច័ន្ទ',
   start_time: '07:00',
   end_time: '08:00',
@@ -699,7 +708,7 @@ const openCreateModal = () => {
   createForm.value = {
     class_name: selectedClass.value || (classesList.value[0] || '7A'),
     course_subject_id: subjectsList.value[0]?.id || '',
-    teacher_id: teachersList.value[0]?.id || '',
+    teacher_name: '',
     day_of_week: selectedDay.value !== 'all' ? selectedDay.value : 'ច័ន្ទ',
     start_time: '07:00',
     end_time: '08:00',
@@ -709,9 +718,18 @@ const openCreateModal = () => {
 };
 
 const submitCreateTimetable = async () => {
-  isSubmitting.value = true;
-  try {
-    const res = await axios.post('/api/timetables', createForm.value);
+    isSubmitting.value = true;
+    try {
+      const teacherName = String(createForm.value.teacher_name || '').trim();
+      const matchedTeacher = teachersList.value.find(
+        (t) => t.name && t.name.toLowerCase() === teacherName.toLowerCase()
+      );
+      const payload = {
+        ...createForm.value,
+        teacher_id: matchedTeacher ? matchedTeacher.id : null,
+        teacher_name: teacherName || null,
+      };
+      const res = await axios.post('/api/timetables', payload);
     showCreateModal.value = false;
     alert(res.data.message || 'បានបញ្ចូលកាលវិភាគជោគជ័យ!');
     await fetchTimetables();

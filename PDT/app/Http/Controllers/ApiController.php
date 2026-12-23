@@ -4491,8 +4491,10 @@ class ApiController extends Controller
             'class_name' => $tt->class_name,
             'subject' => $tt->courseSubject?->name ?? 'N/A',
             'course_subject_id' => $tt->course_subject_id,
-            'teacher' => $tt->teacher?->display_name ?? ($tt->teacher?->user?->name ?? 'N/A'),
+            'teacher' => $tt->teacher?->display_name
+                ?? ($tt->teacher?->user?->name ?? $tt->teacher_name ?? 'មិនទាន់កំណត់គ្រូ'),
             'teacher_id' => $tt->teacher_id,
+            'teacher_name' => $tt->teacher_name,
             'day' => $tt->day_of_week,
             'day_of_week' => $tt->day_of_week,
             'start_time' => substr((string) $tt->start_time, 0, 5),
@@ -4537,7 +4539,8 @@ class ApiController extends Controller
         $validated = $request->validate([
             'class_name' => 'required|string|max:50',
             'course_subject_id' => 'required|exists:course_subjects,id',
-            'teacher_id' => 'required|exists:teachers,id',
+            'teacher_id' => 'nullable|exists:teachers,id',
+            'teacher_name' => 'nullable|string|max:150',
             'day_of_week' => 'required|string',
             'start_time' => 'required',
             'end_time' => 'required|after:start_time',
@@ -4545,14 +4548,18 @@ class ApiController extends Controller
             'academic_year_id' => 'nullable|exists:academic_years,id',
         ]);
 
-        // Conflict check on teacher
-        $teacherConflict = Timetable::where('teacher_id', $validated['teacher_id'])
-            ->where('day_of_week', $validated['day_of_week'])
-            ->where(function ($q) use ($validated) {
-                $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                  ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
-            })
-            ->first();
+        $teacherId = $validated['teacher_id'] ?? null;
+
+        // Conflict check on teacher (skipped when the teacher is free text / not provided)
+        $teacherConflict = $teacherId
+            ? Timetable::where('teacher_id', $teacherId)
+                ->where('day_of_week', $validated['day_of_week'])
+                ->where(function ($q) use ($validated) {
+                    $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
+                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                })
+                ->first()
+            : null;
 
         if ($teacherConflict) {
             return response()->json([
