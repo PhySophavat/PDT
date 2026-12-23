@@ -162,6 +162,39 @@ class TimetableOptionalTeacherTest extends TestCase
         $this->assertDatabaseCount('timetables', 2);
     }
 
+    public function test_api_store_allows_adjacent_period_when_database_times_include_seconds(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Chemistry', 'code' => 'CHEM']);
+        $teacher = Teacher::create([
+            'name_khmer' => 'គ្រូគម្រូ',
+            'name_latin' => 'Teacher',
+        ]);
+        $this->actingAsApi($this->makeUser());
+
+        Timetable::create([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'គ្រូគម្រូ',
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => '07:00:00',
+            'end_time' => '08:00:00',
+            'room_number' => '101',
+        ]);
+
+        $this->postJson('/api/timetables', $this->payload([
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'teacher_name' => 'គ្រូគម្រូ',
+            'start_time' => '08:00 AM',
+            'end_time' => '09:00 AM',
+            'room_number' => '101',
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseCount('timetables', 2);
+    }
+
     public function test_api_store_rejects_class_conflict_with_specific_reason(): void
     {
         $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);

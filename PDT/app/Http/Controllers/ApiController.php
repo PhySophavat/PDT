@@ -4625,39 +4625,81 @@ class ApiController extends Controller
 
     private function findTimetableConflict(array $validated): ?array
     {
-        $overlap = function ($query) use ($validated) {
-            $query->where('day_of_week', $validated['day_of_week'])
-                ->where('start_time', '<', $validated['end_time'])
-                ->where('end_time', '>', $validated['start_time']);
+        $newStart = $this->timeToMinutes($validated['start_time']);
+        $newEnd = $this->timeToMinutes($validated['end_time']);
+        $candidates = Timetable::where('day_of_week', $validated['day_of_week'])->get();
+
+        $overlaps = function (Timetable $timetable) use ($newStart, $newEnd) {
+            $existingStart = $this->timeToMinutes($timetable->start_time);
+            $existingEnd = $this->timeToMinutes($timetable->end_time);
+
+            return $existingStart !== null
+                && $existingEnd !== null
+                && $newStart < $existingEnd
+                && $newEnd > $existingStart;
         };
 
-        $classConflict = Timetable::query();
-        $overlap($classConflict);
-        $classConflict = $classConflict->where('class_name', $validated['class_name'])->first();
+        $classConflict = $candidates->first(
+            fn (Timetable $timetable) =>
+                $timetable->class_name === $validated['class_name'] && $overlaps($timetable)
+        );
         if ($classConflict) {
             return ['message' => "ថ្នាក់ {$validated['class_name']} មានកាលវិភាគក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
         }
 
         $teacherId = $validated['teacher_id'] ?? null;
         if ($teacherId) {
-            $teacherConflict = Timetable::query();
-            $overlap($teacherConflict);
-            $teacherConflict = $teacherConflict->where('teacher_id', $teacherId)->first();
+            $teacherConflict = $candidates->first(
+                fn (Timetable $timetable) =>
+                    (int) $timetable->teacher_id === (int) $teacherId && $overlaps($timetable)
+            );
             if ($teacherConflict) {
                 return ['message' => "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
             }
         }
 
         if (!empty($validated['room_number'])) {
-            $roomConflict = Timetable::query();
-            $overlap($roomConflict);
-            $roomConflict = $roomConflict->where('room_number', $validated['room_number'])->first();
+            $roomConflict = $candidates->first(
+                fn (Timetable $timetable) =>
+                    $timetable->room_number === $validated['room_number'] && $overlaps($timetable)
+            );
             if ($roomConflict) {
                 return ['message' => "បន្ទប់ {$validated['room_number']} ត្រូវបានប្រើប្រាស់ដោយថ្នាក់ {$roomConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!"];
             }
         }
 
         return null;
+    }
+
+    private function timeToMinutes($value): ?int
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+        if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i', $value, $matches)) {
+            $hour = (int) $matches[1];
+            $minute = (int) $matches[2];
+            $period = strtoupper($matches[4]);
+            if ($hour < 1 || $hour > 12 || $minute > 59) {
+                return null;
+            }
+            $hour = ($hour % 12) + ($period === 'PM' ? 12 : 0);
+            return $hour * 60 + $minute;
+        }
+
+        if (!preg_match('/^(\d{1,2}):(\d{2})(?::\d{2})?$/', $value, $matches)) {
+            return null;
+        }
+
+        $hour = (int) $matches[1];
+        $minute = (int) $matches[2];
+        if ($hour > 23 || $minute > 59) {
+            return null;
+        }
+
+        return $hour * 60 + $minute;
     }
 
     public function destroyTimetable(Timetable $timetable)
