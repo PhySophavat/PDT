@@ -728,6 +728,7 @@ const submitCreateTimetable = async () => {
         ...createForm.value,
         teacher_id: matchedTeacher ? matchedTeacher.id : null,
         teacher_name: teacherName || null,
+        room_number: createForm.value.room_number === '' ? null : (createForm.value.room_number ?? null),
       };
       const res = await axios.post('/api/timetables', payload);
     showCreateModal.value = false;

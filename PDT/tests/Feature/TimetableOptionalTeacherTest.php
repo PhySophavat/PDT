@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CourseSubject;
+use App\Models\Role;
 use App\Models\Teacher;
 use App\Models\Timetable;
 use App\Models\User;
@@ -101,6 +102,65 @@ class TimetableOptionalTeacherTest extends TestCase
         $res->assertStatus(422)->assertJson(['success' => false]);
     }
 
+    private function makeAdmin(): User
+    {
+        $user = $this->makeUser();
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $user->roles()->attach($adminRole);
+        return $user;
+    }
+
+    public function test_api_store_accepts_exact_payload_with_empty_room_and_null_teacher(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $res = $this->postJson('/api/timetables', [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+            'room_number' => '',
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+
+        $res->assertOk()->assertJson(['success' => true]);
+
+        $row = collect($this->getJson('/api/timetables')->json('timetables'))
+            ->firstWhere('class_name', '12F');
+        $this->assertNotNull($row);
+        $this->assertNull($row['teacher_id']);
+        $this->assertNull($row['teacher_name']);
+        $this->assertNull($row['room_number']);
+    }
+
+    public function test_web_store_accepts_exact_payload_with_empty_room_and_null_teacher(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAs($this->makeAdmin());
+        $this->withSession(['session_version' => 0]);
+
+        $res = $this->post('/timetables', [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+            'room_number' => '',
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+
+        $res->assertRedirect();
+        $this->assertDatabaseHas('timetables', [
+            'class_name' => '12F',
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+    }
+
     public function test_timetable_with_linked_teacher_still_displays_teacher_name(): void
     {
         $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
@@ -122,5 +182,49 @@ class TimetableOptionalTeacherTest extends TestCase
             ->firstWhere('class_name', '7A');
 
         $this->assertSame($teacher->display_name, $row['teacher']);
+    }
+
+    public function test_api_store_normalizes_h_i_s_times_and_empty_room(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $res = $this->postJson('/api/timetables', [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => '07:00:00',
+            'end_time' => '08:00:00',
+            'room_number' => '',
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+
+        $res->assertOk()->assertJson(['success' => true]);
+
+        $stored = Timetable::where('class_name', '12F')->first();
+        $this->assertNotNull($stored);
+        $this->assertSame('07:00', $stored->start_time);
+        $this->assertSame('08:00', $stored->end_time);
+        $this->assertNull($stored->room_number);
+    }
+
+    public function test_api_store_returns_422_for_invalid_time_format(): void
+    {
+        $subject = CourseSubject::create(['name' => 'Mathematics', 'code' => 'MATH']);
+        $this->actingAsApi($this->makeUser());
+
+        $res = $this->postJson('/api/timetables', [
+            'class_name' => '12F',
+            'course_subject_id' => $subject->id,
+            'day_of_week' => 'ច័ន្ទ',
+            'start_time' => 'not-a-time',
+            'end_time' => '08:00',
+            'room_number' => null,
+            'teacher_id' => null,
+            'teacher_name' => null,
+        ]);
+
+        $res->assertStatus(422)->assertJsonValidationErrors('start_time');
     }
 }

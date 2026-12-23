@@ -4536,45 +4536,78 @@ class ApiController extends Controller
             return response()->json(['message' => 'Unauthorized. Students cannot manage timetables.'], 403);
         }
 
+        $normalize = function ($value) {
+            if (is_string($value)) {
+                $value = trim($value);
+                if ($value === '') {
+                    return null;
+                }
+                if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $value)) {
+                    return substr($value, 0, 5);
+                }
+            }
+            return $value;
+        };
+
+        $request->merge([
+            'teacher_id' => $normalize($request->input('teacher_id')),
+            'teacher_name' => $normalize($request->input('teacher_name')),
+            'room_number' => $normalize($request->input('room_number')),
+            'start_time' => $normalize($request->input('start_time')),
+            'end_time' => $normalize($request->input('end_time')),
+        ]);
+
         $validated = $request->validate([
             'class_name' => 'required|string|max:50',
             'course_subject_id' => 'required|exists:course_subjects,id',
             'teacher_id' => 'nullable|exists:teachers,id',
             'teacher_name' => 'nullable|string|max:150',
             'day_of_week' => 'required|string',
-            'start_time' => 'required',
-            'end_time' => 'required|after:start_time',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
             'room_number' => 'nullable|string|max:50',
             'academic_year_id' => 'nullable|exists:academic_years,id',
         ]);
 
-        $teacherId = $validated['teacher_id'] ?? null;
+        try {
+            $teacherId = $validated['teacher_id'] ?? null;
 
-        // Conflict check on teacher (skipped when the teacher is free text / not provided)
-        $teacherConflict = $teacherId
-            ? Timetable::where('teacher_id', $teacherId)
-                ->where('day_of_week', $validated['day_of_week'])
-                ->where(function ($q) use ($validated) {
-                    $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
-                      ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
-                })
-                ->first()
-            : null;
+            // Conflict check on teacher (skipped when the teacher is free text / not provided)
+            $teacherConflict = $teacherId
+                ? Timetable::where('teacher_id', $teacherId)
+                    ->where('day_of_week', $validated['day_of_week'])
+                    ->where(function ($q) use ($validated) {
+                        $q->whereBetween('start_time', [$validated['start_time'], $validated['end_time']])
+                          ->orWhereBetween('end_time', [$validated['start_time'], $validated['end_time']]);
+                    })
+                    ->first()
+                : null;
 
-        if ($teacherConflict) {
+            if ($teacherConflict) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!",
+                ], 422);
+            }
+
+            $entry = Timetable::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'បានបញ្ចូលកាលវិភាគបង្រៀនថ្មីដោយជោគជ័យ!',
+                'timetable' => $entry,
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Timetable store failed', [
+                'message' => $e->getMessage(),
+                'request' => $validated,
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => "គ្រូបង្រៀនរូបនេះមានម៉ោងបង្រៀននៅថ្នាក់ {$teacherConflict->class_name} ក្នុងចន្លោះម៉ោងនេះរួចហើយ!",
+                'message' => 'មិនអាចរក្សាទុកកាលវិភាគបានទេ។ សូមពិនិត្យថ្នាក់ មុខវិជ្ជា និងគ្រូបង្រៀន ហើយព្យាយពលម្ដងទៀត។',
             ], 422);
         }
-
-        $entry = Timetable::create($validated);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'បានបញ្ចូលកាលវិភាគបង្រៀនថ្មីដោយជោគជ័យ!',
-            'timetable' => $entry,
-        ]);
     }
 
     public function destroyTimetable(Timetable $timetable)
