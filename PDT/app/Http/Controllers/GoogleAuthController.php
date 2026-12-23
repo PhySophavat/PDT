@@ -65,14 +65,6 @@ class GoogleAuthController extends Controller
                 ?? User::where('email', $email)->first();
 
             if ($user) {
-                // Pending approval -> block login.
-                if ($this->isPending($user)) {
-                    return redirect()->route('login')->with('error',
-                        'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីរដ្ឋបាលសាលា (Admin)។'
-                    );
-                }
-
-                // Approved / active -> normal login and go to home.
                 if (! $user->google_id && $googleId) {
                     $user->google_id = $googleId;
                     if ($avatar && ! $user->avatar) {
@@ -81,6 +73,14 @@ class GoogleAuthController extends Controller
                     $user->save();
                 }
 
+                // Pending approval -> block login.
+                if ($this->isPending($user)) {
+                    return redirect()->route('login')->with('info',
+                        'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីរដ្ឋបាលសាលា (Admin)។'
+                    );
+                }
+
+                // Approved / active -> normal login and go to home.
                 $this->establishSession($request, $user);
 
                 return redirect('/')->with('success',
@@ -239,7 +239,7 @@ class GoogleAuthController extends Controller
             }
         }
 
-        return redirect()->route('login')->with('success',
+        return redirect()->route('login')->with('info',
             'សំណើរបស់អ្នកត្រូវបានបញ្ជូន! សូមរង់ចាំ Admin ពិនិត្យ និងអនុម័ត។'
         );
     }

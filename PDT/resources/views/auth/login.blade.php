@@ -208,7 +208,12 @@
                     </div>
 
                     <!-- Alert Notifications -->
-                    @if (session('success'))
+                    @if (session('info'))
+                        <div class="flex items-start gap-3 p-3.5 bg-blue-50/80 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-900/50 text-blue-800 dark:text-blue-200 rounded-2xl text-xs font-medium shadow-sm animate-in fade-in duration-200" role="status">
+                            <i class="fa-solid fa-circle-info text-blue-600 dark:text-blue-400 text-base mt-0.5 shrink-0"></i>
+                            <div class="leading-relaxed">{{ session('info') }}</div>
+                        </div>
+                    @elseif (session('success'))
                         <div class="flex items-start gap-3 p-3.5 bg-emerald-50/80 dark:bg-emerald-900/30 border border-emerald-200/80 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-200 rounded-2xl text-xs font-medium shadow-sm animate-in fade-in duration-200" role="alert">
                             <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-base mt-0.5 shrink-0"></i>
                             <div class="leading-relaxed">{{ session('success') }}</div>

@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Mail\GoogleRegistrationReceivedMail;
+use App\Mail\GoogleAccountApprovedMail;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
@@ -124,7 +126,7 @@ class GoogleRegistrationApprovalTest extends TestCase
         ]);
 
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('info');
 
         $user = User::where('email', 'new.student@gmail.com')->first();
         $this->assertNotNull($user);
@@ -156,7 +158,7 @@ class GoogleRegistrationApprovalTest extends TestCase
         ]);
 
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('info');
 
         Mail::assertSent(GoogleRegistrationReceivedMail::class, function (GoogleRegistrationReceivedMail $mail) {
             return $mail->user->email === 'new.student@gmail.com'
@@ -270,7 +272,6 @@ class GoogleRegistrationApprovalTest extends TestCase
         $user = User::create([
             'name' => 'Pending Student',
             'email' => 'pending@gmail.com',
-            'google_id' => 'google-777',
             'password' => 'irrelevant',
             'status' => 'pending',
             'is_approved' => false,
@@ -285,18 +286,26 @@ class GoogleRegistrationApprovalTest extends TestCase
         $response = $this->get('/auth/google/callback');
 
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('error', 'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីរដ្ឋបាលសាលា (Admin)។');
+        $response->assertSessionHas('info', 'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីរដ្ឋបាលសាលា (Admin)។');
         $this->assertGuest();
+        $this->assertSame('google-777', $user->fresh()->google_id);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីរដ្ឋបាលសាលា (Admin)។')
+            ->assertSee('bg-blue-50/80', false);
     }
 
-    public function test_approval_activates_linked_user(): void
+    public function test_admin_approval_sends_google_login_message_and_preserves_password(): void
     {
-        // Simulate the admin approval path activating a pending Google user.
+        Mail::fake();
+
+        $googlePassword = Hash::make('google-password');
         $user = User::create([
             'name' => 'To Approve',
             'email' => 'approve@gmail.com',
             'google_id' => 'google-555',
-            'password' => 'irrelevant',
+            'password' => $googlePassword,
             'status' => 'pending',
             'is_approved' => false,
         ]);
@@ -305,17 +314,41 @@ class GoogleRegistrationApprovalTest extends TestCase
         $student = Student::create([
             'user_id' => $user->id,
             'email' => 'approve@gmail.com',
+            'name_khmer' => 'To Approve',
             'grade' => $class->name,
             'status' => 'pending',
         ]);
 
-        // Mirror the activation logic applied in ApiController::approveStudent.
-        $user->status = 'active';
-        $user->is_approved = true;
-        $user->save();
+        $admin = User::create([
+            'name' => 'Admin',
+            'email' => 'admin@gmail.com',
+            'password' => Hash::make('admin-password'),
+            'status' => 'active',
+            'is_approved' => true,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->withSession(['session_version' => 0])
+            ->postJson("/api/students/{$student->id}/approve", [
+                'grade' => $class->name,
+            ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'email_sent' => true,
+                'temporary_password' => null,
+            ]);
 
         $this->assertSame('active', $user->fresh()->status);
         $this->assertTrue((bool) $user->fresh()->is_approved);
-        $this->assertSame('pending', $student->fresh()->status); // student stays pending until approved
+        $this->assertTrue(Hash::check('google-password', $user->fresh()->password));
+        $this->assertSame('active', $student->fresh()->status);
+
+        Mail::assertSent(GoogleAccountApprovedMail::class, function (GoogleAccountApprovedMail $mail) {
+            return $mail->recipientName === 'To Approve'
+                && $mail->accountEmail === 'approve@gmail.com'
+                && str_contains($mail->loginUrl, route('login'));
+        });
     }
 }

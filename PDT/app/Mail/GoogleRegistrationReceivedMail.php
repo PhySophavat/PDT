@@ -26,7 +26,7 @@ class GoogleRegistrationReceivedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'ស្នើរចុះឈ្មោះបានទទួល - សូមរង់ចាត់ត្រា',
+            subject: 'សំណើចុះឈ្មោះចូលប្រើប្រព័ន្ធកំពុងរង់ចាំការអនុញ្ញាត',
         );
     }
 

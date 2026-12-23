@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Mail\StudentApprovedMail;
 use App\Mail\AccountApprovedMail;
+use App\Mail\GoogleAccountApprovedMail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -1163,10 +1164,13 @@ class ApiController extends Controller
             $user = new User();
         }
 
+        $isGoogleAccount = !empty($user->google_id);
         $baseName = $student->name_khmer ?: ($student->name_latin ?: 'Student');
         $user->name = $baseName;
         $user->email = $loginEmail;
-        $user->password = Hash::make($plainPassword);
+        if (!$isGoogleAccount) {
+            $user->password = Hash::make($plainPassword);
+        }
         // Activate the linked account (covers Google users created with status=pending)
         // so a single admin approval on the student record activates the login.
         $user->status = 'active';
@@ -1195,12 +1199,6 @@ class ApiController extends Controller
             $student->parents()->syncWithoutDetaching([$parent->id => ['relationship' => $parent->relationship]]);
         }
 
-        // Generate secure 1-click Direct Magic Login Token (valid for 14 days)
-        $loginToken = \Illuminate\Support\Str::random(64);
-        \Illuminate\Support\Facades\Cache::put('direct_login_' . $loginToken, $user->id, now()->addDays(14));
-        $user->remember_token = $loginToken;
-        $user->save();
-
         $baseUrl = config('app.url');
         if (empty($baseUrl) || str_contains($baseUrl, 'localhost') || str_contains($baseUrl, '127.0.0.1')) {
             if (isset($_ENV['VERCEL']) || getenv('VERCEL') || app()->environment('production')) {
@@ -1209,14 +1207,22 @@ class ApiController extends Controller
                 $baseUrl = request()->getSchemeAndHttpHost() ?: url('/');
             }
         }
-        $directLoginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
+        $loginUrl = route('login');
+        if (!$isGoogleAccount) {
+            // Generate secure 1-click Direct Magic Login Token (valid for 14 days).
+            $loginToken = \Illuminate\Support\Str::random(64);
+            \Illuminate\Support\Facades\Cache::put('direct_login_' . $loginToken, $user->id, now()->addDays(14));
+            $user->remember_token = $loginToken;
+            $user->save();
+            $loginUrl = rtrim($baseUrl, '/') . '/auth/quick-login?token=' . $loginToken;
+        }
 
         // Send configured SMTP approval email to the student's personal email (synchronous, not queued).
         // Never send to a generated @school.edu.kh login address, and suppress duplicates on re-approval.
         $emailSent = false;
         if (!$isDuplicateApproval && !empty($personalEmailForApproval)) {
             $mailDiagnosticContext = [
-                'mailable' => \App\Mail\StudentApprovedMail::class,
+                'mailable' => $isGoogleAccount ? GoogleAccountApprovedMail::class : StudentApprovedMail::class,
                 'recipient' => $personalEmailForApproval,
                 'mailer' => config('mail.default'),
                 'host' => config('mail.mailers.smtp.host'),
@@ -1228,7 +1234,15 @@ class ApiController extends Controller
             ];
             try {
                 Log::info('[mail-diagnostic] Attempting to send student approval email (API)', $mailDiagnosticContext);
-                Mail::to($personalEmailForApproval)->send(new StudentApprovedMail($student, $plainPassword, $directLoginUrl));
+                if ($isGoogleAccount) {
+                    Mail::to($personalEmailForApproval)->send(
+                        new GoogleAccountApprovedMail($user->name, $personalEmailForApproval, $loginUrl)
+                    );
+                } else {
+                    Mail::to($personalEmailForApproval)->send(
+                        new StudentApprovedMail($student, $plainPassword, $loginUrl)
+                    );
+                }
                 $emailSent = true;
                 Log::info('[mail-diagnostic] Student approval email handed off to SMTP server (API)', $mailDiagnosticContext);
             } catch (\Throwable $e) {
@@ -1255,8 +1269,10 @@ class ApiController extends Controller
 
         $message = "បានអនុម័តសិស្ស {$student->display_name} (អត្តលេខ: {$studentIdCard}) ចូលរៀនថ្នាក់ {$student->grade} ដោយជោគជ័យ!";
         if ($emailSent) {
-            $message .= " ព័ត៌មានគណនី និងពាក្យសម្ងាត់បណ្តោះអាសន្ន ({$plainPassword}) ត្រូវបានផ្ញើទៅកាន់អ៊ីមែល {$student->email} រួចរាល់ហើយ។";
-        } elseif (!empty($student->email)) {
+            $message .= $isGoogleAccount
+                ? " សារណែនាំចូលប្រើប្រាស់តាម Google ត្រូវបានផ្ញើទៅកាន់អ៊ីមែល {$student->email} រួចរាល់ហើយ។"
+                : " ព័ត៌មានគណនី និងពាក្យសម្ងាត់បណ្តោះអាសន្ន ({$plainPassword}) ត្រូវបានផ្ញើទៅកាន់អ៊ីមែល {$student->email} រួចរាល់ហើយ។";
+        } elseif (!empty($student->email) && !$isGoogleAccount) {
             $message .= " (ពាក្យសម្ងាត់បណ្តោះអាសន្នគឺ៖ {$plainPassword})";
         }
 
@@ -1264,7 +1280,7 @@ class ApiController extends Controller
             'success' => true,
             'message' => $message,
             'student' => $student->load('user'),
-            'temporary_password' => $plainPassword,
+            'temporary_password' => $isGoogleAccount ? null : $plainPassword,
             'email_sent' => $emailSent,
         ]);
     }
