@@ -19,6 +19,7 @@
 /storage/pail
 /vendor
 /public/build
+/bootstrap/cache/*.php
 Homestead.json
 Homestead.yaml
 Thumbs.db

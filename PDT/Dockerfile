@@ -67,11 +67,13 @@ COPY storage/certs/ca.pem /etc/ssl/certs/sala-portal-ca.pem
 # Install PHP dependencies (production only)
 RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts \
     && composer check-platform-reqs --no-dev \
-    && rm -rf /root/.composer/cache
+    && rm -rf /root/.composer/cache \
+    && rm -f bootstrap/cache/*.php
 
 # Ensure storage directories exist and are writable
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache \
-    && chmod -R 777 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 # Expose port 80 (Vercel Container Runtime default; $PORT env var overrides at runtime)
 EXPOSE 80

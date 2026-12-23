@@ -2,6 +2,7 @@
 set -e
 
 # 1. Ensure storage directories exist and are writable
+rm -f /var/www/html/bootstrap/cache/*.php
 mkdir -p /var/www/html/storage/framework/cache/data
 mkdir -p /var/www/html/storage/framework/sessions
 mkdir -p /var/www/html/storage/framework/views
@@ -9,7 +10,8 @@ mkdir -p /var/www/html/storage/logs
 mkdir -p /var/www/html/storage/app/public
 mkdir -p /var/www/html/bootstrap/cache
 mkdir -p /tmp/bootstrap/cache
-chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache /tmp/bootstrap/cache
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /tmp/bootstrap/cache
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /tmp/bootstrap/cache
 
 # 2. Run Laravel artisan cache commands at runtime (needs .env from Vercel env vars)
 if [ -f /var/www/html/artisan ]; then
