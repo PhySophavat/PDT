@@ -22,6 +22,8 @@ if (isset($_SERVER['SCRIPT_NAME']) && str_starts_with($_SERVER['SCRIPT_NAME'], '
 
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
-$app = require_once __DIR__.'/../bootstrap/app.php';
+if (!isset($app) || !($app instanceof Application)) {
+    $app = require_once __DIR__.'/../bootstrap/app.php';
+}
 
 $app->handleRequest(Request::capture());

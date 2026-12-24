@@ -41,7 +41,6 @@ if ($markerChanged) {
             @unlink($f);
         }
     }
-    @touch($versionMarker);
 }
 
 // Copy SSL CA certificate to /tmp for TiDB Cloud MySQL connection
@@ -157,6 +156,27 @@ if (!$dbConn || $dbConn === 'mysql') {
 if (!getenv('APP_DEBUG')) {
     putenv('APP_DEBUG=false');
     $_ENV['APP_DEBUG'] = 'false';
+}
+
+// Run pending schema migrations once for each Vercel deployment. Vercel's
+// serverless runtime does not execute Laravel's deploy hooks automatically.
+if ($markerChanged) {
+    require __DIR__ . '/../vendor/autoload.php';
+    $app = require __DIR__ . '/../bootstrap/app.php';
+    $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+    $kernel->bootstrap();
+    $migrationExitCode = $kernel->call('migrate', [
+        '--force' => true,
+        '--no-interaction' => true,
+    ]);
+
+    if ($migrationExitCode !== 0) {
+        error_log('Vercel deployment migration failed.');
+        http_response_code(500);
+        die('Database migration failed');
+    }
+
+    @touch($versionMarker);
 }
 
 // 4. Normalize server variables so Symfony does NOT treat /api as the base path.
