@@ -148,6 +148,9 @@
                 ]"
               >
                 <span>គ្រប់ថ្នាក់</span>
+                <span v-if="countForGrade('') > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="selectedGrade === '' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ countForGrade('') }}
+                </span>
               </button>
 
               <button 
@@ -213,6 +216,9 @@
                 ]"
               >
                 ទាំងអស់
+                <span v-if="countForGrade(selectedGrade.value) > 0" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="selectedSubjectId === '' ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-200 text-slate-600 dark:text-slate-400'">
+                  {{ countForGrade(selectedGrade.value) }}
+                </span>
               </button>
 
               <button 
@@ -377,7 +383,7 @@
               class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-xs"
               :class="b.grade === 'បាក់ឌុប' ? 'bg-amber-600/90 text-amber-50 border-amber-300/40 shadow-amber-900/30' : 'bg-black/30 text-white border-white/15'"
             >
-              {{ isLitBook(b) || b.grade === 'ទូទៅ' ? 'ទូទៅ' : ((b.grade === 'បាក់ឌុប' || b.grade === 'science' || b.grade === 'social') ? '★ បាក់ឌុប' : 'ថ្នាក់ ' + (b.grade || '11')) }}
+              {{ getGradePill(b) }}
             </span>
 
             <!-- Top-Right: Favorite Star -->
@@ -1973,8 +1979,8 @@ const getSubjectSortPriority = (item) => {
 };
 
 const getGradeSortPriority = (grade) => {
-  const g = normalizeGrade(grade);
-  const map = { '7': 7, '8': 8, '9': 9, '10': 10, '11': 11, '12': 12, 'បាក់ឌុប': 13, 'ទូទៅ': 14 };
+  const g = normalizeBookGrade(grade);
+  const map = { '7': 7, '8': 8, '9': 9, '10': 10, '11': 11, '12': 12, 'science': 13, 'social': 13, 'បាក់ឌុប': 13, 'ទូទៅ': 14 };
   return map[g] || 99;
 };
 
@@ -1982,7 +1988,7 @@ const sortBooksCanonically = (books) => {
   return [...books].sort((a, b) => {
     // When a specific subject filter is selected, books share subject, so sort primarily by grade
     if (selectedSubjectId.value) {
-      const gDiff = getGradeSortPriority(a.grade) - getGradeSortPriority(b.grade);
+      const gDiff = getGradeSortPriority(getBookGradeRaw(a)) - getGradeSortPriority(getBookGradeRaw(b));
       if (gDiff !== 0) return gDiff;
       return (a.title || '').localeCompare(b.title || '', 'km');
     }
@@ -1991,8 +1997,8 @@ const sortBooksCanonically = (books) => {
     const sDiff = getSubjectSortPriority(a) - getSubjectSortPriority(b);
     if (sDiff !== 0) return sDiff;
 
-    // Within same subject: sort by Grade (7 -> 12 -> បាក់ឌុប -> ទូទៅ)
-    const gDiff = getGradeSortPriority(a.grade) - getGradeSortPriority(b.grade);
+    // Within same subject: sort by Grade (7 -> 12 -> BacII -> ទូទៅ) using raw grade
+    const gDiff = getGradeSortPriority(getBookGradeRaw(a)) - getGradeSortPriority(getBookGradeRaw(b));
     if (gDiff !== 0) return gDiff;
 
     // Finally by Khmer title
@@ -2024,45 +2030,68 @@ const isLiteratureSubject = (subjId) => {
   return s ? (s.name === 'អក្សរសិល្ប៍' || s.code === 'LIT-01') : false;
 };
 
+const gradeKeyFromSelected = (g) => {
+  if (g === 'bacii_science') return 'science';
+  if (g === 'bacii_social') return 'social';
+  if (g === 'បាក់ឌុប') return 'បាក់ឌុប';
+  if (!g) return '';
+  return normalizeGrade(g);
+};
+
+// Canonicalize a book's raw grade identifier (science/bacii_science -> science,
+// social/bacii_social -> social). Uses the persisted raw grade (grade_value),
+// NOT the display-mapped grade (which renders BacII books as បាក់ឌុប/ទូទៅ).
+const normalizeBookGrade = (g) => {
+  const v = String(g ?? '').trim();
+  if (v === 'bacii_science') return 'science';
+  if (v === 'bacii_social') return 'social';
+  if (!v) return '';
+  return normalizeGrade(v);
+};
+
+const getBookGradeRaw = (b) => b.grade_value ?? b.grade;
+
+const getGradePill = (b) => {
+  const raw = getBookGradeRaw(b);
+  const canon = normalizeBookGrade(raw);
+  if (isLitBook(b) || canon === 'ទូទៅ') return 'ទូទៅ';
+  if (canon === 'science' || canon === 'social' || raw === 'បាក់ឌុប' || canon === 'bacii_science' || canon === 'bacii_social') return '★ បាក់ឌុប';
+  return 'ថ្នាក់ ' + (raw || '11');
+};
+
+const scienceExamCount = computed(() => {
+  const f = elibraryFacets.value;
+  if (f && f.by_grade) return f.by_grade['science'] ?? 0;
+  return eLibraryBooks.value.filter(b => normalizeBookGrade(getBookGradeRaw(b)) === 'science').length;
+});
+
+const socialExamCount = computed(() => {
+  const f = elibraryFacets.value;
+  if (f && f.by_grade) return f.by_grade['social'] ?? 0;
+  return eLibraryBooks.value.filter(b => normalizeBookGrade(getBookGradeRaw(b)) === 'social').length;
+});
+
 const countForGrade = (grade) => {
-  if (grade === 'bacii_science') {
-    return eLibraryBooks.value.filter(b => isBaciiStream(b, 'science')).length;
-  }
-  if (grade === 'bacii_social') {
-    return eLibraryBooks.value.filter(b => isBaciiStream(b, 'social')).length;
-  }
-  const target = normalizeGrade(grade);
+  if (grade === 'bacii_science') return scienceExamCount.value;
+  if (grade === 'bacii_social') return socialExamCount.value;
   const f = elibraryFacets.value;
   if (f && f.by_grade) {
-    if (selectedSubjectId.value && !isLiteratureSubject(selectedSubjectId.value)) {
-      return f.by_grade_subject?.[`${target}|${selectedSubjectId.value}`] ?? 0;
-    }
-    return f.by_grade[target] ?? 0;
+    if (!grade) return f.total ?? 0;
+    return f.by_grade[normalizeGrade(grade)] ?? 0;
   }
-  if (selectedSubjectId.value && !isLiteratureSubject(selectedSubjectId.value)) {
-    const subName = getSubjectName(selectedSubjectId.value);
-    return eLibraryBooks.value.filter(b =>
-      normalizeGrade(b.grade) === target &&
-      (String(b.course_subject_id) === String(selectedSubjectId.value) ||
-       (subName && b.subject_name === subName) ||
-       (b.id === 997 && (subName.includes('ជីវ') || subName.includes('រូប') || subName.includes('ប្រវត្តិ'))))
-    ).length;
-  }
+  const target = normalizeGrade(grade);
+  if (!grade) return eLibraryBooks.value.length;
   return eLibraryBooks.value.filter(b => normalizeGrade(b.grade) === target).length;
 };
 
-const scienceExamCount = computed(() => eLibraryBooks.value.filter(b => isBaciiStream(b, 'science')).length);
-const socialExamCount = computed(() => eLibraryBooks.value.filter(b => isBaciiStream(b, 'social')).length);
-
 const countForSubject = (subjectId) => {
   const f = elibraryFacets.value;
-  if (f && (f.by_subject || f.lit_count !== undefined)) {
-    if (isLiteratureSubject(subjectId)) return f.lit_count ?? 0;
-    if (selectedGrade.value) return f.by_grade_subject?.[`${normalizeGrade(selectedGrade.value)}|${subjectId}`] ?? 0;
-    return f.by_subject?.[subjectId] ?? 0;
-  }
-  if (isLiteratureSubject(subjectId)) {
-    return eLibraryBooks.value.filter(b => isLitBook(b)).length;
+  const effectiveGrade = gradeKeyFromSelected(selectedGrade.value);
+  if (f && f.by_subject) {
+    if (effectiveGrade === '') {
+      return f.by_subject?.[subjectId] ?? 0;
+    }
+    return f.by_grade_subject?.[`${effectiveGrade}|${subjectId}`] ?? 0;
   }
   const subName = getSubjectName(subjectId);
   const matchesSub = (b) => (
@@ -2070,11 +2099,10 @@ const countForSubject = (subjectId) => {
     (subName && b.subject_name === subName) ||
     (b.id === 997 && (subName.includes('ជីវ') || subName.includes('រូប') || subName.includes('ប្រវត្តិ')))
   );
-  if (selectedGrade.value) {
-    const target = normalizeGrade(selectedGrade.value);
-    return eLibraryBooks.value.filter(b => normalizeGrade(b.grade) === target && matchesSub(b)).length;
+  if (effectiveGrade === '') {
+    return eLibraryBooks.value.filter(matchesSub).length;
   }
-  return eLibraryBooks.value.filter(matchesSub).length;
+  return eLibraryBooks.value.filter(b => normalizeGrade(b.grade) === effectiveGrade && matchesSub(b)).length;
 };
 
 
@@ -2252,13 +2280,13 @@ const resetFilters = () => {
 
 const filteredELibraryBooks = computed(() => {
   // Server already filters (grade/subject/level/search/ids) and orders canonically.
+  // Client applies a strict grade check for the Science/Social chips using the
+  // RAW persisted grade (grade_value), so books whose display grade is mapped to
+  // បាក់ឌុប/ទូទៅ are not dropped (this was the empty-state bug).
   let books = elibraryBooks.value;
-
-  // Client-side stream filter for BacII science/social chips
-  if (selectedGrade.value === 'bacii_science') {
-    books = books.filter(b => isBaciiStream(b, 'science'));
-  } else if (selectedGrade.value === 'bacii_social') {
-    books = books.filter(b => isBaciiStream(b, 'social'));
+  const strictGrade = gradeKeyFromSelected(selectedGrade.value);
+  if (selectedGrade.value === 'bacii_science' || selectedGrade.value === 'bacii_social') {
+    books = books.filter(b => normalizeBookGrade(getBookGradeRaw(b)) === strictGrade);
   }
 
   if (subFilter.value === 'recent') {

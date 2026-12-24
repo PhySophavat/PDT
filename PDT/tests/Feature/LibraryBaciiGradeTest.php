@@ -13,6 +13,12 @@ class LibraryBaciiGradeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+    }
+
     protected function actingAsAdmin(): void
     {
         $admin = User::create([
@@ -189,6 +195,59 @@ class LibraryBaciiGradeTest extends TestCase
         $this->assertContains('Social Book', $titles);
     }
 
+    public function test_filter_by_bacii_science_and_social_identifiers_returns_matching_books(): void
+    {
+        $this->actingAsAdmin();
+        $phy = CourseSubject::create(['name' => 'រូបវិទ្យា', 'code' => 'PHY-01', 'grade_level' => '7-12']);
+        $mth = CourseSubject::create(['name' => 'គណិតវិទ្យា', 'code' => 'MTH-01', 'grade_level' => '7-12']);
+        $his = CourseSubject::create(['name' => 'ប្រវត្តិវិទ្យា', 'code' => 'HIS-01', 'grade_level' => '7-12']);
+
+        $this->postJson('/api/library/books', ['title' => 'Sci Phy', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/p.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Sci Math', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $mth->id, 'external_pdf_url' => 'https://example.com/m.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Soc Hist', 'author' => 'A', 'grade' => 'social', 'course_subject_id' => $his->id, 'external_pdf_url' => 'https://example.com/h.pdf', 'quantity' => 1]);
+
+        // bacii_science alias returns science books (all subjects), not social
+        $sci = $this->getJson('/api/library?paginate=1&grade=bacii_science');
+        $sci->assertStatus(200);
+        $sciTitles = collect($sci->json('books'))->pluck('title')->all();
+        $this->assertContains('Sci Phy', $sciTitles);
+        $this->assertContains('Sci Math', $sciTitles);
+        $this->assertNotContains('Soc Hist', $sciTitles);
+        // display grade is បាក់ឌុប while raw grade_value stays science (data contract)
+        foreach (collect($sci->json('books'))->whereIn('title', ['Sci Phy', 'Sci Math']) as $b) {
+            $this->assertSame('បាក់ឌុប', $b['grade']);
+            $this->assertSame('science', $b['grade_value']);
+        }
+
+        // bacii_social alias returns social books only, preserving raw grade_value
+        $soc = $this->getJson('/api/library?paginate=1&grade=bacii_social');
+        $soc->assertStatus(200);
+        $socTitles = collect($soc->json('books'))->pluck('title')->all();
+        $this->assertContains('Soc Hist', $socTitles);
+        $this->assertNotContains('Sci Phy', $socTitles);
+        $this->assertSame('social', collect($soc->json('books'))->firstWhere('title', 'Soc Hist')['grade_value']);
+    }
+
+    public function test_non_paginated_books_by_grade_counts_khmer_digits_and_separates_science_social(): void
+    {
+        $this->actingAsAdmin();
+        $mth = CourseSubject::create(['name' => 'គណិតវិទ្យា', 'code' => 'MTH-01', 'grade_level' => '7-12']);
+        $phy = CourseSubject::create(['name' => 'រូបវិទ្យា', 'code' => 'PHY-01', 'grade_level' => '7-12']);
+        $his = CourseSubject::create(['name' => 'ប្រវត្តិវិទ្យា', 'code' => 'HIS-01', 'grade_level' => '7-12']);
+
+        // Khmer-digit grade (៧) must still land in the arabic '7' bucket, not be dropped
+        $this->postJson('/api/library/books', ['title' => 'Khmer Digit Book', 'author' => 'A', 'grade' => '៧', 'course_subject_id' => $mth->id, 'external_pdf_url' => 'https://example.com/kd.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Sci Book', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/sci.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Soc Book', 'author' => 'A', 'grade' => 'social', 'course_subject_id' => $his->id, 'external_pdf_url' => 'https://example.com/soc.pdf', 'quantity' => 1]);
+
+        $response = $this->getJson('/api/library'); // non-paginated
+        $response->assertStatus(200);
+        $byGrade = $response->json('stats.books_by_grade');
+        $this->assertSame(1, $byGrade['science'] ?? null);
+        $this->assertSame(1, $byGrade['social'] ?? null);
+        $this->assertGreaterThanOrEqual(1, $byGrade['7'] ?? 0);
+    }
+
     public function test_edit_book_preserves_grade_value(): void
     {
         $this->actingAsAdmin();
@@ -241,5 +300,47 @@ class LibraryBaciiGradeTest extends TestCase
         $this->assertNotNull($book);
         $this->assertSame('បាក់ឌុប', $book['grade']);
         $this->assertSame('បាក់ឌុប', $book['grade_value']);
+    }
+
+    public function test_facets_count_science_and_social_separately(): void
+    {
+        $this->actingAsAdmin();
+        $phy = CourseSubject::create(['name' => 'រូបវិទ្យា', 'code' => 'PHY-01', 'grade_level' => '7-12']);
+        $mth = CourseSubject::create(['name' => 'គណិតវិទ្យា', 'code' => 'MTH-01', 'grade_level' => '7-12']);
+        $his = CourseSubject::create(['name' => 'ប្រវត្តិវិទ្យា', 'code' => 'HIS-01', 'grade_level' => '7-12']);
+
+        $this->postJson('/api/library/books', ['title' => 'Sci Phy', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/p.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Sci Math', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $mth->id, 'external_pdf_url' => 'https://example.com/m.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Soc Hist', 'author' => 'A', 'grade' => 'social', 'course_subject_id' => $his->id, 'external_pdf_url' => 'https://example.com/h.pdf', 'quantity' => 1]);
+
+        $response = $this->getJson('/api/library?paginate=1');
+        $response->assertStatus(200);
+        $facets = $response->json('facets');
+        $this->assertSame(2, $facets['by_grade']['science'] ?? null);
+        $this->assertSame(1, $facets['by_grade']['social'] ?? null);
+        $this->assertSame(1, $facets['by_grade_subject']['science|' . $phy->id] ?? null);
+        $this->assertSame(1, $facets['by_grade_subject']['science|' . $mth->id] ?? null);
+        $this->assertSame(1, $facets['by_grade_subject']['social|' . $his->id] ?? null);
+    }
+
+    public function test_combined_grade_and_subject_filter_returns_only_matching_books(): void
+    {
+        $this->actingAsAdmin();
+        $phy = CourseSubject::create(['name' => 'រូបវិទ្យា', 'code' => 'PHY-01', 'grade_level' => '7-12']);
+        $mth = CourseSubject::create(['name' => 'គណិតវិទ្យា', 'code' => 'MTH-01', 'grade_level' => '7-12']);
+
+        $this->postJson('/api/library/books', ['title' => 'Sci Phy 1', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/pp1.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Sci Phy 2', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/pp2.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Sci Math', 'author' => 'A', 'grade' => 'science', 'course_subject_id' => $mth->id, 'external_pdf_url' => 'https://example.com/sm.pdf', 'quantity' => 1]);
+        $this->postJson('/api/library/books', ['title' => 'Soc Phy', 'author' => 'A', 'grade' => 'social', 'course_subject_id' => $phy->id, 'external_pdf_url' => 'https://example.com/sp.pdf', 'quantity' => 1]);
+
+        $response = $this->getJson('/api/library?paginate=1&grade=science&subject_id=' . $phy->id);
+        $response->assertStatus(200);
+        $titles = collect($response->json('books'))->pluck('title')->all();
+        $this->assertCount(2, $titles);
+        $this->assertContains('Sci Phy 1', $titles);
+        $this->assertContains('Sci Phy 2', $titles);
+        $this->assertNotContains('Sci Math', $titles);
+        $this->assertNotContains('Soc Phy', $titles);
     }
 }

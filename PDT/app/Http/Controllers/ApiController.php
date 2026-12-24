@@ -2456,7 +2456,7 @@ class ApiController extends Controller
                 'description' => $s->description,
             ]);
 
-            $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'បាក់ឌុប' => 0];
+            $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'science' => 0, 'social' => 0, 'បាក់ឌុប' => 0];
             $totalQuantity = 0;
             $totalAvailable = 0;
             $digitalBooks = 0;
@@ -2476,7 +2476,11 @@ class ApiController extends Controller
                 $subjCode = $b->subject?->code ?? '';
                 $isGeneralGrade = $rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $subjName === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍';
                 if (!$isGeneralGrade) {
-                    if ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប') || $rawGrade === 'science' || $rawGrade === 'social') {
+                    if ($rawGrade === 'science') {
+                        $booksByGrade['science']++;
+                    } elseif ($rawGrade === 'social') {
+                        $booksByGrade['social']++;
+                    } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
                         $booksByGrade['បាក់ឌុប']++;
                     } else {
                         $gCount = $khmerToArabic[$rawGrade] ?? $rawGrade;
@@ -2493,7 +2497,11 @@ class ApiController extends Controller
 
                 if ($isGeneralGrade) {
                     $g = 'ទូទៅ';
-                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប') || $rawGrade === 'science' || $rawGrade === 'social') {
+                } elseif ($rawGrade === 'science') {
+                    $g = 'science';
+                } elseif ($rawGrade === 'social') {
+                    $g = 'social';
+                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
                     $g = 'បាក់ឌុប';
                 } else {
                     $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
@@ -2648,10 +2656,15 @@ class ApiController extends Controller
             $totalSubjectsCount = $subjectsCollection->count();
             $brokenLinksCount = $booksCollection->filter(fn ($b) => (bool) $b->is_broken_link)->count();
 
-            $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'បាក់ឌុប' => 0];
+            $booksByGrade = ['7' => 0, '8' => 0, '9' => 0, '10' => 0, '11' => 0, '12' => 0, 'science' => 0, 'social' => 0, 'បាក់ឌុប' => 0];
             $books = $booksCollection->map(function ($b) use (&$booksByGrade) {
                 $f = $this->formatLibraryBook($b);
-                if ($f['grade'] === 'បាក់ឌុប') {
+                $rawGrade = trim((string) ($b->grade ?? ''));
+                if ($rawGrade === 'science') {
+                    $booksByGrade['science']++;
+                } elseif ($rawGrade === 'social') {
+                    $booksByGrade['social']++;
+                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
                     $booksByGrade['បាក់ឌុប']++;
                 } elseif (in_array($f['grade'], ['7', '8', '9', '10', '11', '12'], true)) {
                     $booksByGrade[$f['grade']]++;
@@ -2817,10 +2830,12 @@ class ApiController extends Controller
         }
 
         if ($gradeParam !== '' && !$isLitSubject) {
-            $gNorm = $khmerToArabic[$gradeParam] ?? $gradeParam;
-            $variants = array_values(array_unique([$gradeParam, $gNorm, $arabicToKhmer[$gNorm] ?? $gNorm]));
+            // bacii_science/bacii_social are API aliases for the raw science/social grades
+            $gradeFilter = $gradeParam === 'bacii_science' ? 'science' : ($gradeParam === 'bacii_social' ? 'social' : $gradeParam);
+            $gNorm = $khmerToArabic[$gradeFilter] ?? $gradeFilter;
+            $variants = array_values(array_unique([$gradeFilter, $gNorm, $arabicToKhmer[$gNorm] ?? $gNorm]));
             // When filtering by បាក់ឌុប, also include science and social stream grades
-            if ($gradeParam === 'បាក់ឌុប' || $gNorm === 'បាក់ឌុប') {
+            if ($gradeFilter === 'បាក់ឌុប' || $gNorm === 'បាក់ឌុប') {
                 $variants[] = 'science';
                 $variants[] = 'social';
             }
