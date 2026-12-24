@@ -2476,7 +2476,7 @@ class ApiController extends Controller
                 $subjCode = $b->subject?->code ?? '';
                 $isGeneralGrade = $rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $subjName === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍';
                 if (!$isGeneralGrade) {
-                    if ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+                    if ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប') || $rawGrade === 'science' || $rawGrade === 'social') {
                         $booksByGrade['បាក់ឌុប']++;
                     } else {
                         $gCount = $khmerToArabic[$rawGrade] ?? $rawGrade;
@@ -2493,7 +2493,7 @@ class ApiController extends Controller
 
                 if ($isGeneralGrade) {
                     $g = 'ទូទៅ';
-                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+                } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប') || $rawGrade === 'science' || $rawGrade === 'social') {
                     $g = 'បាក់ឌុប';
                 } else {
                     $g = $khmerToArabic[$rawGrade] ?? $rawGrade;
@@ -2540,7 +2540,7 @@ class ApiController extends Controller
         $rawGrade = trim((string) ($b->grade ?? ''));
         if ($rawGrade === '' || $rawGrade === 'ទូទៅ' || $rawGrade === 'general' || $b->subject?->name === 'អក្សរសិល្ប៍' || $b->level === 'អក្សរសិល្ប៍') {
             $grade = 'ទូទៅ';
-        } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប')) {
+        } elseif ($rawGrade === 'បាក់ឌុប' || str_contains($rawGrade, 'បាក់ឌុប') || $rawGrade === 'science' || $rawGrade === 'social') {
             $grade = 'បាក់ឌុប';
         } else {
             $grade = $khmerToArabic[$rawGrade] ?? $rawGrade;
@@ -2554,6 +2554,7 @@ class ApiController extends Controller
             'title' => $b->title,
             'author' => $b->author,
             'grade' => (string) $grade,
+            'grade_value' => $rawGrade !== '' ? $rawGrade : ($b->level === 'អក្សរសិល្ប៍' ? 'អក្សរសិល្ប៍' : ($b->subject?->name === 'អក្សរសិល្ប៍' ? 'អក្សរសិល្ប៍' : 'ទូទៅ')),
             'course_subject_id' => $b->course_subject_id,
             'subject_name' => $b->subject?->name ?? 'ទូទៅ',
             'subject_code' => $b->subject?->code ?? '',
@@ -2562,6 +2563,7 @@ class ApiController extends Controller
             'publication_year' => $b->publication_year ?: 2024,
             'cover_image' => $coverUrl,
             'cover_image_original' => $b->cover_image,
+            'cover_image_url' => $b->cover_image_url,
             'category' => $b->category?->name ?? 'សៀវភៅពុម្ព',
             'category_id' => $b->book_category_id,
             'publisher' => $b->publisher,
@@ -2817,6 +2819,11 @@ class ApiController extends Controller
         if ($gradeParam !== '' && !$isLitSubject) {
             $gNorm = $khmerToArabic[$gradeParam] ?? $gradeParam;
             $variants = array_values(array_unique([$gradeParam, $gNorm, $arabicToKhmer[$gNorm] ?? $gNorm]));
+            // When filtering by បាក់ឌុប, also include science and social stream grades
+            if ($gradeParam === 'បាក់ឌុប' || $gNorm === 'បាក់ឌុប') {
+                $variants[] = 'science';
+                $variants[] = 'social';
+            }
             $query->whereIn('books.grade', $variants);
         }
 
@@ -2978,6 +2985,7 @@ class ApiController extends Controller
             'isbn' => 'nullable|string|max:50',
             'publisher' => 'nullable|string|max:255',
             'external_pdf_url' => 'nullable|string',
+            'cover_image_url' => 'nullable|url|max:2048',
             'allow_download' => 'nullable|boolean',
             'is_broken_link' => 'nullable|boolean',
             'quantity' => 'nullable|integer|min:1',

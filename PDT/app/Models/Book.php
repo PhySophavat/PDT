@@ -23,6 +23,7 @@ class Book extends Model
         'edition',
         'publication_year',
         'cover_image',
+        'cover_image_url',
         'external_pdf_url',
         'quantity',
         'available_copies',
@@ -210,10 +211,45 @@ class Book extends Model
     }
 
     /**
-     * Resolve the best cover URL, preferring Drive thumbnail when cover is a placeholder.
+     * Extract a Google Drive file ID from a sharing URL.
+     */
+    public function extractDriveFileId(string $url): ?string
+    {
+        if (preg_match('/drive\.google\.com.*\/d\/([a-zA-Z0-9_-]{20,})/', $url, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/drive\.google\.com.*[?&]id=([a-zA-Z0-9_-]{20,})/', $url, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/drive\.google\.com.*\/uc\?.*id=([a-zA-Z0-9_-]{20,})/', $url, $m)) {
+            return $m[1];
+        }
+        // Already a thumbnail URL
+        if (preg_match('/drive\.google\.com.*thumbnail.*[?&]id=([a-zA-Z0-9_-]{20,})/', $url, $m)) {
+            return $m[1];
+        }
+        return null;
+    }
+
+    /**
+     * Resolve the best cover URL, preferring cover_image_url (with Google Drive
+     * thumbnail conversion), then cover_image, then Drive thumbnail from PDF.
      */
     public function resolveCoverUrl(): ?string
     {
+        $coverImageUrl = trim((string) ($this->cover_image_url ?? ''));
+        if ($coverImageUrl !== '') {
+            // Google Drive sharing link → convert to thumbnail URL
+            if (str_contains($coverImageUrl, 'drive.google.com')) {
+                $fileId = $this->extractDriveFileId($coverImageUrl);
+                if ($fileId !== null) {
+                    return 'https://drive.google.com/thumbnail?id=' . $fileId . '&sz=w1000';
+                }
+            }
+            // Direct image URL
+            return $coverImageUrl;
+        }
+
         $coverUrl = $this->cover_url;
 
         if ($coverUrl !== null && $this->hasRealCover()) {

@@ -334,7 +334,7 @@
           >
             <!-- Cover Image -->
             <img 
-              v-if="b.cover_image && !failedCovers.has(b.id)" 
+              v-if="(b.cover_image && !failedCovers.has(b.id))" 
               :src="b.cover_image" 
               :alt="b.title" 
               @error="onCoverImageError(b.id, $event)"
@@ -370,14 +370,14 @@
             </div>
 
             <!-- Gradient overlay for text contrast -->
-            <div v-if="b.cover_image && !failedCovers.has(b.id)" class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/30 pointer-events-none"></div>
+            <div v-if="(b.cover_image && !failedCovers.has(b.id))" class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/30 pointer-events-none"></div>
 
             <!-- Top-Left: Grade/Category Glass Pill -->
             <span 
               class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md border shadow-xs"
               :class="b.grade === 'បាក់ឌុប' ? 'bg-amber-600/90 text-amber-50 border-amber-300/40 shadow-amber-900/30' : 'bg-black/30 text-white border-white/15'"
             >
-              {{ isLitBook(b) || b.grade === 'ទូទៅ' ? 'ទូទៅ' : (b.grade === 'បាក់ឌុប' ? '★ បាក់ឌុប' : 'ថ្នាក់ ' + (b.grade || '11')) }}
+              {{ isLitBook(b) || b.grade === 'ទូទៅ' ? 'ទូទៅ' : ((b.grade === 'បាក់ឌុប' || b.grade === 'science' || b.grade === 'social') ? '★ បាក់ឌុប' : 'ថ្នាក់ ' + (b.grade || '11')) }}
             </span>
 
             <!-- Top-Right: Favorite Star -->
@@ -809,6 +809,9 @@
                 <option value="10">ថ្នាក់ទី ១០ (Grade 10)</option>
                 <option value="11">ថ្នាក់ទី ១១ (Grade 11)</option>
                 <option value="12">ថ្នាក់ទី ១២ (Grade 12)</option>
+                <option value="science">វិទ្យាសាស្ត្រ (Bac II Science)</option>
+                <option value="social">សង្គម (Bac II Social)</option>
+                <option value="បាក់ឌុប">បាក់ឌុប (ទូទៅ)</option>
               </select>
             </div>
             <div>
@@ -902,6 +905,53 @@
                 <input v-model="bookForm.allow_download" type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
                 <span class="text-slate-700 dark:text-zinc-300 font-medium">អនុញ្ញាតឱ្យសិស្សទាញយក (Download PDF)</span>
               </label>
+            </div>
+          </div>
+
+          <!-- Cover Image URL with Live Preview -->
+          <div class="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-amber-600 text-sm"></i>
+                <span>តំណភ្ជាប់រូបរូបភាពសៀវភៅ (Cover Image URL)</span>
+              </label>
+              <span v-if="bookForm.cover_image_url" class="text-[11px] text-amber-700 font-bold flex items-center gap-1">
+                <i class="fa-solid fa-check"></i>
+                <span>មានតំណភ្ជាប់</span>
+              </span>
+            </div>
+
+            <div class="relative">
+              <input 
+                v-model="bookForm.cover_image_url" 
+                type="text" 
+                placeholder="https://example.com/cover.jpg ឬ បានដាក់ថវិលប្រើ default cover" 
+                class="w-full pl-8 pr-24 py-2 bg-white dark:bg-zinc-800/80 border border-slate-300 dark:border-white/10 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+              >
+              <i class="fa-solid fa-link absolute left-2.5 top-2.5 text-slate-400 dark:text-zinc-500 text-xs"></i>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <div class="w-24 h-32 bg-slate-100 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden relative group">
+                <img 
+                  v-if="bookForm.cover_image_url" 
+                  :src="getCoverPreviewUrl(bookForm.cover_image_url)" 
+                  alt="Cover preview"
+                  class="w-full h-full object-cover opacity-100 transition-opacity duration-300"
+                  @error="coverPreviewError = true"
+                  @load="coverPreviewError = false"
+                >
+                <div v-else class="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs">
+                  <i class="fa-solid fa-image text-2xl mb-1"></i>
+                  <span>No preview</span>
+                </div>
+                <div v-if="coverPreviewError" class="absolute inset-0 bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-500 text-xs">
+                  <i class="fa-solid fa-triangle-exclamation"></i> Invalid URL
+                </div>
+              </div>
+              <p v-if="bookForm.cover_image_url" class="text-[11px] text-slate-500 dark:text-zinc-400 flex-1">
+                រូបភាពនេះនឹងត្រូវបានបង្ហាញនៅលើកណូតសៀវភៅ។
+              </p>
             </div>
           </div>
 
@@ -1789,8 +1839,15 @@ const bookForm = ref({
   quantity: 10,
   publisher: 'ក្រសួងអប់រំ យុវជន និងកីឡា',
   external_pdf_url: '',
+  cover_image_url: '',
   allow_download: true,
   is_broken_link: false,
+});
+
+const coverPreviewError = ref(false);
+
+watch(() => bookForm.value.cover_image_url, () => {
+  coverPreviewError.value = false;
 });
 
 const subjectForm = ref({
@@ -1830,8 +1887,12 @@ const isLitBook = (b) => {
 
 const isBaciiStream = (book, targetStream) => {
   if (!book) return false;
+  const g = normalizeGrade(book.grade);
+  // Direct science/social grade match
+  if (g === 'science') return targetStream === 'science';
+  if (g === 'social') return targetStream === 'social';
   // Only BacII exams
-  if (normalizeGrade(book.grade) !== 'បាក់ឌុប') return false;
+  if (g !== 'បាក់ឌុប') return false;
 
   // First priority: explicit stream field
   if (book.stream === 'science' || book.stream === 'social') {
@@ -2023,6 +2084,26 @@ const sortedSubjectsList = computed(() => {
     return getSubjectSortPriority(a) - getSubjectSortPriority(b);
   });
 });
+
+const getCoverPreviewUrl = (url) => {
+  if (!url) return '';
+  const u = String(url).trim();
+  // Google Drive sharing link → convert to thumbnail URL
+  if (u.includes('drive.google.com')) {
+    let fileId = null;
+    const m1 = u.match(/drive\.google\.com.*\/d\/([a-zA-Z0-9_-]{20,})/);
+    if (m1) fileId = m1[1];
+    else {
+      const m2 = u.match(/id=([a-zA-Z0-9_-]{20,})/);
+      if (m2) fileId = m2[1];
+    }
+    if (fileId) {
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+    }
+  }
+  // Direct image URL
+  return u;
+};
 
 const failedCovers = ref(new Set());
 const coverErrors = ref({});
@@ -2445,8 +2526,8 @@ const buildElibraryParams = (pageNum) => {
   const q = debouncedSearch.value.trim();
   if (q) params.search = q;
   if (selectedGrade.value) {
-    const g = selectedGrade.value === 'bacii_science' || selectedGrade.value === 'bacii_social'
-      ? 'បាក់ឌុប'
+    const g = selectedGrade.value === 'bacii_science' ? 'science'
+      : selectedGrade.value === 'bacii_social' ? 'social'
       : selectedGrade.value;
     params.grade = normalizeGrade(g);
   }
@@ -3017,6 +3098,7 @@ const openAddBookModal = () => {
     quantity: 10,
     publisher: 'ក្រសួងអប់រំ យុវជន និងកីឡា',
     external_pdf_url: '',
+    cover_image_url: '',
     allow_download: true,
     is_broken_link: false,
   };
@@ -3031,7 +3113,7 @@ const openEditBookModal = (b) => {
     title: b.title,
     author: b.author,
     isbn: b.isbn || '',
-    grade: String(b.grade || '11'),
+    grade: String(b.grade_value || b.grade || '11'),
     course_subject_id: b.course_subject_id,
     level: b.level || 'basic',
     edition: b.edition || '',
@@ -3040,6 +3122,7 @@ const openEditBookModal = (b) => {
     quantity: b.quantity || 10,
     publisher: b.publisher || 'ក្រសួងអប់រំ យុវជន និងកីឡា',
     external_pdf_url: b.external_pdf_url || '',
+    cover_image_url: b.cover_image_url || '',
     allow_download: b.allow_download !== false,
     is_broken_link: Boolean(b.is_broken_link),
   };
