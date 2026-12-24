@@ -25,14 +25,18 @@ foreach ($dirs as $dir) {
     }
 }
 
-// Clear old compiled blade views across new deployments on Vercel.
-// Use a hash of the Vite manifest as the cache key: whenever built assets
-// change (new CSS/JS filenames), the view cache is invalidated so the HTML
-// always references the current fingerprinted asset URLs.
-$manifestPath = __DIR__ . '/../public/build/manifest.json';
-$manifestHash = @file_exists($manifestPath) ? md5_file($manifestPath) : 'no-manifest';
-$deployId = getenv('VERCEL_DEPLOYMENT_ID') ?: (getenv('VERCEL_GIT_COMMIT_SHA') ?: $manifestHash);
-$versionMarker = '/tmp/deploy_ver_' . substr(md5($deployId . '|' . $manifestHash), 0, 16);
+// Clear old compiled Blade views and run migrations once per deployed source
+// revision. Vercel does not expose a reliable deployment ID to this runtime.
+$sourceFiles = [
+    __FILE__,
+    __DIR__ . '/../public/index.php',
+];
+$migrationFiles = glob(__DIR__ . '/../database/migrations/*.php') ?: [];
+$sourceHash = '';
+foreach (array_merge($sourceFiles, $migrationFiles) as $sourceFile) {
+    $sourceHash .= @file_get_contents($sourceFile) ?: '';
+}
+$versionMarker = '/tmp/deploy_ver_' . substr(hash('sha256', $sourceHash), 0, 16);
 $markerChanged = !file_exists($versionMarker);
 if ($markerChanged) {
     $oldViews = glob('/tmp/storage/framework/views/*.php');
@@ -176,6 +180,7 @@ if ($markerChanged) {
         die('Database migration failed');
     }
 
+    error_log('Vercel deployment migration completed.');
     @touch($versionMarker);
 }
 
