@@ -92,6 +92,15 @@ export const useAuthStore = defineStore('auth', {
         // Logout endpoint may return redirect; ignore errors, clear client state anyway
       }
       this.clearUser();
+      // Clear Sala AI client state (interaction id kept in localStorage only)
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('sala_ai_')) {
+            localStorage.removeItem(k);
+          }
+        }
+      } catch (e) {}
     },
   },
 });

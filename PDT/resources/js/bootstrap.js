@@ -23,7 +23,7 @@ window.axios.interceptors.response.use(
       }
 
       // Only redirect if we're not already on a public page
-      const publicPaths = ['/', '/login', '/register', '/forgot-password', '/verify-otp', '/reset-password'];
+      const publicPaths = ['/', '/login', '/register', '/forgot-password', '/verify-otp', '/reset-password', '/ai'];
       if (!publicPaths.includes(window.location.pathname)) {
         window.location.href = '/login';
       }

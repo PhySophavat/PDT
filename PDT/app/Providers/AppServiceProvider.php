@@ -3,39 +3,53 @@
 namespace App\Providers;
 
 use App\Models\User;
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
+        RateLimiter::for('ai-chat', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+            return [
+                Limit::perMinute(12)->by($key),
+                Limit::perHour(60)->by($key),
+                Limit::perDay(300)->by($key),
+            ];
+        });
+
+        RateLimiter::for('guest-ai', function (Request $request) {
+            $key = $request->ip();
+            return [
+                Limit::perMinute(6)->by($key),
+                Limit::perHour(20)->by($key),
+                Limit::perDay(100)->by($key),
+            ];
+        });
+
+        RateLimiter::for('guest-ai-status', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
+
         if (config('app.env') === 'production' || isset($_ENV['VERCEL']) || getenv('VERCEL')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
         View::composer('layouts.app', function ($view): void {
             $user = auth()->user();
-
             $view->with('sidebarMenuItems', $this->getSidebarMenuItems($user));
         });
     }
 
-    /**
-     * Load sidebar menu items from the seed data file and filter them
-     * against the current user's roles and permissions.
-     */
     private function getSidebarMenuItems(?User $user): array
     {
         if (!$user) {

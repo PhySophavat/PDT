@@ -16,6 +16,7 @@ import ExaminationView from '../views/ExaminationView.vue';
 import ParentView from '../views/ParentView.vue';
 import FinanceView from '../views/FinanceView.vue';
 import LibraryView from '../views/LibraryView.vue';
+import SalaAIView from '../views/SalaAIView.vue';
 import FeedbackRequestView from '../views/FeedbackRequestView.vue';
 import AnnouncementView from '../views/AnnouncementView.vue';
 import ReportView from '../views/ReportView.vue';
@@ -27,15 +28,16 @@ import SecurityView from '../views/SecurityView.vue';
 import DisplayView from '../views/DisplayView.vue';
 import ForgotPasswordView from '../views/ForgotPasswordView.vue';
 
-// Public paths that do not require authentication (client-side whitelist)
-const PUBLIC_PATHS = [
+// Public paths that do not require authentication (client-side whitelist).
+const PUBLIC_PATHS = new Set([
   '/',
   '/login',
   '/register',
   '/forgot-password',
   '/verify-otp',
   '/reset-password',
-];
+  '/ai',
+]);
 
 const routes = [
   { path: '/', redirect: '/dashboard' },
@@ -116,6 +118,9 @@ const routes = [
   // Library routes
   { path: '/library', name: 'Library', component: LibraryView },
 
+  // AI Assistant
+  { path: '/ai', name: 'Ai', component: SalaAIView },
+
   // Requests & Feedback (សំណើ និងមតិយោបល់)
   { path: '/requests', name: 'Requests', component: FeedbackRequestView },
   { path: '/feedback', redirect: '/requests' },
@@ -155,7 +160,7 @@ router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
 
   // Allow public paths without authentication
-  if (PUBLIC_PATHS.includes(to.path)) {
+  if (PUBLIC_PATHS.has(to.path)) {
     // If authenticated and visiting /, redirect to dashboard
     if (to.path === '/' && authStore.isAuthenticated) {
       return next('/dashboard');

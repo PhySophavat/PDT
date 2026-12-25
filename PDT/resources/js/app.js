@@ -8,6 +8,7 @@ import i18n from './i18n';
 import App from './App.vue';
 import { initAutoUpdater } from './services/autoUpdater';
 import { useAuthStore } from './stores/auth';
+import HomepageVatVat from './components/HomepageVatVat.vue';
 
 try {
   const appMount = document.getElementById('app');
@@ -27,6 +28,18 @@ try {
 
     // Start background Auto-Updater for Production deployments
     initAutoUpdater(router);
+  }
+
+  const homepageChatMount = document.getElementById('vat-vat-homepage-chat');
+  if (homepageChatMount) {
+    const homepageApp = createApp(HomepageVatVat);
+    const homepagePinia = createPinia();
+    homepageApp.use(homepagePinia);
+    homepageApp.use(i18n);
+    homepageApp.mount('#vat-vat-homepage-chat');
+
+    const authStore = useAuthStore(homepagePinia);
+    authStore.init().catch(() => {});
   }
 } catch (err) {
   console.error('Fatal Vue App mount error:', err);

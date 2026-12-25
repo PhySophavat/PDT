@@ -73,6 +73,32 @@ $salaFeatures = [
 
         {{-- Features grid --}}
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 lg:gap-4 xl:grid-cols-4 xl:gap-4">
+            {{-- VAT VAT AI feature card --}}
+            <div class="feature-card vat-vat-feature-card group relative flex h-full flex-col rounded-2xl bg-white border border-blue-200/70 p-4 sm:p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-blue-300 dark:bg-[#1C1C1E] dark:border-blue-400/20 dark:hover:border-blue-400/40">
+                <div class="feature-card-reveal">
+                    <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-2xl dark:bg-blue-900/25" aria-hidden="true">
+                        🤖
+                    </div>
+                    <h3 class="mb-1.5 text-base font-bold leading-snug text-slate-900 dark:text-[#F5F5F7]">
+                        ស្គាល់ VAT VAT ហើយឬនៅ?
+                    </h3>
+                    <p class="text-sm leading-relaxed text-slate-500 dark:text-slate-300">
+                        មិត្ត AI ថ្មីរបស់អ្នកនៅ Sala Portal!
+                        សួរអ្វីក៏បាន ជជែកក៏បាន
+                        ហើយរៀនអ្វីថ្មីៗជាមួយគ្នា។
+                    </p>
+                    <button
+                        type="button"
+                        data-vat-vat-open
+                        style="font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif !important;"
+                        class="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0060C7] dark:bg-[#0A84FF] dark:hover:bg-[#0077ED] active:scale-[0.98]"
+                    >
+                        សាកល្បង VAT VAT
+                        <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
             @foreach ($salaFeatures as $i => $feature)
                 <x-feature-card
                     :iconSvg="$salaFeatureIcons[$feature['icon']]"
@@ -113,6 +139,13 @@ $salaFeatures = [
 
 <script>
     (function () {
+        var vatVatButton = document.querySelector('[data-vat-vat-open]');
+        if (vatVatButton) {
+            vatVatButton.addEventListener('click', function () {
+                window.dispatchEvent(new CustomEvent('vat-vat-open-chat'));
+            });
+        }
+
         var section = document.getElementById('platform-features');
         if (!section) return;
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

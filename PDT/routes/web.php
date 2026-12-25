@@ -187,6 +187,13 @@ Route::get('/api/telegram/me', [TelegramBotController::class, 'getMe'])->middlew
 // Shared closure to render Vue 3 Single Page Application
 $spa = fn() => response()->view('spa')->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')->header('Pragma', 'no-cache')->header('Expires', '0');
 
+// Public VAT VAT chat page and guest API endpoints.
+Route::get('/ai', $spa)->name('ai.index');
+Route::post('/api/ai/guest/chat', [\App\Http\Controllers\AiChatController::class, 'guestChat'])
+    ->middleware('throttle:guest-ai');
+Route::get('/api/ai/guest/usage', [\App\Http\Controllers\AiChatController::class, 'guestUsage'])
+    ->middleware('throttle:guest-ai-status');
+
 // Public Examination Ranking Sheet View (Telegram / Facebook Sharing & Direct Parent/Student View)
 Route::get('/examinations/ranking-sheet', [ExaminationController::class, 'rankingSheet'])->name('examinations.ranking-sheet.default');
 Route::get('/examinations/{examination}/ranking-sheet', [ExaminationController::class, 'rankingSheet'])->where('examination', '.*')->name('examinations.ranking-sheet');
@@ -205,6 +212,12 @@ Route::middleware(['auth', 'session.version'])->group(function () use ($spa) {
     // JSON API Endpoints for Vue 3 frontend
     Route::prefix('api')->group(function () {
         Route::get('/debug-test', fn() => response()->json(['inside_api' => true]));
+
+        // Sala AI Assistant — Google Gemini Interactions API (stateful, provider-managed).
+        // Protected by the surrounding auth + session.version middleware. No chat history is stored by Sala.
+        Route::post('/ai/chat', [\App\Http\Controllers\AiChatController::class, 'chat'])->middleware('throttle:ai-chat');
+        Route::post('/ai/new-chat', [\App\Http\Controllers\AiChatController::class, 'newChat']);
+        Route::delete('/ai/chat', [\App\Http\Controllers\AiChatController::class, 'destroyChat']);
         Route::get('/dashboard', [ApiController::class, 'dashboard']);
         Route::get('/notifications/pending', [ApiController::class, 'getPendingNotifications']);
         Route::get('/students', [ApiController::class, 'students']);

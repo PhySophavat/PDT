@@ -1,15 +1,23 @@
 <template>
   <div class="min-h-screen bg-[#F5F5F7] dark:bg-[#0B0D12]" :class="{ 'dark': isDark }">
     <AdminLayout>
-      <div v-if="error" class="p-8 max-w-xl mx-auto my-12 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/70 dark:border-white/[0.08] shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:shadow-none text-center font-khmer space-y-4">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl font-bold">
+      <div
+        v-if="error"
+        role="alert"
+        aria-live="assertive"
+        class="font-noto-khmer max-w-md mx-auto my-8 px-5 py-6 sm:p-7 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/70 dark:border-white/[0.08] text-center"
+      >
+        <div class="w-11 h-11 mx-auto rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">មានបញ្ហាបច្ចេកទេសក្នុងការបង្ហាញទំព័រន��ះ</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">{{ error.message || 'សូមព្យាយាមផ្ទុកទំព័រឡើងវិញ' }}</p>
+        <h3 class="mt-4 text-base font-semibold text-slate-900 dark:text-[#F5F5F7]">មិនអាចផ្ទុកទំព័របានទេ</h3>
+        <p class="mt-2 text-sm leading-[1.9] text-slate-600 dark:text-slate-300">
+          {{ error.message || 'សូមព្យាយាមម្តងទៀត ឬផ្ទុកទំព័រឡើងវិញ។' }}
+        </p>
         <button 
+          type="button"
           @click="reloadPage" 
-          class="px-6 py-2.5 bg-[#0071E3] hover:bg-blue-700 dark:hover:bg-[#0A84FF] text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-2 cursor-pointer shadow-xs shadow-[#0071E3]/20 dark:shadow-[#0A84FF]/20"
+          class="mt-5 px-5 py-2.5 bg-[#0071E3] hover:bg-blue-700 dark:bg-[#0A84FF] dark:hover:bg-blue-600 text-white rounded-xl text-sm font-semibold transition inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           <i class="fa-solid fa-arrow-rotate-right"></i>
           <span>ផ្ទុកទំព័រឡើងវិញ</span>
@@ -110,3 +118,24 @@ const reloadPage = () => {
   reloadNonce.value += 1;
 };
 </script>
+
+<style scoped>
+.font-noto-khmer {
+  font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.font-noto-khmer h3,
+.font-noto-khmer p,
+.font-noto-khmer button {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.font-noto-khmer h3,
+.font-noto-khmer p {
+  line-height: 1.9;
+  padding-block: 0.08em;
+}
+</style>

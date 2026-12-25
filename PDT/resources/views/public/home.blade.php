@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#174B91">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
@@ -40,6 +41,9 @@
 
     <!-- Google Fonts: Kantumruy Pro (self-hosted) -->
     <link rel="stylesheet" href="/fonts/kantumruy/kantumruy.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome 6 (self-hosted) -->
     <link rel="stylesheet" href="/fonts/fontawesome/all.min.css">
@@ -76,6 +80,67 @@
 
         .khmer-text {
             font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        .homepage-vat-vat-robot .robot-emoji {
+            display: inline-block;
+            font-size: 30px;
+            line-height: 1;
+            animation: homepageRobotIntro 1.2s ease-in-out 1;
+        }
+
+        .homepage-vat-vat-robot .robot-float {
+            display: inline-block;
+            animation: homepageRobotFloat 3s ease-in-out infinite;
+            animation-delay: 1.2s;
+        }
+
+        @media (min-width: 1024px) {
+            .homepage-vat-vat-robot .robot-emoji {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 40px;
+                line-height: 1;
+            }
+        }
+
+        .vat-vat-mini-chat {
+            right: 24px;
+            bottom: 96px;
+            width: 380px;
+            height: min(520px, calc(100dvh - 120px));
+            max-width: calc(100vw - 48px);
+        }
+
+        .vat-vat-mini-chat.vat-vat-mini-chat--top-right {
+            top: 96px;
+            bottom: auto;
+        }
+
+        .vat-vat-feature-card,
+        .vat-vat-feature-card h3,
+        .vat-vat-feature-card p,
+        .vat-vat-feature-card button {
+            font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
+            letter-spacing: normal;
+        }
+
+        @keyframes homepageRobotIntro {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        @keyframes homepageRobotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .homepage-vat-vat-robot .robot-emoji,
+            .homepage-vat-vat-robot .robot-float {
+                animation: none;
+            }
         }
 
         .text-navy { color: var(--color-navy); }
@@ -880,6 +945,8 @@
             </div>
         </div>
     </footer>
+
+    <div id="vat-vat-homepage-chat"></div>
 
     <!-- ============ JAVASCRIPT ============ -->
     <script>

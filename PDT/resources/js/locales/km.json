@@ -33,6 +33,7 @@
     "noData": "មិនមានទិន្នន័យនៅឡើយទេ",
     "logout": "ចាកចេញ",
     "language": "ភាសា",
+    "back": "ត្រឡប់ក្រោយ",
     "khmer": "ភាសាខ្មែរ",
     "english": "English"
   },
@@ -358,6 +359,30 @@
     "friday": "សុក្រ",
     "saturday": "សៅរ៍",
     "sunday": "អាទិត្យ"
+  },
+  "salaAI": {
+    "title": "VAT VAT",
+    "tagline": "ជំនួយការ AI របស់អ្នក",
+    "endChat": "បញ្ចប់ការជជែក",
+    "newChat": "ចាប់ផ្តើមការជជែកថ្មី",
+    "notConfigured": "VAT VAT មិនទាន់បានកំណត់រចនាសម្ព័ន្ធនៅឡើយទេ",
+    "notConfiguredDetail": "សូមទាក់ទងអ្នកគ្រប់គ្រង ដើម្បីកំណត់ Gemini API Key និងបើកដំណើរការជំនួយការ AI.",
+    "references": "ឯកសារសិក្សាដែលបានយោង",
+    "you": "អ្នក",
+    "salaAI": "VAT VAT",
+    "startChat": "តើមានអ្វីដែល VAT VAT អាចជួយអ្នកបាន?",
+    "startChatDetail": "សាកសួរអំពីការសរសេរ ការសរសេរកម្មវិធី ឬចំណេះដឹងទូទៅ",
+    "welcomeWithName": "ហេ {userName}! 👋\nVAT VAT នៅទីនេះហើយ! 🤖\nតើថ្ងៃនេះខ្ញុំអាចជួយអ្វីបានខ្លះ?",
+    "welcomeGuest": "ហេ មិត្តថ្មី! 👋\nVAT VAT នៅទីនេះហើយ! 🤖\nតើថ្ងៃនេះខ្ញុំអាចជួយអ្វីបានខ្លះ?",
+    "welcomeNoName": "ហេ! 👋\nVAT VAT នៅទីនេះហើយ! 🤖\nតើថ្ងៃនេះខ្ញុំអាចជួយអ្វីបានខ្លះ?",
+    "placeholder": "សួរ VAT VAT អំពីអ្វីក៏បាន...",
+    "send": "ផ្ញើសំណួរ",
+    "typing": "VAT VAT កំពុងឆ្លើយតប...",
+    "guestRemaining": "នៅសល់ {count} សារ",
+    "guestLimitMessage": "អ្នកបានប្រើសារសាកល្បងអស់ហើយ។ សូមចូលគណនីដើម្បីបន្តជជែកជាមួយ VAT VAT។",
+    "loginButton": "ចូលគណនី",
+    "expandChat": "ពង្រីកការជជែក",
+    "closeChat": "បិទការជជែក"
   },
   "accountSettings": {
     "title": "ការកំណត់គណនី",

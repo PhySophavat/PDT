@@ -2,7 +2,7 @@
   <div class="h-screen w-screen bg-[#F5F5F7] dark:bg-[#0B0D12] flex font-khmer antialiased text-slate-900 dark:text-slate-100 overflow-hidden relative">
     <!-- Mobile Backdrop Overlay when sidebar is expanded -->
     <div 
-      v-if="sidebarOpen" 
+      v-if="sidebarOpen && !isSalaAiRoute" 
       @click="sidebarOpen = false" 
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-2xs z-40 md:hidden transition-opacity"
     ></div>
@@ -11,7 +11,8 @@
     <div class="w-full h-full bg-white dark:bg-[#1C1C1E] flex overflow-hidden">
       
       <!-- 1. LEFT SIDEBAR - macOS Frosted Glass Design -->
-      <aside 
+      <aside
+        v-if="sidebarOpen && !isSalaAiRoute"
         :class="[
           'bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl border-r border-slate-200/70 dark:border-white/[0.08] flex flex-col justify-between transition-all duration-300 flex-shrink-0',
           sidebarOpen 
@@ -240,7 +241,7 @@
       <!-- 2. MAIN CONTENT AREA -->
       <main class="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-[#0B0D12] overflow-hidden">
         <!-- Top Navbar: Clean Frosted Glass Style -->
-        <header :style="{ transform: hideHeader ? 'translateY(-100%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }" class="sticky top-0 z-40 h-14 px-4 sm:px-6 md:px-8 flex items-center justify-between border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 flex-shrink-0 pt-[env(safe-area-inset-top)]">
+        <header v-if="!isSalaAiRoute" :style="{ transform: hideHeader ? 'translateY(-100%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }" class="sticky top-0 z-40 h-14 px-4 sm:px-6 md:px-8 flex items-center justify-between border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 flex-shrink-0 pt-[env(safe-area-inset-top)]">
           <!-- Left Section: Menu Toggle, Brand / School Logo -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <!-- Sidebar / Menu Toggle Button (Desktop & Laptop only, hidden on mobile) -->
@@ -605,20 +606,46 @@
         </header>
 
         <!-- View Body Content (Scrollable Full Height with bottom padding for mobile bar) -->
-        <div ref="scrollContainerRef" class="flex-1 overflow-y-auto overflow-x-hidden max-w-full min-w-0 p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 space-y-4 sm:space-y-6">
+        <div
+          ref="scrollContainerRef"
+          :class="isSalaAiRoute ? 'p-0 overflow-hidden' : 'p-3 sm:p-6 lg:p-8 pb-28 md:pb-8 space-y-4 sm:space-y-6 overflow-y-auto'"
+          class="flex-1 overflow-x-hidden max-w-full min-w-0"
+        >
           <slot />
         </div>
       </main>
 
     </div>
 
-<!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
-    <nav 
-      v-show="!sidebarOpen"
-      :style="{ transform: hideBottomNav ? 'translateY(120%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }"
-      class="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-4 right-4 max-w-md mx-auto z-50 rounded-full px-2 py-1.5 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/40 dark:ring-white/10 flex items-center justify-around"
-      aria-label="Mobile Bottom Navigation"
+    <!-- Desktop floating VAT VAT Robot -->
+    <button
+      v-if="!isSalaAiRoute"
+      type="button"
+      @click="handleRobotClick"
+      aria-label="Open VAT VAT"
+      class="hidden lg:flex fixed right-6 bottom-6 z-[999] w-[60px] h-[60px] items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none bg-[#F3F4F6] dark:bg-[#111827] border-[#D1D5DB] dark:border-[#374151] shadow-[0_0_8px_rgba(0,207,200,0.18)] dark:shadow-[0_0_12px_rgba(0,255,240,0.25)] cursor-pointer"
     >
+      <span class="robot-emoji select-none">
+        <span class="robot-float">🤖</span>
+      </span>
+    </button>
+
+    <VatVatMiniChat
+      v-if="miniChatOpen && !isSalaAiRoute"
+      @close="closeMiniChat"
+      @expand="expandMiniChat"
+    />
+
+<!-- 3. MOBILE BOTTOM NAVIGATION BAR (Apple-style frosted glass) -->
+    <div
+      v-show="!sidebarOpen && !isSalaAiRoute"
+      class="md:hidden fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-4 right-4 max-w-md mx-auto z-50 flex items-center gap-2"
+    >
+      <nav
+        :style="{ transform: hideBottomNav ? 'translateY(120%)' : 'translateY(0)', transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }"
+        class="flex-1 rounded-full px-2 py-1.5 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-2xl backdrop-saturate-150 border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/40 dark:ring-white/10 flex items-center justify-around"
+        aria-label="Mobile Bottom Navigation"
+      >
       <!-- 1. Dashboard -->
       <router-link 
         to="/dashboard" 
@@ -640,24 +667,6 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
         </svg>
         <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'ផ្ទាំងដើម' : 'Home' }}</span>
-      </router-link>
-
-      <!-- 2. Calendar (CalendarDays Icon) -->
-      <router-link 
-        to="/calendar" 
-        @click="sidebarOpen = false"
-        :class="[
-          'relative flex flex-col items-center justify-center py-2 px-3 rounded-full transition-all duration-300 ease-out text-[11px] min-w-[48px] active:scale-95 transition-transform duration-150 cursor-pointer select-none',
-          isActive('/calendar') 
-            ? 'text-[#007AFF] dark:text-[#0A84FF] bg-black/[0.06] dark:bg-white/[0.12]' 
-            : 'text-slate-700/80 dark:text-slate-300/80'
-        ]"
-      >
-        <CalendarDays 
-          class="w-5 h-5 mb-0.5 transition-all duration-200"
-          :class="isActive('/calendar') ? '-translate-y-0.5 scale-105' : ''"
-        />
-        <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'ប្រតិទិន' : 'Calendar' }}</span>
       </router-link>
 
       <!-- 3. Timetables (for Students) OR Students (for Admin / Teacher) -->
@@ -773,7 +782,29 @@
         </svg>
         <span class="tracking-tight leading-tight font-medium">{{ currentLocale === 'km' ? 'មុខងារ' : 'Modules' }}</span>
       </button>
-    </nav>
+      </nav>
+
+      <!-- Separate circular Sala AI Robot button (outside the pill) -->
+      <button
+        type="button"
+        @click="handleRobotClick"
+        :disabled="robotNavigating"
+        aria-label="Open Sala AI"
+        :class="[
+          'relative flex items-center justify-center w-[60px] h-[60px] rounded-full border transition-colors duration-200 motion-reduce:transition-none',
+          'bg-[#F3F4F6] dark:bg-[#111827]',
+          'border-[#D1D5DB] dark:border-[#374151]',
+          isActive('/ai')
+            ? 'shadow-[0_0_14px_rgba(0,207,200,0.35)] dark:shadow-[0_0_16px_rgba(0,255,240,0.4)]'
+            : 'shadow-[0_0_8px_rgba(0,207,200,0.18)] dark:shadow-[0_0_12px_rgba(0,255,240,0.25)]',
+          robotNavigating ? 'cursor-wait' : 'cursor-pointer'
+        ]"
+      >
+        <span class="robot-emoji select-none">
+          <span class="robot-float">🤖</span>
+        </span>
+      </button>
+    </div>
 
     <!-- Logout Confirmation Modal (Teleported to body for guaranteed top-level z-index on mobile & desktop) -->
     <Teleport to="body">
@@ -851,17 +882,61 @@ import {
   LockKeyhole,
   Languages,
   SunMoon,
-  ChevronRight
+  ChevronRight,
+  Sparkles
 } from 'lucide-vue-next';
 import { updateFavicon } from '../utils/favicon';
 import LanguageToggleSwitch from './LanguageToggleSwitch.vue';
+import VatVatMiniChat from './VatVatMiniChat.vue';
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const isSalaAiRoute = computed(() => route.path === '/ai');
 const sidebarOpen = ref(true);
 const isFullscreen = ref(false);
 const openDropdowns = ref(['attendance', 'account_settings']);
+
+const robotNavigating = ref(false);
+const miniChatOpen = ref(false);
+
+const handleRobotClick = () => {
+  if (window.innerWidth >= 1024) {
+    miniChatOpen.value = !miniChatOpen.value;
+    return;
+  }
+  if (robotNavigating.value) return;
+  robotNavigating.value = true;
+  sidebarOpen.value = false;
+  router.push('/ai');
+  setTimeout(() => {
+    robotNavigating.value = false;
+  }, 300);
+};
+
+const closeMiniChat = () => {
+  miniChatOpen.value = false;
+};
+
+const expandMiniChat = () => {
+  miniChatOpen.value = false;
+  router.push('/ai');
+};
+
+const handleAuthExpired = () => {
+  if (isSalaAiRoute.value && !window.__INITIAL_USER__?.id) {
+    return;
+  }
+  executeLogout();
+};
+
+onMounted(() => {
+  window.addEventListener('pdt-auth-expired', handleAuthExpired);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('pdt-auth-expired', handleAuthExpired);
+});
 
 // Scroll hide/show (Facebook-style mobile bars)
 const scrollContainerRef = ref(null);
@@ -1096,6 +1171,9 @@ const removeNotificationOptimistically = (notifId) => {
 };
 
 const fetchPendingNotifications = async (force = false) => {
+  if (isSalaAiRoute.value && !window.__INITIAL_USER__?.id) {
+    return;
+  }
   // Sleep / Pause polling if tab is in the background or screen is locked (Saves 80-90% server resources)
   if (!force && typeof document !== 'undefined' && document.visibilityState !== 'visible') {
     return;
@@ -1176,7 +1254,7 @@ const executeLogout = async () => {
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && (k.startsWith('sala_portal_') || k.startsWith('pdt_') || k.startsWith('chunk_retry_') || k.startsWith('sp_'))) {
+        if (k && (k.startsWith('sala_portal_') || k.startsWith('pdt_') || k.startsWith('sala_ai_') || k.startsWith('chunk_retry_') || k.startsWith('sp_'))) {
           keysToRemove.push(k);
         }
       }
@@ -1510,6 +1588,7 @@ const menuItems = [
   { i18nKey: 'nav.messaging', path: '/parents', icon: MessageSquare, roles: ['Super Admin', 'Admin'] },
   { i18nKey: 'nav.feesCollection', path: '/finance', icon: BadgePercent, roles: ['Super Admin', 'Admin'] },
   { i18nKey: 'nav.library', path: '/library', icon: BookOpen, roles: ['Super Admin', 'Admin', 'Teacher', 'Student'] },
+  { nameKm: 'Sala AI', nameEn: 'Sala AI Assistant', path: '/ai', icon: Sparkles, roles: ['Super Admin', 'Admin', 'Teacher', 'Student'] },
   { nameKm: 'សំណើ និងមតិយោបល់', nameEn: 'Requests & Feedback', path: '/requests', icon: BookmarkPlus, roles: ['Super Admin', 'Admin', 'Teacher', 'Student'], dividerAfter: true },
   { 
     id: 'account_settings',
@@ -1699,7 +1778,8 @@ return route.path === path || (path !== '/dashboard' && route.path.startsWith(pa
 
 <style>
 .font-khmer {
-  font-family: 'Kantumruy Pro', sans-serif;
+  font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
+  letter-spacing: normal;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
@@ -1710,5 +1790,44 @@ return route.path === path || (path !== '/dashboard' && route.path.startsWith(pa
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
+}
+
+/* Sala AI robot idle animation */
+@keyframes robotIntro {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+.robot-emoji {
+  display: inline-block;
+  font-size: 30px;
+  line-height: 1;
+  animation: robotIntro 1.2s ease-in-out 1;
+}
+
+.robot-float {
+  display: inline-block;
+  animation: robotFloat 3s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+
+@keyframes robotFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-emoji,
+  .robot-float {
+    animation: none;
+  }
 }
 </style>

@@ -33,6 +33,7 @@
     "noData": "No data available",
     "logout": "Log Out",
     "language": "Language",
+    "back": "Back",
     "khmer": "ភាសាខ្មែរ",
     "english": "English"
   },
@@ -358,6 +359,30 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday"
+  },
+  "salaAI": {
+    "title": "VAT VAT",
+    "tagline": "Your AI assistant",
+    "endChat": "End conversation",
+    "newChat": "Start a new conversation",
+    "notConfigured": "VAT VAT is not configured yet",
+    "notConfiguredDetail": "Ask your administrator to set the Gemini API key so the AI assistant can be enabled.",
+    "references": "Referenced learning materials",
+    "you": "You",
+    "salaAI": "VAT VAT",
+    "startChat": "How can VAT VAT help you?",
+    "startChatDetail": "Try asking about writing, programming, or general knowledge",
+    "welcomeWithName": "Hi {userName}! 👋\nVAT VAT is here! 🤖\nHow can I help you today?",
+    "welcomeGuest": "Hi new friend! 👋\nVAT VAT is here! 🤖\nHow can I help you today?",
+    "welcomeNoName": "Hi! 👋\nVAT VAT is here! 🤖\nHow can I help you today?",
+    "placeholder": "Ask VAT VAT anything...",
+    "send": "Send question",
+    "typing": "VAT VAT is replying...",
+    "guestRemaining": "{count} messages remaining",
+    "guestLimitMessage": "You have used all trial messages. Sign in to continue chatting with VAT VAT.",
+    "loginButton": "Sign in",
+    "expandChat": "Expand chat",
+    "closeChat": "Close chat"
   },
   "accountSettings": {
     "title": "Account Settings",
