@@ -1,24 +1,23 @@
 <template>
   <Teleport to="body">
-    <section
-      class="vat-vat-mini-chat hidden lg:flex fixed z-[1000] flex-col overflow-hidden rounded-[20px] border border-black/[0.08] dark:border-white/[0.10] bg-white dark:bg-[#1C1C1E] shadow-[0_12px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
-      :class="placement === 'top-right' ? 'vat-vat-mini-chat--top-right' : ''"
+<section
+      class="vat-vat-mini-chat hidden lg:flex fixed bottom-[88px] right-6 w-[380px] max-w-[calc(100vw-32px)] max-h-[540px] z-50 flex flex-col overflow-hidden bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-xl rounded-[24px] border border-black/10 dark:border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.12)]"
       aria-label="VAT VAT chat"
     >
-      <header class="flex items-center gap-3 px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08] flex-shrink-0">
-        <div class="w-9 h-9 rounded-full bg-[#F3F4F6] dark:bg-[#2C2C2E] flex items-center justify-center text-xl">
-          🤖
+      <header class="vat-header flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 p-1 flex items-center justify-center flex-shrink-0">
+          <img :src="'/images/robot.png'" alt="VAT VAT" class="w-7 h-7 object-contain select-none" draggable="false" />
         </div>
         <div class="min-w-0 flex-1">
-          <h2 class="text-sm font-semibold text-[#111827] dark:text-[#F5F5F7]">VAT VAT</h2>
-          <p class="text-[11px] text-[#6B7280] dark:text-[#A1A1AA] truncate">{{ $t('salaAI.tagline') }}</p>
+          <h2 class="text-[15px] font-semibold text-[#1C1C1E] dark:text-[#F5F5F7] leading-tight">VAT VAT</h2>
+          <p class="text-[12px] text-[#8E8E93] dark:text-[#98989D] leading-tight">ជំនួយការ AI របស់អ្នក</p>
         </div>
         <button
           type="button"
           @click="$emit('expand')"
           :title="$t('salaAI.expandChat', 'Expand chat')"
           :aria-label="$t('salaAI.expandChat', 'Expand chat')"
-          class="w-9 h-9 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#A1A1AA] hover:bg-[#F3F4F6] dark:hover:bg-[#2C2C2E] transition-colors"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8E93] dark:text-[#A1A1AA] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"></path>
@@ -29,7 +28,7 @@
           @click="$emit('close')"
           :title="$t('salaAI.closeChat', 'Close chat')"
           :aria-label="$t('salaAI.closeChat', 'Close chat')"
-          class="w-9 h-9 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#A1A1AA] hover:bg-[#F3F4F6] dark:hover:bg-[#2C2C2E] transition-colors"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-[#8E8E93] dark:text-[#A1A1AA] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"></path>
@@ -39,87 +38,106 @@
 
       <div
         ref="messagesRef"
-        class="mini-messages flex-1 min-h-0 overflow-y-auto px-4 py-4"
-        :class="messages.length === 0 && !loading ? 'empty-chat-flow' : ''"
+        class="mini-messages flex-1 min-h-0 overflow-y-auto p-4 space-y-2 flex-col justify-start"
       >
-        <div v-if="messages.length > 0" class="welcome-history mb-4">
-          <p class="welcome-message whitespace-pre-line">{{ welcomeMessage }}</p>
+        <!-- Greeting bubble -->
+        <div v-if="messages.length === 0 && !loading" class="welcome-history mb-3">
+          <p class="welcome-message whitespace-pre-line rounded-2xl rounded-bl-sm bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-[#F2F2F7] px-4 py-3 text-sm leading-relaxed w-fit max-w-[88%]">
+            {{ welcomeMessage }}
+          </p>
         </div>
 
-        <transition-group name="mini-list" tag="div" class="space-y-4">
+        <!-- Quick reply chips below greeting -->
+        <div v-if="messages.length === 0 && !loading" class="flex flex-wrap gap-2 mb-4">
+          <button
+            v-for="chip in quickReplies"
+            :key="chip"
+            type="button"
+            @click="sendQuickReply(chip)"
+            class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F2F2F7] dark:bg-white/10 text-[#1C1C1E] dark:text-[#F5F5F7] hover:bg-[#E5E5EA] dark:hover:bg-white/15 border border-black/5 dark:border-white/10 transition-colors leading-relaxed"
+          >
+            {{ chip }}
+          </button>
+        </div>
+
+        <div class="messages-list flex flex-col gap-2 mt-auto">
           <div
             v-for="m in messages"
             :key="m.id"
-            class="message-row"
-            :class="m.role === 'user'
-              ? 'user-message ml-auto max-w-[85%] bg-[#0071E3] dark:bg-[#0A84FF] text-white'
-              : 'assistant-message mr-auto w-full text-[#111827] dark:text-[#F5F5F7]'"
+            class="message-row flex"
+            :class="m.role === 'user' ? 'justify-end' : 'justify-start'"
           >
-            <div v-if="m.role === 'assistant'" class="mb-1 text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA]">
-              VAT VAT
+            <div
+              :class="m.role === 'user'
+                ? 'user-message'
+                : 'bot-message'"
+            >
+              <div v-if="m.role === 'assistant'" class="mb-1 text-[11px] font-semibold text-[#8E8E93] dark:text-[#98989D]">
+                VAT VAT
+              </div>
+              <div v-html="renderMessage(m.content)" class="mini-message" dir="auto"></div>
             </div>
-            <div v-html="renderMessage(m.content)" class="mini-message" dir="auto"></div>
-          </div>
-        </transition-group>
-
-        <div v-if="loading" class="assistant-message w-full">
-          <div class="mb-1 text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA]">VAT VAT</div>
-          <div class="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#A1A1AA]">
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
-            <span>{{ $t('salaAI.typing') }}</span>
           </div>
         </div>
 
-        <div v-if="messages.length === 0 && !loading" class="welcome-empty w-full">
-          <p class="welcome-message whitespace-pre-line">{{ welcomeMessage }}</p>
+        <div v-if="loading" class="message-row flex justify-start">
+          <div class="bot-message">
+            <div class="mb-1 text-[11px] font-semibold text-[#8E8E93] dark:text-[#98989D]">VAT VAT</div>
+            <div class="flex items-center gap-2 text-xs text-[#8E8E93] dark:text-[#A1A1AA]">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span>{{ $t('salaAI.typing') }}</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div v-if="guestLimitReached" class="mx-4 mb-3 px-3 py-2 rounded-xl bg-white dark:bg-[#1C1C1E] border border-[#E5E7EB]/80 dark:border-white/[0.08] text-[#111827] dark:text-[#F5F5F7] text-xs">
-        <p>{{ $t('salaAI.guestLimitMessage') }}</p>
+      <div v-if="guestLimitReached" class="mx-4 mb-2 px-4 py-4 rounded-2xl border border-black/5 dark:border-white/10 bg-[#F9F9FB] dark:bg-white/5 text-center text-sm text-[#1C1C1E] dark:text-[#F5F5F7] leading-relaxed">
+        <p class="mb-3">{{ $t('salaAI.guestLimitMessage') }}</p>
         <button
           type="button"
           @click="goToLogin"
-          class="mt-2 rounded-lg bg-[#0071E3] dark:bg-[#0A84FF] px-3 py-1.5 text-xs font-semibold text-white"
+          class="mx-auto inline-block w-full max-w-xs rounded-full bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(0,122,255,0.30)] hover:bg-[#0066CC] transition-colors"
         >
           {{ $t('salaAI.loginButton') }}
         </button>
       </div>
-      <div v-else-if="error && !configError" class="mx-4 mb-3 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-200 text-xs">
+      <div v-else-if="error && !configError" class="mx-4 mb-2 px-4 py-4 rounded-2xl border border-rose-200 dark:border-rose-900/20 bg-rose-50 dark:bg-rose-900/10 text-center text-sm text-rose-700 dark:text-rose-200 leading-relaxed">
         {{ error }}
       </div>
 
-      <form @submit.prevent="handleSubmit" class="p-3 border-t border-black/[0.06] dark:border-white/[0.08] flex-shrink-0">
-        <div class="flex items-center gap-2 rounded-full border border-[#D1D5DB]/80 dark:border-white/[0.12] bg-[#F5F5F7] dark:bg-[#2C2C2E] p-1.5">
-          <textarea
-            v-model="draft"
-            ref="inputRef"
-            :placeholder="$t('salaAI.placeholder')"
-            :disabled="loading || guestLimitReached"
-            dir="auto"
-            inputmode="text"
-            enterkeyhint="send"
-            autocomplete="off"
-            rows="1"
-            @keydown.enter.exact.prevent="handleSubmit"
-            class="flex-1 min-w-0 min-h-10 max-h-24 px-3 py-2 resize-none bg-transparent text-[15px] text-[#111827] dark:text-[#F5F5F7] placeholder:text-[#9CA3AF] dark:placeholder:text-[#A1A1AA] focus:outline-none"
-          ></textarea>
-          <button
-            type="submit"
-            :disabled="loading || guestLimitReached || !draft.trim()"
-            :title="$t('salaAI.send')"
-            :aria-label="$t('salaAI.send')"
-            class="w-10 h-10 shrink-0 rounded-full bg-[#0071E3] dark:bg-[#0A84FF] disabled:opacity-40 text-white flex items-center justify-center"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m-6 6 6-6 6 6"></path>
-            </svg>
-          </button>
-        </div>
-        <div v-if="isGuest && guestRemaining !== null" class="mt-2 text-center text-[10px] text-[#6B7280] dark:text-[#A1A1AA]">
-          {{ $t('salaAI.guestRemaining', { count: guestRemaining }) }}
+      <form @submit.prevent="handleSubmit" class="vat-input-bar">
+        <div class="px-4 py-3 border-t border-black/5 dark:border-white/10">
+          <div class="input-pill flex items-center gap-2 rounded-full bg-[#F2F2F7] dark:bg-white/10 px-4 py-1.5 border border-black/5 dark:border-white/5 transition-all duration-200" :class="{'cursor-not-allowed opacity-60': guestLimitReached}">
+            <textarea
+              v-model="draft"
+              ref="inputRef"
+              :placeholder="$t('salaAI.placeholder')"
+              :disabled="loading || guestLimitReached"
+              dir="auto"
+              inputmode="text"
+              enterkeyhint="send"
+              autocomplete="off"
+              rows="1"
+              @keydown.enter.exact.prevent="handleSubmit"
+              class="flex-1 min-w-0 min-h-0 max-h-24 resize-none bg-transparent border-none outline-none ring-0 flex-1 text-sm leading-relaxed text-[#1C1C1E] dark:text-[#F5F5F7] placeholder:text-black/40 dark:placeholder:text-white/40 focus:outline-none"
+            ></textarea>
+            <button
+              type="submit"
+              :disabled="loading || guestLimitReached || !draft.trim()"
+              :title="$t('salaAI.send')"
+              :aria-label="$t('salaAI.send')"
+              class="send-btn w-8 h-8 shrink-0 rounded-full flex items-center justify-center"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m-6 6 6-6 6 6"></path>
+              </svg>
+            </button>
+          </div>
+          <div v-if="isGuest && guestRemaining !== null" class="mt-1.5 text-center text-[11px] text-black/40 dark:text-white/40">
+            {{ $t('salaAI.guestRemaining', { count: guestRemaining }) }}
+          </div>
         </div>
       </form>
     </section>
@@ -160,6 +178,8 @@ const messagesRef = ref(null);
 const inputRef = ref(null);
 const isGuest = computed(() => !authStore.isAuthenticated);
 
+const quickReplies = ['កាលវិភាគថ្ងៃនេះ', 'វត្តមានរបស់ខ្ញុំ', 'ស្វែងរកសៀវភៅ'];
+
 const welcomeMessage = computed(() => {
   const name = typeof authStore.userName === 'string' ? authStore.userName.trim() : '';
 
@@ -195,6 +215,19 @@ const handleSubmit = async () => {
   }
 };
 
+const sendQuickReply = async (text) => {
+  if (loading.value || guestLimitReached.value) return;
+  try {
+    await sendMessage(text);
+  } catch (_) {
+    // composable restores failed message
+  } finally {
+    await nextTick();
+    scrollToBottom();
+    inputRef.value?.focus();
+  }
+};
+
 const goToLogin = () => {
   window.location.assign('/login');
 };
@@ -213,27 +246,64 @@ onMounted(() => {
 
 <style scoped>
 .vat-vat-mini-chat {
-  right: 24px;
-  bottom: 96px;
+  right: 6px;
+  bottom: 88px;
   width: 380px;
-  height: min(520px, calc(100dvh - 120px));
-  max-width: calc(100vw - 48px);
+  max-height: 540px;
+  height: 70vh;
+  max-width: calc(100vw - 32px);
   font-family: 'Noto Sans Khmer', 'Kantumruy Pro', system-ui, sans-serif;
   letter-spacing: normal;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
 }
 
-.vat-vat-mini-chat--top-right {
-  top: 96px;
-  bottom: auto;
+.dark .vat-vat-mini-chat {
+  background: rgba(28, 28, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.vat-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+}
+
+.dark .vat-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .mini-messages {
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
-.empty-chat-flow {
-  display: flex;
-  align-items: flex-end;
+.mini-messages:hover {
+  scrollbar-color: rgba(142, 142, 147, 0.4) transparent;
+}
+
+.mini-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mini-messages::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
+}
+
+.mini-messages:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(142, 142, 147, 0.4);
+}
+
+.mini-messages::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .welcome-empty,
@@ -242,13 +312,14 @@ onMounted(() => {
 }
 
 .welcome-message {
-  font-size: 15px;
-  line-height: 1.85;
+  font-size: 14px;
+  line-height: 1.6;
   font-weight: 400;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #F3F4F6;
-  color: #111827;
+  padding: 12px 16px;
+  border-radius: 24px;
+  border-bottom-left-radius: 8px;
+  background: #F2F2F7;
+  color: #1C1C1E;
 }
 
 .dark .welcome-message {
@@ -256,22 +327,45 @@ onMounted(() => {
   color: #F5F5F7;
 }
 
-.user-message,
-.assistant-message {
-  padding: 10px 14px;
-}
-
-.assistant-message {
-  padding-inline: 0;
-}
-
 .user-message {
-  border-radius: 16px 16px 5px 16px;
+  width: fit-content;
+  max-width: 78%;
+  padding: 10px 16px;
+  white-space: normal;
+  flex-shrink: 0;
+  background: #007AFF;
+  color: #FFFFFF;
+  border-radius: 20px 20px 4px 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dark .user-message {
+  background: #0A84FF;
+  color: #FFFFFF;
+}
+
+.bot-message {
+  width: fit-content;
+  max-width: 78%;
+  padding: 10px 16px;
+  white-space: normal;
+  flex-shrink: 0;
+  background: #F2F2F7;
+  color: #1C1C1E;
+  border-radius: 20px 20px 20px 4px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dark .bot-message {
+  background: #2C2C2E;
+  color: #F5F5F7;
 }
 
 .mini-message {
   font-size: 15px;
-  line-height: 1.85;
+  line-height: 1.6;
   font-weight: 400;
   letter-spacing: normal;
   overflow-wrap: anywhere;
@@ -303,11 +397,55 @@ onMounted(() => {
   margin: 0.7em 0 0.35em;
 }
 
+.vat-input-bar {
+  flex-shrink: 0;
+}
+
+.input-pill textarea {
+  background: transparent !important;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  line-height: 1.6;
+}
+
+/* Remove default scrollbar arrow buttons */
+.mini-messages::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.send-btn:disabled {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.10);
+  color: rgba(0, 0, 0, 0.30);
+}
+
+.dark .send-btn:disabled {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.30);
+}
+
+.send-btn:not(:disabled) {
+  background: #007AFF;
+  color: #FFFFFF;
+}
+
+.dark .send-btn:not(:disabled) {
+  background: #007AFF;
+  color: #FFFFFF;
+}
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
 .typing-dot {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: #0071E3;
+  background: #007AFF;
   animation: mini-bounce 1s infinite ease-in-out;
 }
 

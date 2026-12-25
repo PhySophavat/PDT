@@ -154,4 +154,34 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     }
 }
 
+/* Reusable Apple-style floating animation for VAT VAT bot images */
+@keyframes vat-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.vat-float {
+    animation: vat-float 3.2s ease-in-out infinite;
+}
+
+.vat-float-slow {
+    animation: vat-float 4s ease-in-out infinite;
+}
+
+.vat-float:hover,
+.vat-float-slow:hover {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vat-float,
+    .vat-float-slow {
+        animation: none;
+    }
+}
+
 

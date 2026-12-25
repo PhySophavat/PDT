@@ -77,7 +77,7 @@ $salaFeatures = [
             <div class="feature-card vat-vat-feature-card group relative flex h-full flex-col rounded-2xl bg-white border border-blue-200/70 p-4 sm:p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-blue-300 dark:bg-[#1C1C1E] dark:border-blue-400/20 dark:hover:border-blue-400/40">
                 <div class="feature-card-reveal">
                     <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-2xl dark:bg-blue-900/25" aria-hidden="true">
-                        🤖
+                        <img src="/images/robot.png" alt="VAT VAT" class="w-8 h-8 object-contain select-none" draggable="false" />
                     </div>
                     <h3 class="mb-1.5 text-base font-bold leading-snug text-slate-900 dark:text-[#F5F5F7]">
                         ស្គាល់ VAT VAT ហើយឬនៅ?

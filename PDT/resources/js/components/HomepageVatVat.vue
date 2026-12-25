@@ -4,12 +4,10 @@
       type="button"
       @click="handleRobotClick"
       aria-label="Open VAT VAT"
-      class="homepage-vat-vat-robot fixed right-4 bottom-6 lg:right-6 lg:bottom-6 z-[999] w-[60px] h-[60px] items-center justify-center rounded-full border bg-[#F3F4F6] dark:bg-[#111827] border-[#D1D5DB] dark:border-[#374151] shadow-[0_0_8px_rgba(0,207,200,0.18)] dark:shadow-[0_0_12px_rgba(0,255,240,0.25)] cursor-pointer"
+      class="homepage-vat-vat-robot vat-float fixed right-4 bottom-4 lg:right-6 lg:bottom-6 z-[999] w-14 h-14 flex items-center justify-center rounded-full bg-white/70 dark:bg-white/10 backdrop-blur-xl border border-black/5 dark:border-white/10 shadow-lg shadow-black/10 hover:scale-105 transition-transform cursor-pointer"
       :class="isDesktop ? 'hidden lg:flex' : 'flex lg:hidden'"
     >
-      <span class="robot-emoji select-none">
-        <span class="robot-float">🤖</span>
-      </span>
+      <img :src="'/images/robot.png'" alt="VAT VAT" class="w-11 h-11 object-contain select-none" draggable="false" />
     </button>
 
     <VatVatMiniChat

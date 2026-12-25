@@ -623,10 +623,10 @@
       type="button"
       @click="handleRobotClick"
       aria-label="Open VAT VAT"
-      class="hidden lg:flex fixed right-6 bottom-6 z-[999] w-[60px] h-[60px] items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none bg-[#F3F4F6] dark:bg-[#111827] border-[#D1D5DB] dark:border-[#374151] shadow-[0_0_8px_rgba(0,207,200,0.18)] dark:shadow-[0_0_12px_rgba(0,255,240,0.25)] cursor-pointer"
+      class="hidden lg:flex vat-float-slow fixed right-6 bottom-6 z-[999] w-14 h-14 flex items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none bg-[#F3F4F6] dark:bg-[#111827] border-black/5 dark:border-white/10 shadow-lg shadow-black/10 cursor-pointer"
     >
       <span class="robot-emoji select-none">
-        <span class="robot-float">🤖</span>
+        <img :src="'/images/robot.png'" alt="VAT VAT" class="w-11 h-11 object-contain select-none" draggable="false" />
       </span>
     </button>
 
@@ -791,7 +791,7 @@
         :disabled="robotNavigating"
         aria-label="Open Sala AI"
         :class="[
-          'relative flex items-center justify-center w-[60px] h-[60px] rounded-full border transition-colors duration-200 motion-reduce:transition-none',
+          'relative flex items-center justify-center w-14 h-14 rounded-full border transition-colors duration-200 motion-reduce:transition-none',
           'bg-[#F3F4F6] dark:bg-[#111827]',
           'border-[#D1D5DB] dark:border-[#374151]',
           isActive('/ai')
@@ -801,7 +801,7 @@
         ]"
       >
         <span class="robot-emoji select-none">
-          <span class="robot-float">🤖</span>
+          <img :src="'/images/robot.png'" alt="VAT VAT" class="w-11 h-11 object-contain select-none" draggable="false" />
         </span>
       </button>
     </div>
